@@ -2,7 +2,7 @@
 
 Updated after each feature is **confirmed** by the user. See `pimp-my-tshirt-shop-frontend-prompt.md` section 6 for the full feature list.
 
-**Next:** Feature 1, Project setup (Plan step).
+**Next:** Feature 1, Project setup and admin login pages (Plan step).
 
 ## Finished features
 
@@ -17,21 +17,22 @@ Updated after each feature is **confirmed** by the user. See `pimp-my-tshirt-sho
 
 ## Build order
 
-- [ ] 1. Project setup
-- [ ] 2. Admin login and session
-- [ ] 3. Dashboard catalogue and stock
-- [ ] 4. Storefront catalogue
-- [ ] 5. Cart
-- [ ] 6. Checkout and orders
-- [ ] 7. Dashboard orders
-- [ ] 8. TikTok live
-- [ ] 9. Discount codes
-- [ ] 10. Custom DTF orders
-- [ ] 11. Dashboard settings, delivery, staff and audit
-- [ ] 12. Reports
-- [ ] 13. Security, performance and deployment
+- [ ] 1. Project setup and admin login pages
+- [ ] 2. Dashboard catalogue and stock
+- [ ] 3. Dashboard orders and customers
+- [ ] 4. Dashboard settings, delivery, staff and audit
+- [ ] 5. Dashboard live sessions
+- [ ] 6. Dashboard discount codes
+- [ ] 7. Dashboard custom orders
+- [ ] 8. Dashboard reports
+- [ ] 9. Storefront catalogue
+- [ ] 10. Cart and discount codes
+- [ ] 11. Checkout and orders
+- [ ] 12. TikTok live pages
+- [ ] 13. Custom DTF orders (storefront)
+- [ ] 14. Security, performance and deployment
 
 ## Follow-ups
 
 - Design: colours, logo and fonts from the user (or a proposal in the Feature 1 plan).
-- The backend has no demo data script: Feature 3 creates real products through the dashboard.
+- The backend has no demo data script: Feature 2 creates real products through the dashboard.

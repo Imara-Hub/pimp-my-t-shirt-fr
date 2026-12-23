@@ -5,7 +5,7 @@ You are building the frontend for **Pimp My T-shirt Shop** with me, one feature 
 ## 1. Project context
 
 - An online store for ONE company: Pimp My T-shirt, a t-shirt shop in Tanzania. It sells plain t-shirts and custom t-shirts printed with DTF.
-- This repo (`pimp-my-t-shirt-fe`) is the **storefront and the admin dashboard**, in one Next.js app.
+- This repo (`pimp-my-t-shirt-fr`) is the **storefront and the admin dashboard**, in one Next.js app.
 - The API is the separate backend repo `pimp-my-t-shirt-be` (GraphQL at `/graphql`). Its spec is `pimp-my-tshirt-shop-backend-prompt.md` in that repo; its rules on money, stock, payments and security also bind this repo. The backend decides everything: this app only shows what the API returns and sends what the user chose.
 - A separate POS exists: never read it, change it or connect to it.
 - Currency: TZS, whole numbers. Languages: **Swahili (default)** and English.
@@ -92,55 +92,64 @@ e2e/                     Playwright tests
 
 ## 6. Features, in build order
 
-### Feature 1: Project setup
-- Codegen from the backend schema, languages (sw default), Chakra theme with the shop's colours, layout shell (header, footer, language switch), error-code translation, money and phone helpers, env validation, lint, format, Vitest, Playwright, README, CI (lint, typecheck, test, build).
-- **Done when:** a page shows `shop` (name, contacts) from the API in both languages and CI passes.
+The admin dashboard comes first (staff create the real products; the backend has no demo data), then the storefront.
 
-### Feature 2: Admin login and session
-- Dashboard under a path set in env. Owner sign-up when `ownerSignUpOpen` (with the setup token), login, silent refresh (one at a time), logout, change password, session expiry, menu by role.
-- **Done when:** a wrong role cannot open a screen, and an expired access token refreshes without logging out.
+### Feature 1: Project setup and admin login pages
+- Setup: GraphQL codegen from the backend schema, languages (sw default, en), Chakra theme, money and phone helpers, error-code translation, env validation, lint, format, Vitest, Playwright, CI (lint, typecheck, test, build).
+- Dashboard under a secret path (the link is only given to staff). Pages: one-time owner sign-up (shown only while `ownerSignUpOpen`, with the setup token), login, forced password change (`mustChangePassword`), change password, logout.
+- Session: access token in memory, silent refresh through the httpOnly cookie (one refresh at a time), refresh on page load, back to login when the session ends (`REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, account disabled).
+- Dashboard shell: layout, menu by role, the logged-in staff member (`me`), language switch.
+- **Done when:** the owner can sign up once, staff can log in and out, a reload keeps the login, an expired access token refreshes without logging out, and a wrong role cannot open a screen.
 
-### Feature 3: Dashboard catalogue and stock
+### Feature 2: Dashboard catalogue and stock
 - Categories, products, variants (sizes S–3XL, colours), prices, photos per colour (presigned upload), draft / published / archived. Receive, adjust and write off stock, movement history, low-stock list.
 - **Done when:** a product can be created, photographed, stocked and published from the dashboard.
 
-### Feature 4: Storefront catalogue
-- Home, category pages, search, filters (category, size, colour family, price, in stock), sorting, product page with colour and size choice, old slugs redirect, SEO metadata and share images.
-- **Done when:** drafts never appear and the pages are fast on a slow phone connection.
-
-### Feature 5: Cart
-- Guest cart token, add, change, remove, delivery or pickup choice, `quoteCart` with issues (price changed, out of stock, `NOT_ENOUGH_STOCK` with the number left), accept changes.
-- **Done when:** a price change made in the dashboard shows up in the cart and must be accepted.
-
-### Feature 6: Checkout and orders
-- Buyer details, address, payment method from the quote, `placeOrder` (rule 4), pay on delivery phone code (confirm, resend), online payment prompt, waiting and retry (rule 5), confirmation page, tracking page.
-- **Done when:** a double-clicked checkout makes one order and every API error code shows a translated message.
-
-### Feature 7: Dashboard orders
-- Order list with filters and search, order page, status changes, courier and tracking reference, notes, record cash or mobile money, cancel, return and restock, refunds (OWNER), customers.
+### Feature 3: Dashboard orders and customers
+- Order list with filters and search, order page, status changes, courier and tracking reference, notes, record cash or mobile money, cancel, return and restock, refunds (OWNER), payment issues, customers.
 - **Done when:** only the status changes the API allows are offered and errors are shown when it refuses one.
 
-### Feature 8: TikTok live
-- Dashboard: create sessions (1 or 2 products, live price, limits, times, pay-on-delivery switch), go live, change while live, end, results. Storefront: `/live`, `/l/{code}`, live prices, sold-out and ended states (normal prices, never an error page).
-- **Done when:** an ended link shows normal prices and a live link works on a phone in one tap from TikTok.
-
-### Feature 9: Discount codes
-- Dashboard: create and edit codes. Cart: enter a code, show refusals translated.
-- **Done when:** a refused code says why.
-
-### Feature 10: Custom DTF orders
-- Storefront: choose shirt, colour, sizes, quantities, print position and size, upload the design, notes; track; approve the exact quote version; request changes; pay in full or the deposit. Dashboard: quote (preview upload), printing stages, design download, reject, cancel.
-- **Done when:** an old quote version cannot be approved.
-
-### Feature 11: Dashboard settings, delivery, staff and audit
-- Shop settings, logo, pickup, hold time, deposit, pay on delivery switch and maximum, free delivery, delivery zones, staff (create, roles, disable, reset password), audit log, notification outbox, payment issues.
+### Feature 4: Dashboard settings, delivery, staff and audit
+- Shop settings, logo, pickup, hold time, deposit, pay on delivery switch and maximum, free delivery, delivery zones, staff (create, roles, disable, enable, reset password), audit log, notification outbox.
 - **Done when:** a settings change appears in the audit log screen.
 
-### Feature 12: Reports
+### Feature 5: Dashboard live sessions
+- Create sessions (1 or 2 products, live price, limits, times, pay-on-delivery and discounts switches), go live, change while live, end, results, copy the `/l/{code}` link.
+- **Done when:** only one session can be live and the screen shows the API's refusal when another is started.
+
+### Feature 6: Dashboard discount codes
+- Create, edit and switch off codes (percent or fixed, dates, minimum order, total uses, uses per phone).
+- **Done when:** every field the API refuses shows a translated message.
+
+### Feature 7: Dashboard custom orders
+- List and order page, quote with preview upload (versions), printing stages, design download through signed links, reject, cancel.
+- **Done when:** printing cannot be started before the deposit and the screen says why.
+
+### Feature 8: Dashboard reports
 - Sales by day, channel, product, size, colour, zone and payment method; paid versus unpaid; refunds; live session comparison; best sellers; stock value; CSV download.
 - **Done when:** the screens show the same totals as the API.
 
-### Feature 13: Security, performance and deployment
+### Feature 9: Storefront catalogue
+- Shop shell, home, category pages, search, filters (category, size, colour family, price, in stock), sorting, product page with colour and size choice, old slugs redirect, SEO metadata and share images.
+- **Done when:** drafts never appear and the pages are fast on a slow phone connection.
+
+### Feature 10: Cart and discount codes
+- Guest cart token, add, change, remove, delivery or pickup choice, `quoteCart` with issues (price changed, out of stock, `NOT_ENOUGH_STOCK` with the number left), accept changes, discount code entry with translated refusals.
+- **Done when:** a price change made in the dashboard shows up in the cart and must be accepted.
+
+### Feature 11: Checkout and orders
+- Buyer details, address, payment method from the quote, `placeOrder` (rule 4), pay on delivery phone code (confirm, resend), online payment prompt, waiting and retry (rule 5), confirmation page, tracking page.
+- **Done when:** a double-clicked checkout makes one order and every API error code shows a translated message.
+
+### Feature 12: TikTok live pages
+- `/live`, `/l/{code}`, live prices, sold-out, buyer-limit and ended states (normal prices, never an error page).
+- **Done when:** an ended link shows normal prices and a live link works on a phone in one tap from TikTok.
+
+### Feature 13: Custom DTF orders (storefront)
+- Choose shirt, colour, sizes, quantities, print position and size, upload the design, notes; track; approve the exact quote version; request changes; pay in full or the deposit.
+- **Done when:** an old quote version cannot be approved.
+
+### Feature 14: Security, performance and deployment
 - Content Security Policy and security headers, no secrets in the bundle, Lighthouse on the main storefront pages (mobile), image sizes, error and loading states everywhere, Dockerfile or hosting guide, CI with Playwright against a local backend.
 - **Done when:** CI passes from a clean clone and the mobile Lighthouse scores for performance and accessibility are at least 90 on home, product and cart.
 

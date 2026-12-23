@@ -1,4 +1,4 @@
-# pimp-my-t-shirt-fe
+# pimp-my-t-shirt-fr
 
 Storefront and admin dashboard for **Pimp My T-shirt Shop** (Next.js). The API is the separate repo `pimp-my-t-shirt-be`.
 

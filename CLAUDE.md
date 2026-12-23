@@ -23,8 +23,8 @@ The API is the backend repo `pimp-my-t-shirt-be` (next to this folder). Read its
 
 ## Git and GitHub
 
-- Repo: `Imara-Hub/pimp-my-t-shirt-fe`. `develop` is the default branch. `main` only receives merges from `develop` (releases); never commit or open feature PRs against `main`.
-- Each feature is built on its own branch from the latest `develop`: `feature/<NN>-<short-name>`, e.g. `feature/05-cart`.
+- Repo: `Imara-Hub/pimp-my-t-shirt-fr`. `develop` is the default branch. `main` only receives merges from `develop` (releases); never commit or open feature PRs against `main`.
+- Each feature is built on its own branch from the latest `develop`: `feature/<NN>-<short-name>`, e.g. `feature/01-setup-auth`.
 
 ## After each "confirmed"
 
