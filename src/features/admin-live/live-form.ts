@@ -1,15 +1,9 @@
 import { z } from 'zod';
 import type { LiveSessionFieldsFragment } from '@/graphql/generated/graphql';
 import type { FormTexts } from '@/lib/form/texts';
-import { asInput, zLocalized, zOptionalWhole, zWhole } from '@/lib/form/zod';
-import { isoToShopDateTime, shopDateTimeToIso } from '@/lib/shop-dates';
+import { asInput, zLocalized, zOptionalWhole, zShopDateTime, zWhole } from '@/lib/form/zod';
+import { isoToShopDateTime } from '@/lib/shop-dates';
 import { MAX_LIVE_PRODUCTS } from './live-rules';
-
-/** A date-and-time input (shop time) -> ISO, or null when empty. */
-const zShopDateTime = z
-  .string()
-  .trim()
-  .transform((v) => shopDateTimeToIso(v));
 
 /** The live session form; the limits are the API's. Field names match the API's error paths. */
 export const liveSchema = (t: FormTexts) =>

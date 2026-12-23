@@ -20,6 +20,7 @@ export interface FormTexts {
   pickOne: string;
   endAfterStart: string;
   listedTwice: string;
+  discountCode: string;
   minNumber: (min: number) => string;
   minLength: (min: number) => string;
   maxNumber: (max: number) => string;
@@ -43,6 +44,7 @@ export function useFormTexts(): FormTexts {
       pickOne: t('pickOne'),
       endAfterStart: t('endAfterStart'),
       listedTwice: t('listedTwice'),
+      discountCode: t('discountCode'),
       minNumber: (min) => t('minNumber', { min }),
       minLength: (min) => t('minLength', { min }),
       maxNumber: (max) => t('maxNumber', { max }),

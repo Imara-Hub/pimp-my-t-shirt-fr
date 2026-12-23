@@ -25,7 +25,8 @@
     "maxNumber": "Si zaidi ya {max}.",
     "minLength": "Angalau herufi {min}.",
     "endAfterStart": "Lazima iwe baada ya kuanza.",
-    "listedTwice": "Bidhaa hii imeorodheshwa mara mbili."
+    "listedTwice": "Bidhaa hii imeorodheshwa mara mbili.",
+    "discountCode": "Herufi, tarakimu au vistari 3 hadi 30 (bila nafasi)."
   },
   "auth": {
     "fields": {
@@ -86,7 +87,8 @@
       "audit": "Kumbukumbu za mabadiliko",
       "staff": "Wafanyakazi",
       "settings": "Mipangilio",
-      "live": "Live za TikTok"
+      "live": "Live za TikTok",
+      "discounts": "Namba za punguzo"
     },
     "home": {
       "welcome": "Karibu, {name}",
@@ -302,6 +304,10 @@
       "SCHEDULED": "Imepangwa",
       "LIVE": "Inaendelea sasa",
       "ENDED": "Imeisha"
+    },
+    "discountType": {
+      "PERCENT": "Asilimia ya bidhaa",
+      "FIXED": "Kiasi maalum"
     }
   },
   "catalogue": {
@@ -931,5 +937,48 @@
       "maxPerBuyer": "Kikomo kwa kila mnunuzi",
       "noLimitHint": "Wazi = hakuna kikomo."
     }
+  },
+  "discounts": {
+    "title": "Namba za punguzo",
+    "intro": "Namba inapunguza bei ya bidhaa, si ya usafirishaji. Bei za live hazipunguzwi isipokuwa kipindi kiruhusu. Namba hazifutwi: zizime.",
+    "add": "Namba mpya ya punguzo",
+    "edit": "Badilisha",
+    "editTitle": "Badilisha {code}",
+    "empty": "Hakuna namba za punguzo.",
+    "status": "Hali",
+    "allStatuses": "Zote",
+    "on": "Imewashwa",
+    "off": "Imezimwa",
+    "code": "Namba",
+    "codeHint": "Wanunuzi wanaiandika wakilipa, kwa herufi zozote. Haiwezi kubadilishwa baadaye.",
+    "description": "Maelezo kwa wafanyakazi",
+    "descriptionHint": "Si lazima, haionyeshwi kwa wanunuzi.",
+    "discount": "Punguzo",
+    "type": "Aina",
+    "chooseType": "Chagua aina",
+    "valuePercent": "Asilimia (1-100)",
+    "valueFixed": "Kiasi (TSh)",
+    "dates": "Inatumika",
+    "anyTime": "wakati wowote",
+    "startsAt": "Kuanzia",
+    "endsAt": "Hadi",
+    "timeHint": "Saa za duka. Wazi = kuanzia sasa / bila mwisho.",
+    "minOrder": "Oda ya chini",
+    "minOrderLabel": "Oda ya chini (TSh)",
+    "minOrderHint": "Bidhaa lazima zifike angalau kiasi hiki. Wazi = hakuna kiwango cha chini.",
+    "noMinimum": "Hakuna",
+    "uses": "Imetumika",
+    "perPhone": "{count, plural, one {si zaidi ya # kwa kila simu} other {si zaidi ya # kwa kila simu}}",
+    "maxUses": "Matumizi yote",
+    "maxUsesPerPhone": "Matumizi kwa kila namba ya simu",
+    "noLimitHint": "Wazi = hakuna kikomo.",
+    "activeLabel": "Wanunuzi wanaweza kuitumia",
+    "editHint": "Oda zilizowekwa tayari zinabaki na punguzo lake.",
+    "switchOff": "Zima",
+    "switchOn": "Washa",
+    "switchedOff": "{code} imezimwa.",
+    "switchedOn": "{code} imewashwa.",
+    "created": "Namba ya punguzo imeundwa.",
+    "saved": "Namba ya punguzo imehifadhiwa."
   }
 }

@@ -35,6 +35,8 @@ export const PERMISSIONS = {
   'notifications.view': ['MANAGER'],
   /** TikTok live sessions: create, change, go live, end, results. */
   'live.manage': ['MANAGER'],
+  /** Discount codes: create, change, switch off. */
+  'discounts.manage': ['MANAGER'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -28,6 +28,7 @@ export function makeAdminCache(): InMemoryCache {
           ]),
           notificationOutbox: relayStylePagination(['status']),
           liveSessions: relayStylePagination(['status']),
+          discountCodes: relayStylePagination(['active']),
         },
       },
       // One shop, one settings record: saving it updates every screen that shows it.

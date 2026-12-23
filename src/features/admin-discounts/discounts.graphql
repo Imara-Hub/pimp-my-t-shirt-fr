@@ -1,0 +1,43 @@
+fragment DiscountFields on DiscountCode {
+  id
+  code
+  description
+  type
+  value
+  startsAt
+  endsAt
+  minOrderAmount
+  maxUses
+  maxUsesPerPhone
+  uses
+  active
+  createdAt
+  updatedAt
+}
+
+query DiscountCodes($first: Int, $after: String, $active: Boolean) {
+  discountCodes(first: $first, after: $after, active: $active) {
+    edges {
+      cursor
+      node {
+        ...DiscountFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation CreateDiscountCode($input: CreateDiscountInput!) {
+  createDiscountCode(input: $input) {
+    ...DiscountFields
+  }
+}
+
+mutation UpdateDiscountCode($id: ID!, $input: UpdateDiscountInput!) {
+  updateDiscountCode(id: $id, input: $input) {
+    ...DiscountFields
+  }
+}

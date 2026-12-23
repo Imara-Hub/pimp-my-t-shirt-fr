@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { shopDateTimeToIso } from '@/lib/shop-dates';
 import type { FormTexts } from './texts';
 
 /** Checks for dashboard forms. Inputs are strings; the schemas turn them into API values. */
@@ -61,3 +62,9 @@ export const zOptionalLocalized = (t: FormTexts, max = 2000) =>
 /** A number field shown as text (for the form's default values). */
 export const asInput = (n: number | null | undefined): string =>
   n === null || n === undefined ? '' : String(n);
+
+/** A date-and-time input in shop time (`2026-12-25T18:00`) -> ISO in UTC, or null when empty. */
+export const zShopDateTime = z
+  .string()
+  .trim()
+  .transform((v) => shopDateTimeToIso(v));

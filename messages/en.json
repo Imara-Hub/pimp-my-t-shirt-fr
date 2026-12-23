@@ -25,7 +25,8 @@
     "maxNumber": "At most {max}.",
     "minLength": "At least {min} characters.",
     "endAfterStart": "Must be after the start.",
-    "listedTwice": "This product is listed twice."
+    "listedTwice": "This product is listed twice.",
+    "discountCode": "3 to 30 letters, digits or dashes (no spaces)."
   },
   "auth": {
     "fields": {
@@ -86,7 +87,8 @@
       "audit": "Audit log",
       "staff": "Staff",
       "settings": "Settings",
-      "live": "TikTok live"
+      "live": "TikTok live",
+      "discounts": "Discount codes"
     },
     "home": {
       "welcome": "Welcome, {name}",
@@ -302,6 +304,10 @@
       "SCHEDULED": "Scheduled",
       "LIVE": "Live now",
       "ENDED": "Ended"
+    },
+    "discountType": {
+      "PERCENT": "Percent of the items",
+      "FIXED": "Fixed amount"
     }
   },
   "catalogue": {
@@ -931,5 +937,48 @@
       "maxPerBuyer": "Most per buyer",
       "noLimitHint": "Empty = no limit."
     }
+  },
+  "discounts": {
+    "title": "Discount codes",
+    "intro": "A code takes money off the items, never off delivery. Live prices are not discounted unless the session allows it. Codes are never deleted: switch them off.",
+    "add": "New discount code",
+    "edit": "Edit",
+    "editTitle": "Edit {code}",
+    "empty": "No discount codes.",
+    "status": "Status",
+    "allStatuses": "All",
+    "on": "On",
+    "off": "Off",
+    "code": "Code",
+    "codeHint": "Buyers type it at checkout, in any case. It cannot be changed later.",
+    "description": "Note for staff",
+    "descriptionHint": "Optional, never shown to buyers.",
+    "discount": "Discount",
+    "type": "Type",
+    "chooseType": "Choose a type",
+    "valuePercent": "Percent (1-100)",
+    "valueFixed": "Amount (TSh)",
+    "dates": "Valid",
+    "anyTime": "any time",
+    "startsAt": "From",
+    "endsAt": "Until",
+    "timeHint": "Shop time. Empty = from now / no end.",
+    "minOrder": "Minimum order",
+    "minOrderLabel": "Minimum order (TSh)",
+    "minOrderHint": "The items must come to at least this. Empty = no minimum.",
+    "noMinimum": "None",
+    "uses": "Used",
+    "perPhone": "{count, plural, one {at most # per phone} other {at most # per phone}}",
+    "maxUses": "Total uses",
+    "maxUsesPerPhone": "Uses per phone number",
+    "noLimitHint": "Empty = no limit.",
+    "activeLabel": "Buyers can use it",
+    "editHint": "Orders already placed keep their discount.",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "switchedOff": "{code} is switched off.",
+    "switchedOn": "{code} is switched on.",
+    "created": "Discount code created.",
+    "saved": "Discount code saved."
   }
 }
