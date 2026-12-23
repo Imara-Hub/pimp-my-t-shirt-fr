@@ -1,0 +1,128 @@
+fragment LiveSessionListFields on LiveSession {
+  id
+  code
+  title {
+    sw
+    en
+  }
+  status
+  startsAt
+  endsAt
+  startedAt
+  endedAt
+  products {
+    product {
+      id
+      name {
+        sw
+        en
+      }
+    }
+  }
+  results {
+    orders
+    revenue
+  }
+}
+
+fragment LiveSessionFields on LiveSession {
+  id
+  code
+  title {
+    sw
+    en
+  }
+  status
+  startsAt
+  endsAt
+  payOnDeliveryEnabled
+  discountsAllowed
+  startedAt
+  endedAt
+  createdAt
+  updatedAt
+  products {
+    product {
+      id
+      name {
+        sw
+        en
+      }
+      status
+      price
+      priceRange {
+        min
+        max
+      }
+    }
+    livePrice
+    quantityLimit
+    sold
+    left
+    maxPerBuyer
+  }
+  results {
+    visits
+    ordersPlaced
+    orders
+    units
+    revenue
+    paidRevenue
+    unpaidRevenue
+  }
+}
+
+query LiveSessions($first: Int, $after: String, $status: LiveSessionStatus) {
+  liveSessions(first: $first, after: $after, status: $status) {
+    edges {
+      cursor
+      node {
+        ...LiveSessionListFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query LiveSession($id: ID!) {
+  liveSession(id: $id) {
+    ...LiveSessionFields
+  }
+}
+
+mutation CreateLiveSession($input: CreateLiveSessionInput!) {
+  createLiveSession(input: $input) {
+    ...LiveSessionFields
+  }
+}
+
+mutation UpdateLiveSession($id: ID!, $input: UpdateLiveSessionInput!) {
+  updateLiveSession(id: $id, input: $input) {
+    ...LiveSessionFields
+  }
+}
+
+mutation SetLiveSessionStatus($id: ID!, $status: LiveSessionStatus!) {
+  setLiveSessionStatus(id: $id, status: $status) {
+    ...LiveSessionFields
+  }
+}
+
+query LiveProductChoices($search: String) {
+  catalogueProducts(first: 20, search: $search) {
+    edges {
+      node {
+        id
+        name {
+          sw
+          en
+        }
+        status
+        price
+      }
+    }
+  }
+}

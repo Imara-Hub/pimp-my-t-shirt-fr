@@ -18,6 +18,8 @@ export interface FormTexts {
   hexColour: string;
   compareAbovePrice: string;
   pickOne: string;
+  endAfterStart: string;
+  listedTwice: string;
   minNumber: (min: number) => string;
   minLength: (min: number) => string;
   maxNumber: (max: number) => string;
@@ -39,6 +41,8 @@ export function useFormTexts(): FormTexts {
       hexColour: t('hexColour'),
       compareAbovePrice: t('compareAbovePrice'),
       pickOne: t('pickOne'),
+      endAfterStart: t('endAfterStart'),
+      listedTwice: t('listedTwice'),
       minNumber: (min) => t('minNumber', { min }),
       minLength: (min) => t('minLength', { min }),
       maxNumber: (max) => t('maxNumber', { max }),

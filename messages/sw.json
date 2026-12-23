@@ -23,7 +23,9 @@
     "pickOne": "Chagua angalau kimoja.",
     "minNumber": "Angalau {min}.",
     "maxNumber": "Si zaidi ya {max}.",
-    "minLength": "Angalau herufi {min}."
+    "minLength": "Angalau herufi {min}.",
+    "endAfterStart": "Lazima iwe baada ya kuanza.",
+    "listedTwice": "Bidhaa hii imeorodheshwa mara mbili."
   },
   "auth": {
     "fields": {
@@ -83,7 +85,8 @@
       "outbox": "SMS na barua pepe",
       "audit": "Kumbukumbu za mabadiliko",
       "staff": "Wafanyakazi",
-      "settings": "Mipangilio"
+      "settings": "Mipangilio",
+      "live": "Live za TikTok"
     },
     "home": {
       "welcome": "Karibu, {name}",
@@ -171,7 +174,9 @@
     "SHIRT_UNAVAILABLE": "Shati hili halipatikani.",
     "DISCOUNT_UNAVAILABLE": "Namba hii ya punguzo haiwezi kutumika.",
     "DISCOUNT_LIMIT_REACHED": "Namba hii ya punguzo imeshatumika yote.",
-    "DISCOUNT_CODE_TAKEN": "Namba hii tayari inatumika."
+    "DISCOUNT_CODE_TAKEN": "Namba hii tayari inatumika.",
+    "LIVE_NOT_READY_NO_PRODUCTS": "Ongeza angalau bidhaa moja kwanza.",
+    "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Kila bidhaa lazima iwe imechapishwa (kwenye kundi lililo hai) kabla ya kuanza live."
   },
   "ui": {
     "save": "Hifadhi",
@@ -291,6 +296,12 @@
       "NEW_ORDER": "Oda mpya (wafanyakazi)",
       "REFUND_DUE": "Pesa za kurudisha (wafanyakazi)",
       "LOW_STOCK": "Stoku chache (wafanyakazi)"
+    },
+    "liveStatus": {
+      "DRAFT": "Rasimu",
+      "SCHEDULED": "Imepangwa",
+      "LIVE": "Inaendelea sasa",
+      "ENDED": "Imeisha"
     }
   },
   "catalogue": {
@@ -835,5 +846,90 @@
     "attempts": "{count, plural, one {jaribio #} other {majaribio #}}",
     "retry": "Jaribu tena",
     "retried": "Umewekwa kutumwa tena."
+  },
+  "live": {
+    "title": "Vipindi vya live vya TikTok",
+    "intro": "Uza bidhaa 1 au 2 kwa bei ya live kupitia kiungo kifupi. Kipindi kimoja tu kinaweza kuwa live kwa wakati mmoja.",
+    "add": "Kipindi kipya cha live",
+    "newIntro": "Bei na vikomo vinaweza kubadilishwa hata kikiwa live.",
+    "create": "Unda kipindi",
+    "created": "Kipindi cha live kimeundwa.",
+    "save": "Hifadhi mabadiliko",
+    "saved": "Imehifadhiwa. Bei mpya zinatumika kwa malipo yanayofuata.",
+    "empty": "Bado hakuna vipindi vya live.",
+    "session": "Kipindi cha live",
+    "status": "Hali",
+    "allStatuses": "Hali zote",
+    "when": "Lini",
+    "orders": "Oda",
+    "revenue": "Mapato",
+    "link": "Kiungo cha live",
+    "copy": "Nakili kiungo",
+    "copied": "Imenakiliwa",
+    "linkHint": "Kishiriki kwenye live ya TikTok. Kipindi kikiisha kiungo bado kinafunguka, kwa bei za kawaida.",
+    "liveEditHint": "Kipindi kiko live: mabadiliko yanatumika kwa malipo yanayofuata, si kwa oda zilizowekwa tayari.",
+    "endedHint": "Kipindi hiki kimeisha na hakiwezi kubadilishwa tena.",
+    "actions": {
+      "to": {
+        "DRAFT": "Rudisha rasimu",
+        "SCHEDULED": "Panga",
+        "LIVE": "Anza live",
+        "ENDED": "Maliza"
+      },
+      "done": {
+        "DRAFT": "Imerudishwa rasimu.",
+        "SCHEDULED": "Imepangwa: itaanza live wakati wa kuanza.",
+        "LIVE": "Kipindi kiko live.",
+        "ENDED": "Kipindi kimeisha."
+      },
+      "end": "Maliza live",
+      "close": "Funga kipindi",
+      "endTitle": "Maliza kipindi cha live?",
+      "closeTitle": "Funga kipindi hiki?",
+      "endWarning": "Bei za live zinasimama mara moja na kipindi hakiwezi kuanzishwa tena. Oda zilizowekwa zinabaki na bei zake."
+    },
+    "results": {
+      "title": "Matokeo",
+      "visits": "Waliofungua kiungo",
+      "ordersPlaced": "Oda zilizowekwa",
+      "orders": "Oda zilizobaki (hazijaisha muda wala kughairiwa)",
+      "units": "Vipande kwa bei ya live",
+      "revenue": "Mapato",
+      "paid": "Yaliyolipwa",
+      "unpaid": "Bado hayajalipwa",
+      "times": "Ilianza live – iliisha"
+    },
+    "products": {
+      "title": "Bidhaa",
+      "product": "Bidhaa",
+      "normalPrice": "Bei ya kawaida",
+      "livePrice": "Bei ya live",
+      "sold": "Zilizouzwa",
+      "left": "Zilizobaki kwa bei ya live",
+      "maxPerBuyer": "Kwa kila mnunuzi",
+      "noLimit": "Hakuna kikomo"
+    },
+    "form": {
+      "session": "Kipindi",
+      "title": "Kichwa",
+      "startsAt": "Inaanza",
+      "endsAt": "Inaisha",
+      "timeHint": "Saa za duka (Dar es Salaam). Inahitajika kupanga.",
+      "endsAtHint": "Si lazima: kipindi kinaisha chenyewe wakati huo.",
+      "payOnDelivery": "Wanunuzi wanaweza kulipa wanapopokea kwa bei za live",
+      "discountsAllowed": "Namba za punguzo zinaweza kupunguza bei za live",
+      "products": "Bidhaa (1 au 2)",
+      "addProduct": "Ongeza bidhaa ya pili",
+      "removeProduct": "Ondoa bidhaa",
+      "findProduct": "Tafuta bidhaa",
+      "findPlaceholder": "Jina…",
+      "product": "Bidhaa {n}",
+      "chooseProduct": "Chagua bidhaa",
+      "normalPrice": "Bei ya kawaida:",
+      "livePrice": "Bei ya live (TSh)",
+      "quantityLimit": "Vipande kwa bei ya live",
+      "maxPerBuyer": "Kikomo kwa kila mnunuzi",
+      "noLimitHint": "Wazi = hakuna kikomo."
+    }
   }
 }

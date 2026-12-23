@@ -33,6 +33,8 @@ export const PERMISSIONS = {
   'audit.view': ['MANAGER'],
   /** The SMS and email outbox, and trying a failed message again. */
   'notifications.view': ['MANAGER'],
+  /** TikTok live sessions: create, change, go live, end, results. */
+  'live.manage': ['MANAGER'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

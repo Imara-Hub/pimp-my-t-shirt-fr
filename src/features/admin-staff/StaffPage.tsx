@@ -4,7 +4,6 @@ import { useMutation, useQuery } from '@apollo/client/react';
 import {
   Badge,
   Button,
-  Clipboard,
   Code,
   Dialog,
   HStack,
@@ -21,6 +20,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { FormAlert } from '@/components/FormAlert';
 import { FormField } from '@/components/FormField';
+import { CopyValue } from '@/components/admin/CopyValue';
 import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { FilterSelect, SelectField } from '@/components/form/fields';
@@ -337,18 +337,11 @@ function TemporaryPasswordDialog({
             <Dialog.Body>
               <Stack gap="3">
                 <Text>{t('intro')}</Text>
-                <Clipboard.Root value={password}>
-                  <HStack gap="2">
-                    <Code fontSize="lg" px="3" py="2" aria-label={t('label')}>
-                      {password}
-                    </Code>
-                    <Clipboard.Trigger asChild>
-                      <Button size="sm" variant="outline">
-                        <Clipboard.Indicator copied={t('copied')}>{t('copy')}</Clipboard.Indicator>
-                      </Button>
-                    </Clipboard.Trigger>
-                  </HStack>
-                </Clipboard.Root>
+                <CopyValue value={password} copyLabel={t('copy')} copiedLabel={t('copied')}>
+                  <Code fontSize="lg" px="3" py="2" aria-label={t('label')}>
+                    {password}
+                  </Code>
+                </CopyValue>
                 <FormAlert status="warning">{t('once')}</FormAlert>
               </Stack>
             </Dialog.Body>

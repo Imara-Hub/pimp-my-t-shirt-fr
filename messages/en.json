@@ -23,7 +23,9 @@
     "pickOne": "Choose at least one.",
     "minNumber": "At least {min}.",
     "maxNumber": "At most {max}.",
-    "minLength": "At least {min} characters."
+    "minLength": "At least {min} characters.",
+    "endAfterStart": "Must be after the start.",
+    "listedTwice": "This product is listed twice."
   },
   "auth": {
     "fields": {
@@ -83,7 +85,8 @@
       "outbox": "SMS and email",
       "audit": "Audit log",
       "staff": "Staff",
-      "settings": "Settings"
+      "settings": "Settings",
+      "live": "TikTok live"
     },
     "home": {
       "welcome": "Welcome, {name}",
@@ -171,7 +174,9 @@
     "SHIRT_UNAVAILABLE": "This shirt is not available.",
     "DISCOUNT_UNAVAILABLE": "This discount code cannot be used.",
     "DISCOUNT_LIMIT_REACHED": "This discount code has been used up.",
-    "DISCOUNT_CODE_TAKEN": "This code is already used."
+    "DISCOUNT_CODE_TAKEN": "This code is already used.",
+    "LIVE_NOT_READY_NO_PRODUCTS": "Add at least one product first.",
+    "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Every product must be published (in an active category) before going live."
   },
   "ui": {
     "save": "Save",
@@ -291,6 +296,12 @@
       "NEW_ORDER": "New order (staff)",
       "REFUND_DUE": "Refund due (staff)",
       "LOW_STOCK": "Low stock (staff)"
+    },
+    "liveStatus": {
+      "DRAFT": "Draft",
+      "SCHEDULED": "Scheduled",
+      "LIVE": "Live now",
+      "ENDED": "Ended"
     }
   },
   "catalogue": {
@@ -835,5 +846,90 @@
     "attempts": "{count, plural, one {# try} other {# tries}}",
     "retry": "Try again",
     "retried": "Queued to be sent again."
+  },
+  "live": {
+    "title": "TikTok live sessions",
+    "intro": "Sell 1 or 2 products at a live price through a short link. Only one session can be live at a time.",
+    "add": "New live session",
+    "newIntro": "Prices and limits can still be changed while it is live.",
+    "create": "Create session",
+    "created": "Live session created.",
+    "save": "Save changes",
+    "saved": "Saved. New prices apply to the next checkout.",
+    "empty": "No live sessions yet.",
+    "session": "Live session",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "when": "When",
+    "orders": "Orders",
+    "revenue": "Revenue",
+    "link": "Live link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "linkHint": "Share it in the TikTok live. After the session ends the link still opens, at normal prices.",
+    "liveEditHint": "The session is live: changes apply to the next checkout, never to orders already placed.",
+    "endedHint": "This session has ended and can no longer be changed.",
+    "actions": {
+      "to": {
+        "DRAFT": "Back to draft",
+        "SCHEDULED": "Schedule",
+        "LIVE": "Go live",
+        "ENDED": "End"
+      },
+      "done": {
+        "DRAFT": "Back to draft.",
+        "SCHEDULED": "Scheduled: it goes live at the start time.",
+        "LIVE": "The session is live.",
+        "ENDED": "The session has ended."
+      },
+      "end": "End live",
+      "close": "Close session",
+      "endTitle": "End the live session?",
+      "closeTitle": "Close this session?",
+      "endWarning": "Live prices stop at once and the session cannot be started again. Orders already placed keep their prices."
+    },
+    "results": {
+      "title": "Results",
+      "visits": "Link visits",
+      "ordersPlaced": "Orders placed",
+      "orders": "Orders kept (not expired or cancelled)",
+      "units": "Units at the live price",
+      "revenue": "Revenue",
+      "paid": "Paid",
+      "unpaid": "Not paid yet",
+      "times": "Went live – ended"
+    },
+    "products": {
+      "title": "Products",
+      "product": "Product",
+      "normalPrice": "Normal price",
+      "livePrice": "Live price",
+      "sold": "Sold",
+      "left": "Left at live price",
+      "maxPerBuyer": "Per buyer",
+      "noLimit": "No limit"
+    },
+    "form": {
+      "session": "Session",
+      "title": "Title",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "timeHint": "Shop time (Dar es Salaam). Needed to schedule.",
+      "endsAtHint": "Optional: the session ends by itself then.",
+      "payOnDelivery": "Buyers may pay on delivery at the live prices",
+      "discountsAllowed": "Discount codes may lower the live prices",
+      "products": "Products (1 or 2)",
+      "addProduct": "Add a second product",
+      "removeProduct": "Remove product",
+      "findProduct": "Find a product",
+      "findPlaceholder": "Name…",
+      "product": "Product {n}",
+      "chooseProduct": "Choose a product",
+      "normalPrice": "Normal price:",
+      "livePrice": "Live price (TSh)",
+      "quantityLimit": "Units at the live price",
+      "maxPerBuyer": "Most per buyer",
+      "noLimitHint": "Empty = no limit."
+    }
   }
 }

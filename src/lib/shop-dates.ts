@@ -6,6 +6,20 @@ export function shopDayStart(date: string): string {
   return new Date(`${date}T00:00:00${SHOP_OFFSET}`).toISOString();
 }
 
+/** `2026-12-23T18:30` (a date-and-time input, shop time) -> that moment in UTC; '' -> null. */
+export function shopDateTimeToIso(local: string): string | null {
+  if (!local) return null;
+  const at = new Date(`${local}:00${SHOP_OFFSET}`);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString();
+}
+
+/** A moment -> the value of a date-and-time input in shop time (`2026-12-23T18:30`); null -> ''. */
+export function isoToShopDateTime(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const shifted = new Date(new Date(iso).getTime() + 3 * 60 * 60 * 1000);
+  return shifted.toISOString().slice(0, 16);
+}
+
 /** The moment after the shop day ends (the next day's start), for "placed before". */
 export function shopDayEnd(date: string): string {
   const start = new Date(`${date}T00:00:00${SHOP_OFFSET}`);

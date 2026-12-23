@@ -8,9 +8,10 @@ import { errorCodeOf } from '@/lib/errors';
 import { markFieldErrors } from '@/lib/field-errors';
 import { useErrorText } from '@/lib/use-error-text';
 
-/** Every field path in a form's values (`name.sw`, `price`). */
-function pathsOf(values: unknown, prefix = ''): string[] {
-  if (!values || typeof values !== 'object' || Array.isArray(values)) return prefix ? [prefix] : [];
+/** Every field path in a form's values (`name.sw`, `price`, `products.0.livePrice`). */
+export function pathsOf(values: unknown, prefix = ''): string[] {
+  if (!values || typeof values !== 'object') return prefix ? [prefix] : [];
+  // Lists too: the API names a refused list item by its index, like react-hook-form.
   return Object.entries(values).flatMap(([key, value]) =>
     pathsOf(value, prefix ? `${prefix}.${key}` : key),
   );
