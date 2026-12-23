@@ -10,7 +10,19 @@ export const ALL_ROLES: readonly StaffRole[] = [
 
 /** A menu entry: its path under the dashboard, label key (`admin.nav.<key>`) and permission. */
 export interface AdminScreen {
-  key: 'home' | 'orders' | 'customers' | 'refunds' | 'catalogue' | 'categories' | 'stock';
+  key:
+    | 'home'
+    | 'orders'
+    | 'customers'
+    | 'refunds'
+    | 'catalogue'
+    | 'categories'
+    | 'stock'
+    | 'delivery'
+    | 'outbox'
+    | 'audit'
+    | 'staff'
+    | 'settings';
   path: string;
   /** Null: every logged-in staff member. */
   permission: Permission | null;
@@ -25,6 +37,11 @@ export const ADMIN_SCREENS: readonly AdminScreen[] = [
   { key: 'catalogue', path: '/catalogue', permission: 'catalogue.view' },
   { key: 'categories', path: '/categories', permission: 'catalogue.view' },
   { key: 'stock', path: '/stock', permission: 'stock.manage' },
+  { key: 'delivery', path: '/delivery', permission: 'delivery.view' },
+  { key: 'outbox', path: '/notifications', permission: 'notifications.view' },
+  { key: 'audit', path: '/audit', permission: 'audit.view' },
+  { key: 'staff', path: '/staff', permission: 'staff.manage' },
+  { key: 'settings', path: '/settings', permission: 'settings.manage' },
 ];
 
 /** OWNER may open everything (as in the API). */

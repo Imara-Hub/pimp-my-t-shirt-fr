@@ -1,0 +1,34 @@
+fragment NotificationFields on Notification {
+  id
+  template
+  channel
+  to
+  subject
+  text
+  status
+  attempts
+  lastError
+  createdAt
+  sentAt
+}
+
+query NotificationOutbox($first: Int, $after: String, $status: NotificationStatus) {
+  notificationOutbox(first: $first, after: $after, status: $status) {
+    edges {
+      cursor
+      node {
+        ...NotificationFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation RetryNotification($id: ID!) {
+  retryNotification(id: $id) {
+    ...NotificationFields
+  }
+}

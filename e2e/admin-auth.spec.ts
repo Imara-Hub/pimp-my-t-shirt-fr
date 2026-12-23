@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { E2E } from '../playwright.config';
-import { admin, createStaff, field, logIn, OWNER } from './helpers';
+import { admin, createStaff, field, logIn, OWNER, submitLogin } from './helpers';
 
 // The tests build on each other (one throwaway backend, sign-up first): run in order.
 test.describe.configure({ mode: 'serial' });
@@ -42,7 +42,7 @@ test('the sign-up is closed for good once the owner exists', async ({ page }) =>
 });
 
 test('login, a reload keeps it, logout ends it', async ({ page }) => {
-  await logIn(page, OWNER.email, 'wrong-password-123');
+  await submitLogin(page, OWNER.email, 'wrong-password-123');
   await expect(page.getByText('Barua pepe au nenosiri si sahihi.')).toBeVisible();
 
   await logIn(page, OWNER.email, OWNER.password);

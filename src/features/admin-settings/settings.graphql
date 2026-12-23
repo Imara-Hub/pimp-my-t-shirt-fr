@@ -1,0 +1,40 @@
+fragment ShopSettingsFields on ShopSettings {
+  name {
+    sw
+    en
+  }
+  logoUrl
+  logoThumbnailUrl
+  logoUploadId
+  contacts {
+    phone
+    whatsapp
+    email
+    instagram
+    tiktok
+  }
+  pickupAddress {
+    sw
+    en
+  }
+  holdMinutes
+  depositPercent
+  payOnDeliveryEnabled
+  payOnDeliveryMaxAmount
+  lowStockThreshold
+  pickupEnabled
+  freeDeliveryMinAmount
+  updatedAt
+}
+
+query ShopSettings {
+  shopSettings {
+    ...ShopSettingsFields
+  }
+}
+
+mutation UpdateShopSettings($input: UpdateShopSettingsInput!) {
+  updateShopSettings(input: $input) {
+    ...ShopSettingsFields
+  }
+}

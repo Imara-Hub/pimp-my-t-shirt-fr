@@ -78,7 +78,12 @@
       "stock": "Stock",
       "orders": "Orders",
       "customers": "Customers",
-      "refunds": "Refunds"
+      "refunds": "Refunds",
+      "delivery": "Delivery zones",
+      "outbox": "SMS and email",
+      "audit": "Audit log",
+      "staff": "Staff",
+      "settings": "Settings"
     },
     "home": {
       "welcome": "Welcome, {name}",
@@ -635,5 +640,200 @@
     "noPayments": "No payment issues.",
     "paymentsIntro": "Payments made twice, to a closed order, or with the wrong amount, currency or reference.",
     "openOrder": "Open the order"
+  },
+  "settings": {
+    "title": "Shop settings",
+    "intro": "Only the owner changes these. Every change is written to the audit log.",
+    "shop": "Shop",
+    "name": "Shop name",
+    "phone": "Phone",
+    "phoneHint": "Any Tanzanian form, e.g. 0712 345 678.",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "handleHint": "The handle, without @.",
+    "pickup": "Shop pickup",
+    "pickupEnabled": "Buyers may collect from the shop (always free)",
+    "pickupAddress": "Pickup address",
+    "ordersTitle": "Orders and stock",
+    "holdMinutes": "Hold time (minutes)",
+    "holdMinutesHint": "How long an order keeps its stock while waiting for payment or the SMS code. 5 to 60.",
+    "depositPercent": "Custom order deposit (%)",
+    "depositPercentHint": "10 to 100.",
+    "lowStockThreshold": "Low stock at",
+    "lowStockThresholdHint": "A size with this many or fewer left is low stock.",
+    "payOnDelivery": "Pay on delivery",
+    "payOnDeliveryEnabled": "Buyers may pay on delivery or at pickup",
+    "payOnDeliveryMaxAmount": "Largest order for pay on delivery (TSh)",
+    "payOnDeliveryMaxAmountHint": "Leave empty for no limit.",
+    "delivery": "Delivery",
+    "freeDeliveryMinAmount": "Free delivery from (TSh)",
+    "freeDeliveryMinAmountHint": "Delivery is free when the items reach this amount. Leave empty to switch it off.",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "updatedAt": "Last saved {at}",
+    "logo": {
+      "title": "Logo",
+      "alt": "Shop logo",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "remove": "Remove logo",
+      "hint": "JPEG, PNG or WebP, up to 10 MB. Saved at once.",
+      "saved": "Logo saved.",
+      "removed": "Logo removed."
+    }
+  },
+  "delivery": {
+    "title": "Delivery zones",
+    "intro": "The storefront shows active zones in this order. Zones are never deleted: switch them off.",
+    "add": "Add zone",
+    "edit": "Edit",
+    "editTitle": "Edit zone",
+    "empty": "No delivery zones yet.",
+    "name": "Zone",
+    "description": "Areas covered",
+    "fee": "Fee",
+    "feeLabel": "Fee (TSh)",
+    "days": "Delivery time",
+    "daysValue": "{min}-{max} days",
+    "minDays": "From (days)",
+    "maxDays": "To (days)",
+    "sortOrder": "Order in the list",
+    "payOnDelivery": "Pay on delivery",
+    "on": "On",
+    "off": "Off",
+    "shopSwitchOff": "off for the whole shop",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Off",
+    "activeLabel": "Shown to buyers",
+    "payOnDeliveryLabel": "Pay on delivery in this zone",
+    "created": "Zone added.",
+    "saved": "Zone saved."
+  },
+  "staff": {
+    "title": "Staff",
+    "intro": "Only these people can log in to the dashboard. The owner adds every account; there is no sign-up.",
+    "add": "Add staff member",
+    "create": "Create account",
+    "empty": "No staff match.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roleOf": "Role of {name}",
+    "chooseRole": "Choose a role",
+    "roleHint": "Managers run the shop; order staff process orders; print operators handle custom prints.",
+    "allRoles": "All roles",
+    "status": "Status",
+    "allStatuses": "All",
+    "ACTIVE": "Active",
+    "DISABLED": "Disabled",
+    "mustChangePassword": "Temporary password",
+    "lastLogin": "Last login",
+    "never": "Never",
+    "you": "You",
+    "resetPassword": "New password",
+    "disable": "Disable",
+    "enable": "Enable",
+    "disabled": "{name} can no longer log in.",
+    "enabled": "{name} can log in again.",
+    "roleChanged": "Role of {name} changed.",
+    "password": {
+      "title": "Temporary password for {name}",
+      "intro": "Give it to them in person. They must replace it when they first log in.",
+      "label": "Temporary password",
+      "copy": "Copy",
+      "copied": "Copied",
+      "once": "It is shown only now. If it is lost, give a new password."
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "intro": "Who changed prices, stock, staff, settings, refunds and cancellations, and when. Entries are never edited or deleted.",
+    "action": "Change",
+    "allActions": "All changes",
+    "from": "From",
+    "to": "To",
+    "empty": "Nothing recorded for these filters.",
+    "at": "When",
+    "who": "Who",
+    "changes": "What changed",
+    "system": "System",
+    "fieldCount": "{count, plural, one {# field} other {# fields}}",
+    "actions": {
+      "settings": {
+        "update": "Settings changed"
+      },
+      "staff": {
+        "create": "Staff added",
+        "role_change": "Role changed",
+        "disable": "Staff disabled",
+        "enable": "Staff enabled",
+        "password_reset": "Password reset",
+        "password_change": "Password changed"
+      },
+      "delivery_zone": {
+        "create": "Zone added",
+        "update": "Zone changed"
+      },
+      "category": {
+        "create": "Category added",
+        "update": "Category changed"
+      },
+      "product": {
+        "create": "Product added",
+        "update": "Product changed",
+        "status_change": "Product status changed",
+        "colour_add": "Colour added",
+        "colour_update": "Colour changed",
+        "photos_set": "Photos changed"
+      },
+      "variant": {
+        "create": "Size added",
+        "update": "Size changed"
+      },
+      "stock": {
+        "receive": "Stock received",
+        "adjust": "Stock counted",
+        "write_off": "Stock written off"
+      },
+      "order": {
+        "courier": "Courier changed",
+        "payment_collected": "Payment recorded",
+        "cancel": "Order cancelled",
+        "refund": "Order refunded"
+      },
+      "payment": {
+        "refund": "Payment refunded"
+      },
+      "live": {
+        "create": "Live session added",
+        "update": "Live session changed",
+        "status": "Live session status"
+      },
+      "discount": {
+        "create": "Discount code added",
+        "update": "Discount code changed"
+      },
+      "custom_order": {
+        "quote": "Custom order quoted",
+        "reject": "Custom order rejected",
+        "cancel": "Custom order cancelled"
+      }
+    }
+  },
+  "outbox": {
+    "title": "SMS and email",
+    "intro": "Every message to buyers and staff alerts. Failed ones are tried again by themselves, up to 6 times.",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "empty": "No messages.",
+    "message": "Message",
+    "to": "To",
+    "at": "When",
+    "attempts": "{count, plural, one {# try} other {# tries}}",
+    "retry": "Try again",
+    "retried": "Queued to be sent again."
   }
 }

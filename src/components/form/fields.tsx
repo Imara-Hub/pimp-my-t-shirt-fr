@@ -9,6 +9,7 @@ import {
   type TextareaProps,
 } from '@chakra-ui/react';
 import { forwardRef, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 interface FieldFrame {
   label: ReactNode;
@@ -142,5 +143,33 @@ export function SwitchField({
       <Switch.Control />
       <Switch.Label>{label}</Switch.Label>
     </Switch.Root>
+  );
+}
+
+/** A switch bound to a boolean field of a react-hook-form form. */
+export function FormSwitch<T extends FieldValues, TOut>({
+  control,
+  name,
+  label,
+  disabled,
+}: {
+  control: Control<T, unknown, TOut>;
+  name: FieldPath<T>;
+  label: ReactNode;
+  disabled?: boolean;
+}) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <SwitchField
+          label={label}
+          checked={field.value === true}
+          onChange={field.onChange}
+          disabled={disabled}
+        />
+      )}
+    />
   );
 }

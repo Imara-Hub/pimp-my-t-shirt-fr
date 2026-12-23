@@ -1,0 +1,38 @@
+fragment DeliveryZoneFields on DeliveryZone {
+  id
+  name {
+    sw
+    en
+  }
+  description {
+    sw
+    en
+  }
+  fee
+  estimatedDays {
+    min
+    max
+  }
+  payOnDelivery
+  payOnDeliveryAvailable
+  active
+  sortOrder
+}
+
+query DeliveryZones {
+  deliveryZones {
+    ...DeliveryZoneFields
+  }
+}
+
+mutation CreateDeliveryZone($input: CreateDeliveryZoneInput!) {
+  createDeliveryZone(input: $input) {
+    ...DeliveryZoneFields
+  }
+}
+
+mutation UpdateDeliveryZone($id: ID!, $input: UpdateDeliveryZoneInput!) {
+  updateDeliveryZone(id: $id, input: $input) {
+    ...DeliveryZoneFields
+  }
+}

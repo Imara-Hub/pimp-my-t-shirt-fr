@@ -27,6 +27,7 @@ import { PageLoading } from '@/components/admin/PageLoading';
 import { Section } from '@/components/admin/Section';
 import { FormAlert } from '@/components/FormAlert';
 import { TextareaField } from '@/components/form/fields';
+import { NOTIFICATION_PALETTE } from '@/features/admin-notifications/OutboxPage';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { useCan } from '@/features/admin-shell/use-staff';
 import { useWithCost } from '@/features/admin-shell/use-with-cost';
@@ -544,13 +545,7 @@ function NotificationsSection({ order }: { order: OrderFieldsFragment }) {
                   {n.channel} · {n.to}
                 </Table.Cell>
                 <Table.Cell>
-                  <Badge
-                    colorPalette={
-                      n.status === 'FAILED' ? 'red' : n.status === 'SENT' ? 'green' : 'yellow'
-                    }
-                  >
-                    {tn(n.status)}
-                  </Badge>
+                  <Badge colorPalette={NOTIFICATION_PALETTE[n.status]}>{tn(n.status)}</Badge>
                 </Table.Cell>
                 <Table.Cell color="fg.muted" fontSize="xs">
                   {dateTime(n.sentAt ?? n.createdAt)}

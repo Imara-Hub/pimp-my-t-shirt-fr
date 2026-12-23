@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { EmptyText } from '@/components/admin/EmptyText';
 import { LoadMore } from '@/components/admin/LoadMore';
 import { PageHeader } from '@/components/admin/PageHeader';
+import { PagedList } from '@/components/admin/PagedList';
 import { QueryState } from '@/components/admin/QueryState';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { PaymentIssuesDocument, RefundDueOrdersDocument } from '@/graphql/generated/graphql';
@@ -40,14 +41,16 @@ function RefundDueOrders() {
   const { data, error, refetch, fetchMore } = useQuery(RefundDueOrdersDocument, {
     variables: { first: 20 },
   });
-  const list = data?.refundDueOrders;
-  if (!list) return <QueryState error={error} onRetry={() => void refetch()} />;
-  if (list.edges.length === 0) return <EmptyText>{t('noOrders')}</EmptyText>;
   return (
-    <Box>
-      <OrdersTable orders={list.edges.map((e) => e.node)} />
-      <LoadMore pageInfo={list.pageInfo} onMore={(after) => fetchMore({ variables: { after } })} />
-    </Box>
+    <PagedList
+      connection={data?.refundDueOrders}
+      error={error}
+      onRetry={() => void refetch()}
+      empty={t('noOrders')}
+      onMore={(after) => fetchMore({ variables: { after } })}
+    >
+      {(nodes) => <OrdersTable orders={nodes} />}
+    </PagedList>
   );
 }
 

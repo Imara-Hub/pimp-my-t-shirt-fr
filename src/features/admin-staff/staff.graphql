@@ -1,0 +1,61 @@
+fragment StaffFields on Staff {
+  id
+  email
+  name
+  role
+  status
+  mustChangePassword
+  lastLoginAt
+  createdAt
+}
+
+query StaffMembers($first: Int, $after: String, $role: StaffRole, $status: StaffStatus) {
+  staffMembers(first: $first, after: $after, role: $role, status: $status) {
+    edges {
+      cursor
+      node {
+        ...StaffFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation CreateStaff($input: CreateStaffInput!) {
+  createStaff(input: $input) {
+    staff {
+      ...StaffFields
+    }
+    temporaryPassword
+  }
+}
+
+mutation UpdateStaffRole($id: ID!, $role: StaffRole!) {
+  updateStaffRole(id: $id, role: $role) {
+    ...StaffFields
+  }
+}
+
+mutation DisableStaff($id: ID!) {
+  disableStaff(id: $id) {
+    ...StaffFields
+  }
+}
+
+mutation EnableStaff($id: ID!) {
+  enableStaff(id: $id) {
+    ...StaffFields
+  }
+}
+
+mutation ResetStaffPassword($id: ID!) {
+  resetStaffPassword(id: $id) {
+    staff {
+      ...StaffFields
+    }
+    temporaryPassword
+  }
+}

@@ -20,6 +20,7 @@ describe('permissions (same as the API guards)', () => {
       'customers',
       'catalogue',
       'categories',
+      'delivery',
     ]);
     expect(screensFor('PRINT_OPERATOR').map((s) => s.key)).toEqual([
       'home',
@@ -27,7 +28,12 @@ describe('permissions (same as the API guards)', () => {
       'categories',
     ]);
     expect(screensFor('MANAGER').map((s) => s.key)).toEqual(
-      expect.arrayContaining(['refunds', 'stock']),
+      expect.arrayContaining(['refunds', 'stock', 'delivery', 'outbox', 'audit']),
+    );
+    expect(screensFor('MANAGER').map((s) => s.key)).not.toContain('settings');
+    expect(screensFor('MANAGER').map((s) => s.key)).not.toContain('staff');
+    expect(screensFor('OWNER').map((s) => s.key)).toEqual(
+      expect.arrayContaining(['settings', 'staff']),
     );
   });
 

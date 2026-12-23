@@ -5,14 +5,14 @@ import { Badge, Box, Button, SimpleGrid, Table } from '@chakra-ui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmptyText } from '@/components/admin/EmptyText';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { QueryState } from '@/components/admin/QueryState';
 import { FormField } from '@/components/FormField';
 import { FormDialog } from '@/components/form/FormDialog';
-import { SwitchField } from '@/components/form/fields';
+import { FormSwitch } from '@/components/form/fields';
 import { LocalizedFields } from '@/components/form/LocalizedFields';
 import { useCan } from '@/features/admin-shell/use-staff';
 import {
@@ -182,17 +182,7 @@ function CategoryDialog({
       </SimpleGrid>
       {category ? (
         <Box>
-          <Controller
-            control={form.control}
-            name="active"
-            render={({ field }) => (
-              <SwitchField
-                label={t('activeLabel')}
-                checked={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
+          <FormSwitch control={form.control} name="active" label={t('activeLabel')} />
         </Box>
       ) : null}
     </FormDialog>

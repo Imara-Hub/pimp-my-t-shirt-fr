@@ -1,14 +1,12 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
-import { Box, Input, Link, Stack, Table } from '@chakra-ui/react';
+import { Input, Link, Stack, Table } from '@chakra-ui/react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { EmptyText } from '@/components/admin/EmptyText';
-import { LoadMore } from '@/components/admin/LoadMore';
+import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { QueryState } from '@/components/admin/QueryState';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { CustomersDocument } from '@/graphql/generated/graphql';
 import { formatCount, useDateTime } from '@/lib/format';
@@ -38,44 +36,44 @@ export function CustomerList() {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      {!list ? (
-        <QueryState error={error} onRetry={() => void refetch()} />
-      ) : list.edges.length === 0 ? (
-        <EmptyText>{query ? t('noMatch') : t('empty')}</EmptyText>
-      ) : (
-        <Box>
-          <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-            <Table.Root size="sm">
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>{t('name')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('phone')}</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">{t('orders')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('lastOrder')}</Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {list.edges.map(({ node: c }) => (
-                  <Table.Row key={c.id}>
-                    <Table.Cell>
-                      <Link asChild fontWeight="medium">
-                        <NextLink href={href(`/customers/${c.id}`)}>{c.name}</NextLink>
-                      </Link>
-                    </Table.Cell>
-                    <Table.Cell>{c.phone}</Table.Cell>
-                    <Table.Cell textAlign="end">{formatCount(c.orderCount)}</Table.Cell>
-                    <Table.Cell whiteSpace="nowrap">{dateTime(c.lastOrderAt)}</Table.Cell>
+      <PagedList
+        connection={list}
+        error={error}
+        onRetry={() => void refetch()}
+        empty={query ? t('noMatch') : t('empty')}
+        onMore={(after) => fetchMore({ variables: { after } })}
+      >
+        {(nodes) => (
+          <>
+            <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+              <Table.Root size="sm">
+                <Table.Header>
+                  <Table.Row>
+                    <Table.ColumnHeader>{t('name')}</Table.ColumnHeader>
+                    <Table.ColumnHeader>{t('phone')}</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="end">{t('orders')}</Table.ColumnHeader>
+                    <Table.ColumnHeader>{t('lastOrder')}</Table.ColumnHeader>
                   </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
-          <LoadMore
-            pageInfo={list.pageInfo}
-            onMore={(after) => fetchMore({ variables: { after } })}
-          />
-        </Box>
-      )}
+                </Table.Header>
+                <Table.Body>
+                  {nodes.map((c) => (
+                    <Table.Row key={c.id}>
+                      <Table.Cell>
+                        <Link asChild fontWeight="medium">
+                          <NextLink href={href(`/customers/${c.id}`)}>{c.name}</NextLink>
+                        </Link>
+                      </Table.Cell>
+                      <Table.Cell>{c.phone}</Table.Cell>
+                      <Table.Cell textAlign="end">{formatCount(c.orderCount)}</Table.Cell>
+                      <Table.Cell whiteSpace="nowrap">{dateTime(c.lastOrderAt)}</Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Root>
+            </Table.ScrollArea>
+          </>
+        )}
+      </PagedList>
     </Stack>
   );
 }

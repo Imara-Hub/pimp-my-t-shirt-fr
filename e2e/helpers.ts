@@ -98,9 +98,19 @@ export function field(page: Pick<Page, 'getByLabel'>, label: string) {
   return page.getByLabel(new RegExp(`^${escaped}\\s*\\*?$`));
 }
 
-export async function logIn(page: Page, email: string, password: string): Promise<void> {
+/** Fills in and sends the login form, without waiting for the answer. */
+export async function submitLogin(page: Page, email: string, password: string): Promise<void> {
   await page.goto(admin('/login'));
   await field(page, 'Barua pepe').fill(email);
   await field(page, 'Nenosiri').fill(password);
   await page.getByRole('button', { name: 'Ingia' }).click();
+}
+
+/**
+ * Logs in and waits until the login page is left (the dashboard, or the new-password page).
+ * Opening another page before that would cancel the login.
+ */
+export async function logIn(page: Page, email: string, password: string): Promise<void> {
+  await submitLogin(page, email, password);
+  await page.waitForURL((url) => !url.pathname.endsWith('/login'));
 }

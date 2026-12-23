@@ -1,13 +1,11 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
-import { Box, Field, HStack, Input, Stack } from '@chakra-ui/react';
+import { Field, HStack, Input, Stack } from '@chakra-ui/react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { EmptyText } from '@/components/admin/EmptyText';
-import { LoadMore } from '@/components/admin/LoadMore';
+import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { QueryState } from '@/components/admin/QueryState';
 import { FilterSelect } from '@/components/form/fields';
 import {
   OrdersDocument,
@@ -133,19 +131,19 @@ export function OrderList() {
         <DateFilter label={t('from')} value={filters.from} onChange={set('from')} />
         <DateFilter label={t('to')} value={filters.to} onChange={set('to')} />
       </HStack>
-      {!list ? (
-        <QueryState error={error} onRetry={() => void refetch()} />
-      ) : list.edges.length === 0 ? (
-        <EmptyText>{filtered ? t('noMatch') : t('empty')}</EmptyText>
-      ) : (
-        <Box>
-          <OrdersTable orders={list.edges.map((e) => e.node)} />
-          <LoadMore
-            pageInfo={list.pageInfo}
-            onMore={(after) => fetchMore({ variables: { after } })}
-          />
-        </Box>
-      )}
+      <PagedList
+        connection={list}
+        error={error}
+        onRetry={() => void refetch()}
+        empty={filtered ? t('noMatch') : t('empty')}
+        onMore={(after) => fetchMore({ variables: { after } })}
+      >
+        {(nodes) => (
+          <>
+            <OrdersTable orders={nodes} />
+          </>
+        )}
+      </PagedList>
     </Stack>
   );
 }

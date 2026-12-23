@@ -16,11 +16,9 @@ import {
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { EmptyText } from '@/components/admin/EmptyText';
-import { LoadMore } from '@/components/admin/LoadMore';
 import { Money } from '@/components/admin/Money';
+import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { QueryState } from '@/components/admin/QueryState';
 import { FilterSelect } from '@/components/form/fields';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { useCan } from '@/features/admin-shell/use-staff';
@@ -93,83 +91,83 @@ export function ProductList() {
           options={categories.options}
         />
       </HStack>
-      {!list ? (
-        <QueryState error={error} onRetry={() => void refetch()} />
-      ) : list.edges.length === 0 ? (
-        <EmptyText>{query || status || categoryId ? t('noMatch') : t('empty')}</EmptyText>
-      ) : (
-        <Box>
-          <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-            <Table.Root size="sm">
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader w="16">
-                    <VisuallyHidden>{t('photo')}</VisuallyHidden>
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('product')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('category')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('status')}</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">{t('price')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('stock')}</Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {list.edges.map(({ node: p }) => {
-                  const photo = p.colours.find((c) => c.photos[0])?.photos[0];
-                  const active = p.variants.filter((v) => v.active);
-                  const low = active.some((v) => v.lowStock);
-                  return (
-                    <Table.Row key={p.id}>
-                      <Table.Cell>
-                        {photo ? (
-                          <Image
-                            src={photo.thumbnailUrl}
-                            alt=""
-                            boxSize="10"
-                            rounded="sm"
-                            objectFit="cover"
-                          />
-                        ) : (
-                          <Box boxSize="10" rounded="sm" bg="bg.muted" />
-                        )}
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Link asChild fontWeight="medium">
-                          <NextLink href={href(`/catalogue/${p.id}`)}>{text(p.name)}</NextLink>
-                        </Link>
-                      </Table.Cell>
-                      <Table.Cell>{text(p.category.name)}</Table.Cell>
-                      <Table.Cell>
-                        <ProductStatusBadge status={p.status} />
-                      </Table.Cell>
-                      <Table.Cell textAlign="end">
-                        {p.priceRange && p.priceRange.min !== p.priceRange.max ? (
-                          <>
-                            <Money amount={p.priceRange.min} /> –{' '}
-                            <Money amount={p.priceRange.max} />
-                          </>
-                        ) : (
-                          <Money amount={p.priceRange?.min ?? p.price} />
-                        )}
-                      </Table.Cell>
-                      <Table.Cell>
-                        <HStack gap="2">
-                          <span>{t('variantCount', { count: active.length })}</span>
-                          {low ? <Badge colorPalette="red">{t('lowStock')}</Badge> : null}
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  );
-                })}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
-          <LoadMore
-            pageInfo={list.pageInfo}
-            onMore={(after) => fetchMore({ variables: { after } })}
-          />
-        </Box>
-      )}
+      <PagedList
+        connection={list}
+        error={error}
+        onRetry={() => void refetch()}
+        empty={query || status || categoryId ? t('noMatch') : t('empty')}
+        onMore={(after) => fetchMore({ variables: { after } })}
+      >
+        {(nodes) => (
+          <>
+            <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+              <Table.Root size="sm">
+                <Table.Header>
+                  <Table.Row>
+                    <Table.ColumnHeader w="16">
+                      <VisuallyHidden>{t('photo')}</VisuallyHidden>
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader>{t('product')}</Table.ColumnHeader>
+                    <Table.ColumnHeader>{t('category')}</Table.ColumnHeader>
+                    <Table.ColumnHeader>{t('status')}</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="end">{t('price')}</Table.ColumnHeader>
+                    <Table.ColumnHeader>{t('stock')}</Table.ColumnHeader>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  {nodes.map((p) => {
+                    const photo = p.colours.find((c) => c.photos[0])?.photos[0];
+                    const active = p.variants.filter((v) => v.active);
+                    const low = active.some((v) => v.lowStock);
+                    return (
+                      <Table.Row key={p.id}>
+                        <Table.Cell>
+                          {photo ? (
+                            <Image
+                              src={photo.thumbnailUrl}
+                              alt=""
+                              boxSize="10"
+                              rounded="sm"
+                              objectFit="cover"
+                            />
+                          ) : (
+                            <Box boxSize="10" rounded="sm" bg="bg.muted" />
+                          )}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <Link asChild fontWeight="medium">
+                            <NextLink href={href(`/catalogue/${p.id}`)}>{text(p.name)}</NextLink>
+                          </Link>
+                        </Table.Cell>
+                        <Table.Cell>{text(p.category.name)}</Table.Cell>
+                        <Table.Cell>
+                          <ProductStatusBadge status={p.status} />
+                        </Table.Cell>
+                        <Table.Cell textAlign="end">
+                          {p.priceRange && p.priceRange.min !== p.priceRange.max ? (
+                            <>
+                              <Money amount={p.priceRange.min} /> –{' '}
+                              <Money amount={p.priceRange.max} />
+                            </>
+                          ) : (
+                            <Money amount={p.priceRange?.min ?? p.price} />
+                          )}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <HStack gap="2">
+                            <span>{t('variantCount', { count: active.length })}</span>
+                            {low ? <Badge colorPalette="red">{t('lowStock')}</Badge> : null}
+                          </HStack>
+                        </Table.Cell>
+                      </Table.Row>
+                    );
+                  })}
+                </Table.Body>
+              </Table.Root>
+            </Table.ScrollArea>
+          </>
+        )}
+      </PagedList>
     </Stack>
   );
 }

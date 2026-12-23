@@ -21,6 +21,18 @@ export const PERMISSIONS = {
   'orders.refund': [],
   /** Buyers and their orders. */
   'customers.view': ['MANAGER', 'ORDER_STAFF'],
+  /** Shop settings and the logo (OWNER only). */
+  'settings.manage': [],
+  /** Delivery zones, read only. */
+  'delivery.view': ['MANAGER', 'ORDER_STAFF'],
+  /** Create and change delivery zones. */
+  'delivery.manage': ['MANAGER'],
+  /** Dashboard accounts (OWNER only). */
+  'staff.manage': [],
+  /** The audit log. */
+  'audit.view': ['MANAGER'],
+  /** The SMS and email outbox, and trying a failed message again. */
+  'notifications.view': ['MANAGER'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

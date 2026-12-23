@@ -17,8 +17,20 @@ export function makeAdminCache(): InMemoryCache {
           customers: relayStylePagination(['search']),
           paymentIssues: relayStylePagination(),
           refundDueOrders: relayStylePagination(),
+          staffMembers: relayStylePagination(['role', 'status']),
+          auditLog: relayStylePagination([
+            'action',
+            'entityType',
+            'entityId',
+            'actorId',
+            'from',
+            'to',
+          ]),
+          notificationOutbox: relayStylePagination(['status']),
         },
       },
+      // One shop, one settings record: saving it updates every screen that shows it.
+      ShopSettings: { keyFields: [] },
       // Embedded values without an id: replace, never merge field by field.
       LocalizedText: { merge: false },
     },

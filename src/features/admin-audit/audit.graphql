@@ -1,0 +1,42 @@
+query AuditLog(
+  $first: Int
+  $after: String
+  $action: String
+  $entityType: String
+  $entityId: String
+  $from: DateTime
+  $to: DateTime
+) {
+  auditLog(
+    first: $first
+    after: $after
+    action: $action
+    entityType: $entityType
+    entityId: $entityId
+    from: $from
+    to: $to
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        at
+        action
+        actorType
+        actor {
+          id
+          name
+        }
+        actorRole
+        entityType
+        entityId
+        before
+        after
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

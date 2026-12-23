@@ -78,7 +78,12 @@
       "stock": "Stoku",
       "orders": "Oda",
       "customers": "Wateja",
-      "refunds": "Marejesho"
+      "refunds": "Marejesho",
+      "delivery": "Maeneo ya usafirishaji",
+      "outbox": "SMS na barua pepe",
+      "audit": "Kumbukumbu za mabadiliko",
+      "staff": "Wafanyakazi",
+      "settings": "Mipangilio"
     },
     "home": {
       "welcome": "Karibu, {name}",
@@ -635,5 +640,200 @@
     "noPayments": "Hakuna malipo yenye tatizo.",
     "paymentsIntro": "Malipo yaliyofanywa mara mbili, kwa oda iliyofungwa, au kwa kiasi, sarafu au namba isiyo sahihi.",
     "openOrder": "Fungua oda"
+  },
+  "settings": {
+    "title": "Mipangilio ya duka",
+    "intro": "Mmiliki tu ndiye anabadilisha haya. Kila badiliko linaandikwa kwenye kumbukumbu za mabadiliko.",
+    "shop": "Duka",
+    "name": "Jina la duka",
+    "phone": "Simu",
+    "phoneHint": "Kwa namna yoyote ya Tanzania, mfano 0712 345 678.",
+    "whatsapp": "WhatsApp",
+    "email": "Barua pepe",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "handleHint": "Jina la akaunti, bila @.",
+    "pickup": "Kuchukua dukani",
+    "pickupEnabled": "Wanunuzi wanaweza kuchukua dukani (bure kila wakati)",
+    "pickupAddress": "Mahali pa kuchukua",
+    "ordersTitle": "Oda na stoku",
+    "holdMinutes": "Muda wa kushikilia (dakika)",
+    "holdMinutesHint": "Muda oda inashikilia stoku ikisubiri malipo au namba ya SMS. 5 hadi 60.",
+    "depositPercent": "Malipo ya awali ya oda maalum (%)",
+    "depositPercentHint": "10 hadi 100.",
+    "lowStockThreshold": "Stoku chache inapofika",
+    "lowStockThresholdHint": "Saizi iliyobaki na idadi hii au chini ni stoku chache.",
+    "payOnDelivery": "Lipa unapopokea",
+    "payOnDeliveryEnabled": "Wanunuzi wanaweza kulipa wanapopokea au dukani",
+    "payOnDeliveryMaxAmount": "Oda kubwa zaidi ya kulipa unapopokea (TSh)",
+    "payOnDeliveryMaxAmountHint": "Acha wazi kama hakuna kikomo.",
+    "delivery": "Usafirishaji",
+    "freeDeliveryMinAmount": "Usafirishaji bure kuanzia (TSh)",
+    "freeDeliveryMinAmountHint": "Usafirishaji ni bure bidhaa zikifika kiasi hiki. Acha wazi kuzima.",
+    "save": "Hifadhi mipangilio",
+    "saved": "Mipangilio imehifadhiwa.",
+    "updatedAt": "Ilihifadhiwa mwisho {at}",
+    "logo": {
+      "title": "Nembo",
+      "alt": "Nembo ya duka",
+      "upload": "Pakia nembo",
+      "replace": "Badilisha nembo",
+      "remove": "Ondoa nembo",
+      "hint": "JPEG, PNG au WebP, hadi MB 10. Inahifadhiwa mara moja.",
+      "saved": "Nembo imehifadhiwa.",
+      "removed": "Nembo imeondolewa."
+    }
+  },
+  "delivery": {
+    "title": "Maeneo ya usafirishaji",
+    "intro": "Duka la mtandaoni linaonyesha maeneo yaliyo hai kwa mpangilio huu. Maeneo hayafutwi: yazime.",
+    "add": "Ongeza eneo",
+    "edit": "Badilisha",
+    "editTitle": "Badilisha eneo",
+    "empty": "Bado hakuna maeneo ya usafirishaji.",
+    "name": "Eneo",
+    "description": "Maeneo yanayohusika",
+    "fee": "Ada",
+    "feeLabel": "Ada (TSh)",
+    "days": "Muda wa kufika",
+    "daysValue": "Siku {min}-{max}",
+    "minDays": "Kuanzia (siku)",
+    "maxDays": "Hadi (siku)",
+    "sortOrder": "Nafasi kwenye orodha",
+    "payOnDelivery": "Lipa unapopokea",
+    "on": "Imewashwa",
+    "off": "Imezimwa",
+    "shopSwitchOff": "imezimwa kwa duka lote",
+    "status": "Hali",
+    "active": "Hai",
+    "inactive": "Imezimwa",
+    "activeLabel": "Inaonekana kwa wanunuzi",
+    "payOnDeliveryLabel": "Lipa unapopokea katika eneo hili",
+    "created": "Eneo limeongezwa.",
+    "saved": "Eneo limehifadhiwa."
+  },
+  "staff": {
+    "title": "Wafanyakazi",
+    "intro": "Watu hawa tu ndio wanaweza kuingia kwenye dashibodi. Mmiliki anaongeza kila akaunti; hakuna kujisajili.",
+    "add": "Ongeza mfanyakazi",
+    "create": "Fungua akaunti",
+    "empty": "Hakuna mfanyakazi anayelingana.",
+    "name": "Jina",
+    "email": "Barua pepe",
+    "role": "Kazi",
+    "roleOf": "Kazi ya {name}",
+    "chooseRole": "Chagua kazi",
+    "roleHint": "Meneja anaendesha duka; mhudumu wa oda anashughulikia oda; mchapishaji anashughulikia uchapishaji.",
+    "allRoles": "Kazi zote",
+    "status": "Hali",
+    "allStatuses": "Wote",
+    "ACTIVE": "Hai",
+    "DISABLED": "Imezimwa",
+    "mustChangePassword": "Nenosiri la muda",
+    "lastLogin": "Aliingia mwisho",
+    "never": "Hajawahi",
+    "you": "Wewe",
+    "resetPassword": "Nenosiri jipya",
+    "disable": "Zima",
+    "enable": "Washa",
+    "disabled": "{name} hawezi tena kuingia.",
+    "enabled": "{name} anaweza kuingia tena.",
+    "roleChanged": "Kazi ya {name} imebadilishwa.",
+    "password": {
+      "title": "Nenosiri la muda la {name}",
+      "intro": "Mpe ana kwa ana. Atalazimika kulibadilisha akiingia mara ya kwanza.",
+      "label": "Nenosiri la muda",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "once": "Linaonyeshwa sasa tu. Likipotea, toa nenosiri jipya."
+    }
+  },
+  "audit": {
+    "title": "Kumbukumbu za mabadiliko",
+    "intro": "Nani alibadilisha bei, stoku, wafanyakazi, mipangilio, marejesho na kughairi, na lini. Kumbukumbu hazibadilishwi wala kufutwa.",
+    "action": "Badiliko",
+    "allActions": "Mabadiliko yote",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "empty": "Hakuna kilichorekodiwa kwa vichujio hivi.",
+    "at": "Lini",
+    "who": "Nani",
+    "changes": "Kilichobadilika",
+    "system": "Mfumo",
+    "fieldCount": "{count, plural, one {sehemu #} other {sehemu #}}",
+    "actions": {
+      "settings": {
+        "update": "Mipangilio imebadilishwa"
+      },
+      "staff": {
+        "create": "Mfanyakazi ameongezwa",
+        "role_change": "Kazi imebadilishwa",
+        "disable": "Mfanyakazi amezimwa",
+        "enable": "Mfanyakazi amewashwa",
+        "password_reset": "Nenosiri limewekwa upya",
+        "password_change": "Nenosiri limebadilishwa"
+      },
+      "delivery_zone": {
+        "create": "Eneo limeongezwa",
+        "update": "Eneo limebadilishwa"
+      },
+      "category": {
+        "create": "Kundi limeongezwa",
+        "update": "Kundi limebadilishwa"
+      },
+      "product": {
+        "create": "Bidhaa imeongezwa",
+        "update": "Bidhaa imebadilishwa",
+        "status_change": "Hali ya bidhaa imebadilishwa",
+        "colour_add": "Rangi imeongezwa",
+        "colour_update": "Rangi imebadilishwa",
+        "photos_set": "Picha zimebadilishwa"
+      },
+      "variant": {
+        "create": "Saizi imeongezwa",
+        "update": "Saizi imebadilishwa"
+      },
+      "stock": {
+        "receive": "Stoku imepokelewa",
+        "adjust": "Stoku imehesabiwa",
+        "write_off": "Stoku imeondolewa"
+      },
+      "order": {
+        "courier": "Msafirishaji amebadilishwa",
+        "payment_collected": "Malipo yamerekodiwa",
+        "cancel": "Oda imeghairiwa",
+        "refund": "Pesa za oda zimerudishwa"
+      },
+      "payment": {
+        "refund": "Malipo yamerudishwa"
+      },
+      "live": {
+        "create": "Kipindi cha live kimeongezwa",
+        "update": "Kipindi cha live kimebadilishwa",
+        "status": "Hali ya kipindi cha live"
+      },
+      "discount": {
+        "create": "Namba ya punguzo imeongezwa",
+        "update": "Namba ya punguzo imebadilishwa"
+      },
+      "custom_order": {
+        "quote": "Bei ya oda maalum imetolewa",
+        "reject": "Oda maalum imekataliwa",
+        "cancel": "Oda maalum imeghairiwa"
+      }
+    }
+  },
+  "outbox": {
+    "title": "SMS na barua pepe",
+    "intro": "Kila ujumbe kwa wanunuzi na taarifa kwa wafanyakazi. Uliyoshindwa unajaribiwa tena wenyewe, hadi mara 6.",
+    "status": "Hali",
+    "allStatuses": "Hali zote",
+    "empty": "Hakuna ujumbe.",
+    "message": "Ujumbe",
+    "to": "Kwa",
+    "at": "Lini",
+    "attempts": "{count, plural, one {jaribio #} other {majaribio #}}",
+    "retry": "Jaribu tena",
+    "retried": "Umewekwa kutumwa tena."
   }
 }

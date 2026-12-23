@@ -148,15 +148,7 @@ fragment OrderFields on Order {
     by
   }
   notifications {
-    id
-    template
-    channel
-    to
-    status
-    attempts
-    lastError
-    createdAt
-    sentAt
+    ...NotificationFields
   }
 }
 
