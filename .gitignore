@@ -10,9 +10,17 @@ node_modules/
 
 # next.js
 .next/
+.next-e2e/
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# generated GraphQL types (yarn codegen)
+src/graphql/generated/
+
+# test output
+playwright-report/
+test-results/
 
 # env (keep .env.example)
 .env

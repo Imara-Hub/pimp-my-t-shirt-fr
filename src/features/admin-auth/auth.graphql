@@ -1,0 +1,48 @@
+fragment SessionStaff on Staff {
+  id
+  email
+  name
+  role
+  status
+  mustChangePassword
+}
+
+fragment SessionPayload on AuthPayload {
+  accessToken
+  accessTokenExpiresAt
+  staff {
+    ...SessionStaff
+  }
+}
+
+query OwnerSignUpOpen {
+  ownerSignUpOpen
+}
+
+mutation SignUpOwner($input: SignUpOwnerInput!) {
+  signUpOwner(input: $input) {
+    ...SessionPayload
+  }
+}
+
+mutation Login($input: LoginInput!) {
+  login(input: $input) {
+    ...SessionPayload
+  }
+}
+
+mutation RefreshSession {
+  refreshSession {
+    ...SessionPayload
+  }
+}
+
+mutation Logout {
+  logout
+}
+
+mutation ChangePassword($input: ChangePasswordInput!) {
+  changePassword(input: $input) {
+    ...SessionPayload
+  }
+}

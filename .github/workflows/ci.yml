@@ -1,0 +1,42 @@
+# CI: every push and pull request runs format, lint, typecheck, unit tests and the build, from a
+# clean clone. The GraphQL types come from the committed schema.graphql, so the backend is not
+# needed here. Browser tests (Playwright) need the backend repo and run locally for now
+# (`yarn test:e2e`); Feature 14 adds them to CI.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          # Its automatic Yarn cache would call the runner's Yarn 1 before corepack is set up.
+          package-manager-cache: false
+      # Node 26 no longer ships corepack; it provides the Yarn version pinned in package.json.
+      - run: npm install --global corepack@latest && corepack enable
+      - name: Cache Yarn
+        uses: actions/cache@v4
+        with:
+          path: ~/.yarn/berry/cache
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+      - run: yarn install --immutable
+      - run: yarn format:check
+      - run: yarn lint
+      - run: yarn typecheck
+      - run: yarn test
+      - run: yarn build

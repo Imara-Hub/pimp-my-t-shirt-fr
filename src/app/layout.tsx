@@ -1,19 +1,23 @@
 import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Providers } from './providers';
 
-export const metadata: Metadata = {
-  title: 'Pimp My T-shirt',
-  description: 'Fulana za kawaida na za kuchapishwa (DTF) Tanzania',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('common');
+  return { title: { default: t('appName'), template: `%s · ${t('appName')}` } };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
   return (
-    // Swahili is the default language. next-themes changes the class on <html> before React
-    // hydrates, hence suppressHydrationWarning.
-    <html lang="sw" suppressHydrationWarning>
+    // next-themes changes the class on <html> before React hydrates, hence suppressHydrationWarning.
+    <html lang={locale} suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <NextIntlClientProvider>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

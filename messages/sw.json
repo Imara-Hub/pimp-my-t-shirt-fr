@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Pimp My T-shirt",
+    "loading": "Inapakia…",
+    "language": "Lugha"
+  },
+  "home": {
+    "comingSoon": "Duka linakuja hivi karibuni."
+  },
+  "form": {
+    "required": "Jaza sehemu hii.",
+    "invalidEmail": "Weka barua pepe sahihi.",
+    "passwordTooShort": "Nenosiri liwe na angalau herufi {min}.",
+    "passwordTooLong": "Nenosiri ni refu mno.",
+    "passwordRepeated": "Nenosiri lisiwe herufi moja inayojirudia.",
+    "passwordsDiffer": "Manenosiri hayafanani.",
+    "checkField": "Angalia sehemu hii."
+  },
+  "auth": {
+    "fields": {
+      "name": "Jina",
+      "email": "Barua pepe",
+      "password": "Nenosiri",
+      "passwordHint": "Angalau herufi {min}.",
+      "confirmPassword": "Rudia nenosiri"
+    },
+    "login": {
+      "title": "Ingia",
+      "intro": "Dashibodi ya wafanyakazi wa duka.",
+      "submit": "Ingia"
+    },
+    "setup": {
+      "title": "Usajili wa mmiliki",
+      "intro": "Mara moja tu: fungua akaunti ya mmiliki wa duka. Wafanyakazi wengine wataongezwa na mmiliki.",
+      "setupToken": "Ufunguo wa usanidi",
+      "setupTokenHint": "Unahitajika kama seva imewekwa SETUP_TOKEN (daima kwenye mfumo halisi).",
+      "submit": "Fungua akaunti",
+      "closed": "Mmiliki tayari amesajiliwa. Ingia kwa akaunti yako.",
+      "toLogin": "Nenda kwenye ukurasa wa kuingia"
+    },
+    "password": {
+      "title": "Badilisha nenosiri",
+      "intro": "Vipindi vyako vingine vyote vitafungwa.",
+      "forced": "Weka nenosiri jipya kabla ya kuendelea. Nenosiri la muda halitatumika tena.",
+      "current": "Nenosiri la sasa",
+      "new": "Nenosiri jipya",
+      "confirm": "Rudia nenosiri jipya",
+      "submit": "Hifadhi nenosiri",
+      "done": "Nenosiri limebadilishwa. Vipindi vingine vyote vimefungwa.",
+      "wrongCurrent": "Nenosiri la sasa si sahihi."
+    },
+    "signedOut": {
+      "LOGGED_OUT": "Umetoka kwenye dashibodi.",
+      "SESSION_ENDED": "Kipindi chako kimeisha. Ingia tena.",
+      "SESSION_REUSED": "Kipindi kimefungwa kwa usalama. Ingia tena.",
+      "UNREACHABLE": "Seva haipatikani. Angalia mtandao kisha ujaribu tena."
+    }
+  },
+  "admin": {
+    "title": "Dashibodi",
+    "menu": "Menyu kuu",
+    "logout": "Toka",
+    "changePassword": "Badilisha nenosiri",
+    "noAccess": "Huna ruhusa ya kufungua ukurasa huu.",
+    "nav": {
+      "home": "Mwanzo"
+    },
+    "home": {
+      "welcome": "Karibu, {name}",
+      "intro": "Umeingia kama {role}. Sehemu za dashibodi zitaongezwa hatua kwa hatua."
+    },
+    "roles": {
+      "OWNER": "Mmiliki",
+      "MANAGER": "Meneja",
+      "ORDER_STAFF": "Mhudumu wa oda",
+      "PRINT_OPERATOR": "Mchapishaji"
+    }
+  },
+  "errors": {
+    "UNKNOWN": "Kuna hitilafu. Jaribu tena.",
+    "NETWORK_ERROR": "Seva haipatikani. Angalia mtandao kisha ujaribu tena.",
+    "BAD_USER_INPUT": "Baadhi ya taarifa si sahihi. Angalia sehemu zilizowekwa alama.",
+    "BAD_REQUEST": "Ombi hili halikubaliki.",
+    "UNAUTHENTICATED": "Ingia kwanza.",
+    "FORBIDDEN": "Huna ruhusa ya kufanya hivi.",
+    "NOT_FOUND": "Haikupatikana.",
+    "TOO_MANY_REQUESTS": "Majaribio mengi mno. Subiri kidogo kisha ujaribu tena.",
+    "INTERNAL_ERROR": "Hitilafu ya seva. Jaribu tena baadaye.",
+    "INVALID_CREDENTIALS": "Barua pepe au nenosiri si sahihi.",
+    "ACCOUNT_DISABLED": "Akaunti hii imezimwa. Wasiliana na mmiliki wa duka.",
+    "TOKEN_EXPIRED": "Kipindi kimeisha. Ingia tena.",
+    "REFRESH_TOKEN_INVALID": "Kipindi chako kimeisha. Ingia tena.",
+    "REFRESH_TOKEN_REUSED": "Kipindi kimefungwa kwa usalama. Ingia tena.",
+    "PASSWORD_CHANGE_REQUIRED": "Badilisha nenosiri lako kwanza.",
+    "WEAK_PASSWORD": "Nenosiri hili halikubaliki: tumia angalau herufi 10, si herufi moja inayojirudia, na tofauti na la sasa.",
+    "EMAIL_TAKEN": "Barua pepe hii tayari inatumika.",
+    "LAST_OWNER": "Lazima abaki angalau mmiliki mmoja anayefanya kazi.",
+    "OWNER_EXISTS": "Mmiliki tayari amesajiliwa. Ingia badala yake.",
+    "SETUP_TOKEN_INVALID": "Ufunguo wa usanidi si sahihi.",
+    "CSRF_REJECTED": "Ombi limekataliwa kwa usalama. Pakia upya ukurasa.",
+    "QUERY_TOO_DEEP": "Ombi ni kubwa mno.",
+    "QUERY_TOO_COMPLEX": "Ombi ni kubwa mno."
+  }
+}

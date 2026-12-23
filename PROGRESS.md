@@ -2,12 +2,13 @@
 
 Updated after each feature is **confirmed** by the user. See `pimp-my-tshirt-shop-frontend-prompt.md` section 6 for the full feature list.
 
-**Next:** Feature 1, Project setup and admin login pages (Plan step).
+**Next:** Feature 2, Dashboard catalogue and stock.
 
 ## Finished features
 
-| #   | Feature | Confirmed on | Notes |
-| --- | ------- | ------------ | ----- |
+| #   | Feature                             | Confirmed on | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ----------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Project setup and admin login pages | 2026-12-23   | Env added: `ADMIN_PATH` (secret dashboard path, server-only; `/admin` answers 404; not needed by `yarn build`). Packages: next-intl, react-hook-form, @hookform/resolvers, zod, GraphQL Codegen (client preset) + @graphql-tools/merge, Vitest + Testing Library + jsdom + vite, Playwright, ESLint (eslint-config-next), Prettier. `schema.graphql` is a committed copy of the backend schema (`yarn schema:pull`). Login session: access token in memory, refresh cookie, refreshes one at a time across tabs (Web Locks), shared with other tabs (BroadcastChannel); TOKEN_EXPIRED retried once after a refresh. Dashboard language in the `NEXT_LOCALE` cookie. Browser tests use the backend's new `yarn e2e:server` (backend branch `feature/e2e-server`). Placeholder brand colour (violet). No role-limited screen yet (role guard tested in Vitest). CI runs format, lint, typecheck, Vitest, build; Playwright not in CI yet (needs the backend repo). Fixed in review: React strict mode made a second session that listened to other tabs; the error-text function changed every render; the sign-up-open check was copied in two forms; `next build` demanded ADMIN_PATH. |
 
 ## Starting point (2026-12-23, before Feature 1)
 
@@ -17,7 +18,7 @@ Updated after each feature is **confirmed** by the user. See `pimp-my-tshirt-sho
 
 ## Build order
 
-- [ ] 1. Project setup and admin login pages
+- [x] 1. Project setup and admin login pages
 - [ ] 2. Dashboard catalogue and stock
 - [ ] 3. Dashboard orders and customers
 - [ ] 4. Dashboard settings, delivery, staff and audit

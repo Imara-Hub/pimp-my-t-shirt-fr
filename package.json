@@ -11,24 +11,53 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "codegen": "graphql-codegen --config codegen.ts",
+    "postinstall": "graphql-codegen --config codegen.ts",
+    "schema:pull": "node scripts/pull-schema.mjs && yarn codegen",
+    "typecheck": "yarn codegen && tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@apollo/client": "^4.3.12",
     "@apollo/client-integration-nextjs": "^0.14.5",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
+    "@hookform/resolvers": "^7.0.25",
     "graphql": "^17.1.0",
     "next": "16.5.3",
+    "next-intl": "^4.17.4",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rxjs": "^7.8.2"
+    "react-hook-form": "^7.94.0",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/client-preset": "^7.0.1",
+    "@graphql-tools/merge": "^10.0.11",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "~6.0.3"
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

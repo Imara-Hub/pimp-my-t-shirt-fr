@@ -1,0 +1,61 @@
+import type { Page } from '@playwright/test';
+import { E2E } from '../playwright.config';
+
+/** Test-only accounts in the throwaway e2e database. */
+export const OWNER = {
+  name: 'E2E Owner',
+  email: 'owner@e2e.local',
+  password: 'E2e-Owner-Pass-1',
+};
+
+export const admin = (path = '') => `${E2E.adminPath}${path}`;
+
+/** A GraphQL call from the test runner itself (not the browser): no cookie, so no CSRF check. */
+export async function api<T>(
+  query: string,
+  variables: Record<string, unknown> = {},
+  token?: string,
+): Promise<T> {
+  const res = await fetch(E2E.apiUrl, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  const body = (await res.json()) as { data?: T; errors?: { message: string }[] };
+  if (body.errors?.length) throw new Error(body.errors.map((e) => e.message).join('; '));
+  return body.data!;
+}
+
+export async function ownerToken(): Promise<string> {
+  const data = await api<{ login: { accessToken: string } }>(
+    'mutation ($input: LoginInput!) { login(input: $input) { accessToken } }',
+    { input: { email: OWNER.email, password: OWNER.password } },
+  );
+  return data.login.accessToken;
+}
+
+/** The owner creates a staff member; returns the temporary password. */
+export async function createStaff(email: string, name: string, role: string): Promise<string> {
+  const data = await api<{ createStaff: { temporaryPassword: string } }>(
+    'mutation ($input: CreateStaffInput!) { createStaff(input: $input) { temporaryPassword } }',
+    { input: { email, name, role } },
+    await ownerToken(),
+  );
+  return data.createStaff.temporaryPassword;
+}
+
+/** A form field by its label (the hidden `*` of required fields ignored). */
+export function field(page: Page, label: string) {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return page.getByLabel(new RegExp(`^${escaped}\\s*\\*?$`));
+}
+
+export async function logIn(page: Page, email: string, password: string): Promise<void> {
+  await page.goto(admin('/login'));
+  await field(page, 'Barua pepe').fill(email);
+  await field(page, 'Nenosiri').fill(password);
+  await page.getByRole('button', { name: 'Ingia' }).click();
+}

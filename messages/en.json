@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Pimp My T-shirt",
+    "loading": "Loading…",
+    "language": "Language"
+  },
+  "home": {
+    "comingSoon": "The shop is coming soon."
+  },
+  "form": {
+    "required": "Fill in this field.",
+    "invalidEmail": "Enter a valid email address.",
+    "passwordTooShort": "Use at least {min} characters.",
+    "passwordTooLong": "The password is too long.",
+    "passwordRepeated": "Not just one character repeated.",
+    "passwordsDiffer": "The passwords do not match.",
+    "checkField": "Check this field."
+  },
+  "auth": {
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least {min} characters.",
+      "confirmPassword": "Repeat the password"
+    },
+    "login": {
+      "title": "Log in",
+      "intro": "The shop staff dashboard.",
+      "submit": "Log in"
+    },
+    "setup": {
+      "title": "Owner sign-up",
+      "intro": "Once only: create the shop owner's account. The owner adds everyone else.",
+      "setupToken": "Setup key",
+      "setupTokenHint": "Needed when the server has a SETUP_TOKEN (always in production).",
+      "submit": "Create the account",
+      "closed": "The owner has already signed up. Log in with your account.",
+      "toLogin": "Go to the login page"
+    },
+    "password": {
+      "title": "Change password",
+      "intro": "All your other sessions will be ended.",
+      "forced": "Set a new password before you go on. The temporary one stops working.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Save the password",
+      "done": "Password changed. All other sessions were ended.",
+      "wrongCurrent": "The current password is wrong."
+    },
+    "signedOut": {
+      "LOGGED_OUT": "You have logged out.",
+      "SESSION_ENDED": "Your session ended. Please log in again.",
+      "SESSION_REUSED": "Your session was ended for safety. Please log in again.",
+      "UNREACHABLE": "The server cannot be reached. Check the connection and try again."
+    }
+  },
+  "admin": {
+    "title": "Dashboard",
+    "menu": "Main menu",
+    "logout": "Log out",
+    "changePassword": "Change password",
+    "noAccess": "You may not open this page.",
+    "nav": {
+      "home": "Home"
+    },
+    "home": {
+      "welcome": "Welcome, {name}",
+      "intro": "You are logged in as {role}. Dashboard sections are added step by step."
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "MANAGER": "Manager",
+      "ORDER_STAFF": "Order staff",
+      "PRINT_OPERATOR": "Print operator"
+    }
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "NETWORK_ERROR": "The server cannot be reached. Check the connection and try again.",
+    "BAD_USER_INPUT": "Some details are not right. Check the marked fields.",
+    "BAD_REQUEST": "This request is not allowed.",
+    "UNAUTHENTICATED": "Please log in first.",
+    "FORBIDDEN": "You may not do this.",
+    "NOT_FOUND": "Not found.",
+    "TOO_MANY_REQUESTS": "Too many tries. Wait a moment and try again.",
+    "INTERNAL_ERROR": "Server error. Please try again later.",
+    "INVALID_CREDENTIALS": "The email or password is wrong.",
+    "ACCOUNT_DISABLED": "This account is disabled. Contact the shop owner.",
+    "TOKEN_EXPIRED": "Your session ended. Please log in again.",
+    "REFRESH_TOKEN_INVALID": "Your session ended. Please log in again.",
+    "REFRESH_TOKEN_REUSED": "Your session was ended for safety. Please log in again.",
+    "PASSWORD_CHANGE_REQUIRED": "Change your password first.",
+    "WEAK_PASSWORD": "This password is not accepted: use at least 10 characters, not one repeated character, and not the current one.",
+    "EMAIL_TAKEN": "This email is already in use.",
+    "LAST_OWNER": "At least one active owner must remain.",
+    "OWNER_EXISTS": "The owner has already signed up. Log in instead.",
+    "SETUP_TOKEN_INVALID": "The setup key is wrong.",
+    "CSRF_REJECTED": "The request was refused for safety. Reload the page.",
+    "QUERY_TOO_DEEP": "The request is too large.",
+    "QUERY_TOO_COMPLEX": "The request is too large."
+  }
+}
