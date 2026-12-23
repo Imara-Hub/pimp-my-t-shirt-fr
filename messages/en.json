@@ -88,7 +88,8 @@
       "staff": "Staff",
       "settings": "Settings",
       "live": "TikTok live",
-      "discounts": "Discount codes"
+      "discounts": "Discount codes",
+      "customOrders": "Custom orders"
     },
     "home": {
       "welcome": "Welcome, {name}",
@@ -308,6 +309,28 @@
     "discountType": {
       "PERCENT": "Percent of the items",
       "FIXED": "Fixed amount"
+    },
+    "customStatus": {
+      "SUBMITTED": "Waiting for a quote",
+      "QUOTED": "Quoted",
+      "CHANGES_REQUESTED": "Changes asked",
+      "APPROVED": "Approved",
+      "IN_PRINTING": "Printing",
+      "PRINTED": "Printed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "printPosition": {
+      "FRONT": "Front",
+      "BACK": "Back",
+      "LEFT_CHEST": "Left chest",
+      "RIGHT_CHEST": "Right chest",
+      "LEFT_SLEEVE": "Left sleeve",
+      "RIGHT_SLEEVE": "Right sleeve"
+    },
+    "payChoice": {
+      "FULL": "pays in full",
+      "DEPOSIT": "pays the deposit"
     }
   },
   "catalogue": {
@@ -980,5 +1003,109 @@
     "switchedOn": "{code} is switched on.",
     "created": "Discount code created.",
     "saved": "Discount code saved."
+  },
+  "custom": {
+    "title": "Custom orders",
+    "intro": "DTF prints from the buyer's own design: quote, approval, deposit, printing, then the normal packing flow.",
+    "search": "Search",
+    "searchPlaceholder": "C-000012, code or phone",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "empty": "No custom orders match.",
+    "number": "Number",
+    "buyer": "Buyer",
+    "shirt": "Shirt",
+    "units": "Shirts",
+    "quoteTotal": "Quote",
+    "createdAt": "Sent",
+    "order": "Custom order",
+    "orderTitle": "Custom order {number}",
+    "request": "What the buyer asked for",
+    "sizes": "Sizes",
+    "prints": "Prints",
+    "notes": "Buyer's notes",
+    "openDesign": "Download design",
+    "changeRequest": "The buyer asked for changes: {message}",
+    "rejectedBecause": "Rejected: {reason}",
+    "cancelledBecause": "Cancelled: {reason}",
+    "buyerAndDelivery": "Buyer, delivery and payment",
+    "phone": "Phone",
+    "email": "Email",
+    "publicCode": "Buyer's code",
+    "delivery": "Delivery",
+    "address": "Address",
+    "pickupAt": "Pickup at",
+    "payment": "Payment",
+    "notPaid": "Nothing paid yet",
+    "orderLink": "Order {number} ({status})",
+    "balance": "Still to pay",
+    "history": "History",
+    "bySystem": "system",
+    "byBuyer": "buyer",
+    "byStaff": "staff",
+    "quote": {
+      "title": "Quote",
+      "none": "Not quoted yet.",
+      "version": "Version",
+      "shirtUnitPrice": "Shirt, each",
+      "printUnitPrice": "Print, each",
+      "designFee": "Design fee",
+      "deliveryFee": "Delivery",
+      "total": "Total",
+      "deposit": "Deposit",
+      "expiresAt": "Approve by",
+      "approval": "Buyer",
+      "approved": "Approved, {choice} ({at})",
+      "notApproved": "Not approved yet",
+      "openPreview": "Download preview",
+      "quotedAt": "Quoted"
+    },
+    "actions": {
+      "quote": "Send quote",
+      "requote": "New quote",
+      "reject": "Reject",
+      "cancel": "Cancel order",
+      "print": {
+        "IN_PRINTING": "Start printing",
+        "PRINTED": "Printing done"
+      },
+      "printed": {
+        "IN_PRINTING": "Printing started. The shirts have left the shelf.",
+        "PRINTED": "Printed: it can now be packed."
+      },
+      "waitingForDeposit": "Printing can start once the buyer has paid the deposit."
+    },
+    "quoteForm": {
+      "title": "Quote {number}",
+      "requoteTitle": "New quote for {number}",
+      "cancelsApproval": "A new quote cancels the buyer's approval: they must approve the new price and preview.",
+      "shirtUnitPrice": "Shirt, each (TSh)",
+      "printUnitPrice": "Print, each (TSh)",
+      "designFee": "Design fee (TSh)",
+      "totalHint": "For {units} shirts. The delivery fee, total and deposit are worked out by the server.",
+      "preview": "Preview the buyer approves",
+      "previewHint": "PNG, JPEG, WebP or PDF, up to 20 MB. Kept private.",
+      "note": "Note to the buyer",
+      "expiresInDays": "Days to approve",
+      "expiresInDaysHint": "1 to 60. Empty = 7.",
+      "send": "Send quote",
+      "sent": "Quote sent to the buyer."
+    },
+    "reasonForm": {
+      "reason": "Reason",
+      "reasonHint": "The buyer is told this.",
+      "reject": {
+        "title": "Reject {number}",
+        "intro": "Nothing has been paid. The buyer can send a new design.",
+        "submit": "Reject",
+        "done": "Custom order rejected."
+      },
+      "cancel": {
+        "title": "Cancel {number}",
+        "intro": "Its order is cancelled too. Unprinted shirts go back on the shelf; money paid becomes a refund due.",
+        "submit": "Cancel order",
+        "done": "Custom order cancelled."
+      }
+    }
   }
 }

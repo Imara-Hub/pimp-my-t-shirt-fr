@@ -15,7 +15,7 @@ test('done when: only the allowed status changes are offered, and a refusal is s
   await logIn(page, OWNER.email, OWNER.password);
   await page
     .getByRole('navigation', { name: 'Menyu kuu' })
-    .getByRole('link', { name: 'Oda' })
+    .getByRole('link', { name: 'Oda', exact: true })
     .click();
   await page.getByRole('link', { name: order.number }).click();
   await expect(page.getByRole('heading', { name: `Oda ${order.number}` })).toBeVisible();
@@ -99,7 +99,7 @@ test('order staff process orders but cannot cancel; they find buyers by phone', 
 
   await logIn(page, 'clerk@e2e.local', 'Clerk-New-Pass-1');
   const menu = page.getByRole('navigation', { name: 'Menyu kuu' });
-  await expect(menu.getByRole('link', { name: 'Oda' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Oda', exact: true })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Marejesho' })).toHaveCount(0);
 
   await page.goto(admin(`/orders/${order.id}`));

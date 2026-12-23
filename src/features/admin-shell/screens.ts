@@ -14,6 +14,7 @@ export interface AdminScreen {
     | 'home'
     | 'orders'
     | 'customers'
+    | 'customOrders'
     | 'refunds'
     | 'catalogue'
     | 'categories'
@@ -35,6 +36,7 @@ export const ADMIN_SCREENS: readonly AdminScreen[] = [
   { key: 'home', path: '/', permission: null },
   { key: 'orders', path: '/orders', permission: 'orders.view' },
   { key: 'customers', path: '/customers', permission: 'customers.view' },
+  { key: 'customOrders', path: '/custom-orders', permission: 'customOrders.view' },
   { key: 'refunds', path: '/refunds', permission: 'orders.manage' },
   { key: 'catalogue', path: '/catalogue', permission: 'catalogue.view' },
   { key: 'categories', path: '/categories', permission: 'catalogue.view' },

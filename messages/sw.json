@@ -88,7 +88,8 @@
       "staff": "Wafanyakazi",
       "settings": "Mipangilio",
       "live": "Live za TikTok",
-      "discounts": "Namba za punguzo"
+      "discounts": "Namba za punguzo",
+      "customOrders": "Oda maalum"
     },
     "home": {
       "welcome": "Karibu, {name}",
@@ -308,6 +309,28 @@
     "discountType": {
       "PERCENT": "Asilimia ya bidhaa",
       "FIXED": "Kiasi maalum"
+    },
+    "customStatus": {
+      "SUBMITTED": "Inasubiri bei",
+      "QUOTED": "Bei imetolewa",
+      "CHANGES_REQUESTED": "Mabadiliko yameombwa",
+      "APPROVED": "Imekubaliwa",
+      "IN_PRINTING": "Inachapishwa",
+      "PRINTED": "Imechapishwa",
+      "REJECTED": "Imekataliwa",
+      "CANCELLED": "Imeghairiwa"
+    },
+    "printPosition": {
+      "FRONT": "Mbele",
+      "BACK": "Nyuma",
+      "LEFT_CHEST": "Kifua kushoto",
+      "RIGHT_CHEST": "Kifua kulia",
+      "LEFT_SLEEVE": "Mkono wa kushoto",
+      "RIGHT_SLEEVE": "Mkono wa kulia"
+    },
+    "payChoice": {
+      "FULL": "analipa yote",
+      "DEPOSIT": "analipa malipo ya awali"
     }
   },
   "catalogue": {
@@ -980,5 +1003,109 @@
     "switchedOn": "{code} imewashwa.",
     "created": "Namba ya punguzo imeundwa.",
     "saved": "Namba ya punguzo imehifadhiwa."
+  },
+  "custom": {
+    "title": "Oda maalum",
+    "intro": "Uchapishaji wa DTF kwa muundo wa mnunuzi: bei, kukubali, malipo ya awali, uchapishaji, kisha ufungashaji wa kawaida.",
+    "search": "Tafuta",
+    "searchPlaceholder": "C-000012, namba ya oda au simu",
+    "status": "Hali",
+    "allStatuses": "Hali zote",
+    "empty": "Hakuna oda maalum inayolingana.",
+    "number": "Namba",
+    "buyer": "Mnunuzi",
+    "shirt": "Fulana",
+    "units": "Fulana",
+    "quoteTotal": "Bei",
+    "createdAt": "Ilitumwa",
+    "order": "Oda maalum",
+    "orderTitle": "Oda maalum {number}",
+    "request": "Alichoomba mnunuzi",
+    "sizes": "Saizi",
+    "prints": "Michoro",
+    "notes": "Maelezo ya mnunuzi",
+    "openDesign": "Pakua muundo",
+    "changeRequest": "Mnunuzi ameomba mabadiliko: {message}",
+    "rejectedBecause": "Imekataliwa: {reason}",
+    "cancelledBecause": "Imeghairiwa: {reason}",
+    "buyerAndDelivery": "Mnunuzi, usafirishaji na malipo",
+    "phone": "Simu",
+    "email": "Barua pepe",
+    "publicCode": "Namba ya mnunuzi",
+    "delivery": "Usafirishaji",
+    "address": "Anwani",
+    "pickupAt": "Kuchukua",
+    "payment": "Malipo",
+    "notPaid": "Bado hakuna kilicholipwa",
+    "orderLink": "Oda {number} ({status})",
+    "balance": "Kiasi kilichobaki",
+    "history": "Historia",
+    "bySystem": "mfumo",
+    "byBuyer": "mnunuzi",
+    "byStaff": "mfanyakazi",
+    "quote": {
+      "title": "Bei",
+      "none": "Bado bei haijatolewa.",
+      "version": "Toleo",
+      "shirtUnitPrice": "Fulana, kila moja",
+      "printUnitPrice": "Uchapishaji, kila moja",
+      "designFee": "Ada ya muundo",
+      "deliveryFee": "Usafirishaji",
+      "total": "Jumla",
+      "deposit": "Malipo ya awali",
+      "expiresAt": "Ikubaliwe kabla ya",
+      "approval": "Mnunuzi",
+      "approved": "Amekubali, {choice} ({at})",
+      "notApproved": "Bado hajakubali",
+      "openPreview": "Pakua picha ya mfano",
+      "quotedAt": "Ilitolewa"
+    },
+    "actions": {
+      "quote": "Tuma bei",
+      "requote": "Bei mpya",
+      "reject": "Kataa",
+      "cancel": "Ghairi oda",
+      "print": {
+        "IN_PRINTING": "Anza kuchapisha",
+        "PRINTED": "Uchapishaji umekamilika"
+      },
+      "printed": {
+        "IN_PRINTING": "Uchapishaji umeanza. Fulana zimetoka kwenye stoku.",
+        "PRINTED": "Imechapishwa: sasa inaweza kufungashwa."
+      },
+      "waitingForDeposit": "Uchapishaji unaweza kuanza mnunuzi akishalipa malipo ya awali."
+    },
+    "quoteForm": {
+      "title": "Bei ya {number}",
+      "requoteTitle": "Bei mpya ya {number}",
+      "cancelsApproval": "Bei mpya inafuta kukubali kwa mnunuzi: atalazimika kukubali bei na picha mpya.",
+      "shirtUnitPrice": "Fulana, kila moja (TSh)",
+      "printUnitPrice": "Uchapishaji, kila moja (TSh)",
+      "designFee": "Ada ya muundo (TSh)",
+      "totalHint": "Kwa fulana {units}. Ada ya usafirishaji, jumla na malipo ya awali vinahesabiwa na seva.",
+      "preview": "Picha ya mfano anayokubali mnunuzi",
+      "previewHint": "PNG, JPEG, WebP au PDF, hadi MB 20. Inahifadhiwa kwa siri.",
+      "note": "Ujumbe kwa mnunuzi",
+      "expiresInDays": "Siku za kukubali",
+      "expiresInDaysHint": "1 hadi 60. Wazi = 7.",
+      "send": "Tuma bei",
+      "sent": "Bei imetumwa kwa mnunuzi."
+    },
+    "reasonForm": {
+      "reason": "Sababu",
+      "reasonHint": "Mnunuzi ataambiwa hili.",
+      "reject": {
+        "title": "Kataa {number}",
+        "intro": "Hakuna kilicholipwa. Mnunuzi anaweza kutuma muundo mpya.",
+        "submit": "Kataa",
+        "done": "Oda maalum imekataliwa."
+      },
+      "cancel": {
+        "title": "Ghairi {number}",
+        "intro": "Oda yake inaghairiwa pia. Fulana ambazo hazijachapishwa zinarudi kwenye stoku; pesa iliyolipwa inakuwa marejesho yanayodaiwa.",
+        "submit": "Ghairi oda",
+        "done": "Oda maalum imeghairiwa."
+      }
+    }
   }
 }

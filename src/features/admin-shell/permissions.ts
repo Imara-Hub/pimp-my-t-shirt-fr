@@ -37,6 +37,14 @@ export const PERMISSIONS = {
   'live.manage': ['MANAGER'],
   /** Discount codes: create, change, switch off. */
   'discounts.manage': ['MANAGER'],
+  /** Custom DTF orders, read only. */
+  'customOrders.view': ['MANAGER', 'ORDER_STAFF', 'PRINT_OPERATOR'],
+  /** Quote, reject and cancel custom orders. */
+  'customOrders.manage': ['MANAGER'],
+  /** Printing stages. */
+  'customOrders.print': ['MANAGER', 'PRINT_OPERATOR'],
+  /** Open the buyer's design (a signed link). */
+  'customOrders.design': ['MANAGER', 'PRINT_OPERATOR'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -146,7 +146,11 @@ function ItemsSection({ order, withCost }: { order: OrderFieldsFragment; withCos
       </Table.ScrollArea>
       {order.customOrder ? (
         <Text mt="3" fontSize="sm">
-          {t('customOrder', { number: order.customOrder.number })}
+          <Link asChild>
+            <NextLink href={href(`/custom-orders/${order.customOrder.id}`)}>
+              {t('customOrder', { number: order.customOrder.number })}
+            </NextLink>
+          </Link>
         </Text>
       ) : null}
     </Section>

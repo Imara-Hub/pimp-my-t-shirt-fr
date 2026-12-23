@@ -18,12 +18,14 @@ describe('permissions (same as the API guards)', () => {
       'home',
       'orders',
       'customers',
+      'customOrders',
       'catalogue',
       'categories',
       'delivery',
     ]);
     expect(screensFor('PRINT_OPERATOR').map((s) => s.key)).toEqual([
       'home',
+      'customOrders',
       'catalogue',
       'categories',
     ]);
@@ -43,5 +45,16 @@ describe('permissions (same as the API guards)', () => {
     expect(can('MANAGER', 'orders.manage')).toBe(true);
     expect(can('ORDER_STAFF', 'orders.manage')).toBe(false);
     expect(can('PRINT_OPERATOR', 'orders.view')).toBe(false);
+  });
+
+  it('custom orders: print operators print and open designs; order staff only read', () => {
+    expect(can('PRINT_OPERATOR', 'customOrders.print')).toBe(true);
+    expect(can('PRINT_OPERATOR', 'customOrders.design')).toBe(true);
+    expect(can('PRINT_OPERATOR', 'customOrders.manage')).toBe(false);
+    // The buyer's phone and email are not for print operators (API field guard).
+    expect(can('PRINT_OPERATOR', 'customers.view')).toBe(false);
+    expect(can('ORDER_STAFF', 'customOrders.view')).toBe(true);
+    expect(can('ORDER_STAFF', 'customOrders.design')).toBe(false);
+    expect(can('ORDER_STAFF', 'customOrders.print')).toBe(false);
   });
 });

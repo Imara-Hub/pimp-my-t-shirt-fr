@@ -10,5 +10,7 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // Form tests type key by key; on a busy machine they need more than the 5 s default.
+    testTimeout: 15_000,
   },
 });

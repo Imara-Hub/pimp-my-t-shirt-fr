@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { E2E } from '../playwright.config';
 import { api, ownerToken, PNG_1PX } from './helpers';
 
 /**
@@ -98,7 +99,7 @@ export async function sellableShirt(name: string, price: number, stock: number) 
     { id: productId },
     token,
   );
-  return { productId, variantId };
+  return { productId, variantId, colourId };
 }
 
 /**
@@ -151,4 +152,86 @@ export async function placePickupOrder(
     await ownerToken(),
   );
   return { publicCode, ...orders.edges[0]!.node };
+}
+
+/** A buyer sends a custom DTF order (pickup) with a design, through the public API. */
+export async function submitCustomOrder(
+  shirt: { productId: string; colourId: string },
+  buyer: { name: string; phone: string },
+  quantity = 2,
+) {
+  const { requestDesignUpload: target } = await api<{
+    requestDesignUpload: {
+      uploadId: string;
+      uploadKey: string;
+      url: string;
+      method: string;
+      headers: { name: string; value: string }[];
+    };
+  }>(
+    `mutation ($input: RequestDesignUploadInput!) {
+      requestDesignUpload(input: $input) { uploadId uploadKey url method headers { name value } }
+    }`,
+    { input: { contentType: 'image/png', size: PNG_1PX.length, fileName: 'design.png' } },
+  );
+  const put = await fetch(target.url, {
+    method: target.method,
+    headers: Object.fromEntries(target.headers.map((h) => [h.name, h.value])),
+    body: PNG_1PX,
+  });
+  if (!put.ok) throw new Error(`design upload failed: ${put.status}`);
+  await api(
+    'mutation ($id: ID!, $key: String!) { completeDesignUpload(uploadId: $id, uploadKey: $key) { id } }',
+    {
+      id: target.uploadId,
+      key: target.uploadKey,
+    },
+  );
+  const { submitCustomOrder: sent } = await api<{ submitCustomOrder: { publicCode: string } }>(
+    'mutation ($input: SubmitCustomOrderInput!) { submitCustomOrder(input: $input) { publicCode } }',
+    {
+      input: {
+        productId: shirt.productId,
+        colourId: shirt.colourId,
+        sizes: [{ size: 'L', quantity }],
+        prints: [{ position: 'FRONT', size: 'A4' }],
+        designUploadId: target.uploadId,
+        uploadKey: target.uploadKey,
+        notes: 'Logo in white',
+        customer: buyer,
+        delivery: { method: 'PICKUP' },
+      },
+    },
+  );
+  return sent.publicCode;
+}
+
+/** The buyer approves the quote version they saw. */
+export async function approveCustomQuote(publicCode: string, phone: string, version: number) {
+  await api(
+    'mutation ($input: ApproveCustomQuoteInput!) { approveCustomQuote(input: $input) { status } }',
+    { input: { publicCode, phone, version, payChoice: 'DEPOSIT' } },
+  );
+}
+
+/** The buyer pays the deposit with mock mobile money, and the mock gateway's webhook arrives. */
+export async function payCustomDeposit(publicCode: string, phone: string) {
+  const { payCustomOrder } = await api<{ payCustomOrder: { orderPublicCode: string } }>(
+    'mutation ($input: PayCustomOrderInput!) { payCustomOrder(input: $input) { orderPublicCode } }',
+    { input: { publicCode, phone } },
+  );
+  const { devSimulatePayment: hook } = await api<{
+    devSimulatePayment: { url: string; signatureHeader: string; signature: string; body: string };
+  }>(
+    `mutation ($input: DevSimulatePaymentInput!) {
+      devSimulatePayment(input: $input) { url signatureHeader signature body }
+    }`,
+    { input: { publicCode: payCustomOrder.orderPublicCode, outcome: 'SUCCEEDED' } },
+  );
+  const res = await fetch(new URL(hook.url, E2E.apiUrl), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', [hook.signatureHeader]: hook.signature },
+    body: hook.body,
+  });
+  if (!res.ok) throw new Error(`webhook refused: ${res.status}`);
 }

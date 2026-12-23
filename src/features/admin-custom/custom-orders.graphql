@@ -1,0 +1,203 @@
+fragment CustomQuoteFields on CustomQuote {
+  version
+  shirtUnitPrice
+  printUnitPrice
+  designFee
+  deliveryFee
+  units
+  total
+  depositAmount
+  note
+  expiresAt
+  quotedAt
+}
+
+fragment CustomOrderListFields on CustomOrder {
+  id
+  number
+  status
+  paymentStatus
+  units
+  createdAt
+  customer {
+    name
+  }
+  productName {
+    sw
+    en
+  }
+  colourName {
+    sw
+    en
+  }
+  quote {
+    version
+    total
+    expiresAt
+  }
+}
+
+fragment CustomOrderFields on CustomOrder {
+  id
+  number
+  publicCode
+  status
+  paymentStatus
+  language
+  customer {
+    name
+    phone @include(if: $withContact)
+    email @include(if: $withContact)
+  }
+  productId
+  productName {
+    sw
+    en
+  }
+  colourName {
+    sw
+    en
+  }
+  sizes {
+    size
+    quantity
+  }
+  units
+  prints {
+    position
+    size
+  }
+  designUploadId
+  notes
+  delivery {
+    method
+    zoneId
+    address {
+      area
+      street
+      landmark
+      notes
+    }
+    pickupAddress {
+      sw
+      en
+    }
+  }
+  quotes {
+    ...CustomQuoteFields
+  }
+  quote {
+    ...CustomQuoteFields
+  }
+  approval {
+    version
+    payChoice
+    amountDue
+    at
+  }
+  changeRequest
+  rejectReason
+  cancelReason
+  order {
+    id
+    number
+    status
+    paymentStatus
+    amountDue
+  }
+  statusHistory {
+    from
+    to
+    at
+    by
+  }
+  createdAt
+  updatedAt
+}
+
+query CustomOrders($first: Int, $after: String, $filter: CustomOrderFilter) {
+  customOrders(first: $first, after: $after, filter: $filter) {
+    edges {
+      cursor
+      node {
+        ...CustomOrderListFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query CustomOrder($id: ID!, $withContact: Boolean!) {
+  customOrder(id: $id) {
+    ...CustomOrderFields
+  }
+}
+
+# A fresh signed link to the current quote's preview (it is valid for a few minutes).
+query CustomQuotePreview($id: ID!) {
+  customOrder(id: $id) {
+    id
+    quote {
+      version
+      preview {
+        url
+        expiresAt
+      }
+    }
+  }
+}
+
+query DesignDownloadUrl($uploadId: ID!) {
+  designDownloadUrl(uploadId: $uploadId) {
+    url
+    expiresAt
+  }
+}
+
+mutation QuoteCustomOrder($id: ID!, $input: QuoteCustomOrderInput!, $withContact: Boolean!) {
+  quoteCustomOrder(id: $id, input: $input) {
+    ...CustomOrderFields
+  }
+}
+
+mutation UpdateCustomPrintStatus($id: ID!, $status: CustomPrintStatus!, $withContact: Boolean!) {
+  updateCustomPrintStatus(id: $id, status: $status) {
+    ...CustomOrderFields
+  }
+}
+
+mutation RejectCustomOrder($id: ID!, $reason: String!, $withContact: Boolean!) {
+  rejectCustomOrder(id: $id, reason: $reason) {
+    ...CustomOrderFields
+  }
+}
+
+mutation CancelCustomOrder($id: ID!, $reason: String!, $withContact: Boolean!) {
+  cancelCustomOrder(id: $id, reason: $reason) {
+    ...CustomOrderFields
+  }
+}
+
+mutation RequestPreviewUpload($input: RequestDesignUploadInput!) {
+  requestPreviewUpload(input: $input) {
+    uploadId
+    url
+    method
+    headers {
+      name
+      value
+    }
+    expiresAt
+    maxBytes
+  }
+}
+
+mutation CompletePreviewUpload($uploadId: ID!) {
+  completePreviewUpload(uploadId: $uploadId) {
+    id
+    status
+  }
+}
