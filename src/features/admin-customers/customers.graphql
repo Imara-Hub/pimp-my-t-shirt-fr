@@ -1,0 +1,33 @@
+fragment CustomerFields on Customer {
+  id
+  name
+  phone
+  email
+  orderCount
+  firstOrderAt
+  lastOrderAt
+}
+
+query Customers($first: Int, $after: String, $search: String) {
+  customers(first: $first, after: $after, search: $search) {
+    edges {
+      cursor
+      node {
+        ...CustomerFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query Customer($id: ID!) {
+  customer(id: $id) {
+    ...CustomerFields
+    orders {
+      ...OrderListFields
+    }
+  }
+}

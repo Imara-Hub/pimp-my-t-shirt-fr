@@ -13,6 +13,10 @@ export function makeAdminCache(): InMemoryCache {
           catalogueProducts: relayStylePagination(['status', 'categoryId', 'search']),
           stockMovements: relayStylePagination(['variantId', 'productId']),
           lowStock: relayStylePagination(),
+          orders: relayStylePagination(['filter']),
+          customers: relayStylePagination(['search']),
+          paymentIssues: relayStylePagination(),
+          refundDueOrders: relayStylePagination(),
         },
       },
       // Embedded values without an id: replace, never merge field by field.

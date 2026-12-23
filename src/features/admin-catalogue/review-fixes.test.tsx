@@ -15,7 +15,7 @@ vi.mock('@/features/admin-uploads/upload-image', () => ({
   IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/webp'],
   uploadImage: (...args: unknown[]) => uploadImage(...args),
 }));
-vi.mock('./use-with-cost', () => ({ useWithCost: () => false }));
+vi.mock('@/features/admin-shell/use-with-cost', () => ({ useWithCost: () => false }));
 vi.mock('./use-categories', () => ({
   useCategoryOptions: () => ({ options: [{ value: 'c1', label: 'Tees' }], loading: false }),
 }));

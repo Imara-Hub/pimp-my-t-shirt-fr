@@ -7,7 +7,7 @@ import { FormAlert } from '@/components/FormAlert';
 import { SetProductStatusDocument, type ProductStatus } from '@/graphql/generated/graphql';
 import { useApiAction } from '@/lib/form/use-api-form';
 import { PRODUCT_STATUS_NEXT, statusAction } from './product-status';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 
 /** Only the status changes the API allows. Publishing needs a category, a variant and a photo. */
 export function ProductStatusActions({ id, status }: { id: string; status: ProductStatus }) {

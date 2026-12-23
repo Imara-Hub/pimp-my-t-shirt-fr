@@ -20,7 +20,7 @@ import { IMAGE_TYPES, uploadImage } from '@/features/admin-uploads/upload-image'
 import { SetColourPhotosDocument, type ProductFieldsFragment } from '@/graphql/generated/graphql';
 import { ApiError } from '@/lib/errors';
 import { useErrorText } from '@/lib/use-error-text';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 
 export const MAX_PHOTOS = 10;
 

@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFormTexts } from '@/test/form-texts';
 import { stockChangeSchema } from '@/features/admin-stock/stock-forms';
-import type { FormTexts } from '@/lib/form/texts';
 import { movePhoto } from './ColourPhotos';
 import { PRODUCT_STATUS_NEXT, statusAction } from './product-status';
 import { missingSizes } from './variant-forms';
 
-const t = new Proxy(
-  {},
-  {
-    get: (_o, key) =>
-      key === 'minNumber' || key === 'maxNumber'
-        ? (n: number) => `${String(key)} ${n}`
-        : String(key),
-  },
-) as FormTexts;
+const t = fakeFormTexts;
 
 describe('catalogue rules', () => {
   it('offers only the status changes the API allows', () => {

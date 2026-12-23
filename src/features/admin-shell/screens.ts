@@ -10,7 +10,7 @@ export const ALL_ROLES: readonly StaffRole[] = [
 
 /** A menu entry: its path under the dashboard, label key (`admin.nav.<key>`) and permission. */
 export interface AdminScreen {
-  key: 'home' | 'catalogue' | 'categories' | 'stock';
+  key: 'home' | 'orders' | 'customers' | 'refunds' | 'catalogue' | 'categories' | 'stock';
   path: string;
   /** Null: every logged-in staff member. */
   permission: Permission | null;
@@ -19,6 +19,9 @@ export interface AdminScreen {
 /** The dashboard menu, in order. Later features add their screens here. */
 export const ADMIN_SCREENS: readonly AdminScreen[] = [
   { key: 'home', path: '/', permission: null },
+  { key: 'orders', path: '/orders', permission: 'orders.view' },
+  { key: 'customers', path: '/customers', permission: 'customers.view' },
+  { key: 'refunds', path: '/refunds', permission: 'orders.manage' },
   { key: 'catalogue', path: '/catalogue', permission: 'catalogue.view' },
   { key: 'categories', path: '/categories', permission: 'catalogue.view' },
   { key: 'stock', path: '/stock', permission: 'stock.manage' },

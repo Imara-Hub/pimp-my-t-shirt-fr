@@ -16,9 +16,26 @@ describe('permissions (same as the API guards)', () => {
   it('the menu shows each role only its screens', () => {
     expect(screensFor('ORDER_STAFF').map((s) => s.key)).toEqual([
       'home',
+      'orders',
+      'customers',
       'catalogue',
       'categories',
     ]);
-    expect(screensFor('MANAGER').map((s) => s.key)).toContain('stock');
+    expect(screensFor('PRINT_OPERATOR').map((s) => s.key)).toEqual([
+      'home',
+      'catalogue',
+      'categories',
+    ]);
+    expect(screensFor('MANAGER').map((s) => s.key)).toEqual(
+      expect.arrayContaining(['refunds', 'stock']),
+    );
+  });
+
+  it('only the owner records refunds; only managers cancel', () => {
+    expect(can('OWNER', 'orders.refund')).toBe(true);
+    expect(can('MANAGER', 'orders.refund')).toBe(false);
+    expect(can('MANAGER', 'orders.manage')).toBe(true);
+    expect(can('ORDER_STAFF', 'orders.manage')).toBe(false);
+    expect(can('PRINT_OPERATOR', 'orders.view')).toBe(false);
   });
 });

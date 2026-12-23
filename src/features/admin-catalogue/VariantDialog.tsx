@@ -14,7 +14,7 @@ import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts } from '@/lib/form/texts';
 import { formatTzs } from '@/lib/money';
 import { sizeLabel } from '@/lib/sizes';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 import { variantDefaults, variantSchema } from './variant-forms';
 
 /** One size's SKU, its own prices (empty: the product's) and its low-stock threshold. */

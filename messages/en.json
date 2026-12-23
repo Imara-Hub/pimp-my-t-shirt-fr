@@ -22,7 +22,8 @@
     "compareAbovePrice": "Must be more than the price.",
     "pickOne": "Choose at least one.",
     "minNumber": "At least {min}.",
-    "maxNumber": "At most {max}."
+    "maxNumber": "At most {max}.",
+    "minLength": "At least {min} characters."
   },
   "auth": {
     "fields": {
@@ -74,7 +75,10 @@
       "home": "Home",
       "catalogue": "Products",
       "categories": "Categories",
-      "stock": "Stock"
+      "stock": "Stock",
+      "orders": "Orders",
+      "customers": "Customers",
+      "refunds": "Refunds"
     },
     "home": {
       "welcome": "Welcome, {name}",
@@ -222,6 +226,66 @@
       "RESERVE": "Held",
       "RELEASE": "Released",
       "COMMIT": "Left the shelf"
+    },
+    "orderStatus": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "PACKED": "Packed",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "READY_FOR_PICKUP": "Ready for pickup",
+      "PICKED_UP": "Picked up",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled",
+      "DELIVERY_FAILED": "Delivery failed",
+      "RETURNED": "Returned"
+    },
+    "paymentStatus": {
+      "UNPAID": "Unpaid",
+      "PENDING": "Payment pending",
+      "PARTIALLY_PAID": "Partly paid",
+      "PAID": "Paid",
+      "REFUND_DUE": "Refund due",
+      "REFUNDED": "Refunded"
+    },
+    "paymentMethod": {
+      "ONLINE": "Mobile money now",
+      "PAY_ON_DELIVERY": "Pay on delivery"
+    },
+    "orderChannel": {
+      "WEB": "Website",
+      "TIKTOK_LIVE": "TikTok Live"
+    },
+    "collectionMethod": {
+      "CASH": "Cash",
+      "MOBILE_MONEY": "Mobile money"
+    },
+    "refundMethod": {
+      "MOBILE_MONEY": "Mobile money",
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "paymentAttemptStatus": {
+      "PENDING": "Waiting",
+      "SUCCEEDED": "Succeeded",
+      "FAILED": "Failed",
+      "MISMATCH": "Did not match"
+    },
+    "notificationStatus": {
+      "PENDING": "Waiting",
+      "SENT": "Sent",
+      "FAILED": "Failed"
+    },
+    "notificationTemplate": {
+      "ORDER_CONFIRMED": "Order confirmed",
+      "PAYMENT_RECEIVED": "Payment received",
+      "SHIPPED": "Shipped",
+      "READY_FOR_PICKUP": "Ready for pickup",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded",
+      "NEW_ORDER": "New order (staff)",
+      "REFUND_DUE": "Refund due (staff)",
+      "LOW_STOCK": "Low stock (staff)"
     }
   },
   "catalogue": {
@@ -395,5 +459,181 @@
     "receiveDone": "Stock added.",
     "adjustDone": "Count saved.",
     "writeOffDone": "Stock written off."
+  },
+  "orders": {
+    "title": "Orders",
+    "order": "Order",
+    "orderTitle": "Order {number}",
+    "publicCode": "Customer code: {code}",
+    "searchPlaceholder": "Order number, customer code or phone",
+    "all": "All",
+    "allOf": "{what}: all",
+    "noMatch": "No order matches these filters.",
+    "empty": "No orders yet.",
+    "number": "Order",
+    "placed": "Placed",
+    "customer": "Buyer",
+    "status": "Status",
+    "payment": "Payment",
+    "paymentMethod": "Payment method",
+    "deliveryMethod": "Delivery",
+    "channel": "Channel",
+    "from": "From",
+    "to": "To",
+    "total": "Total",
+    "due": "Still to pay",
+    "method": {
+      "DELIVERY": "Delivery",
+      "PICKUP": "Shop pickup"
+    },
+    "items": "Items",
+    "item": "Item",
+    "sku": "SKU",
+    "unitPrice": "Price",
+    "unitCost": "Cost",
+    "quantity": "Qty",
+    "lineTotal": "Total",
+    "customOrder": "Custom order {number} (printed shirts)",
+    "money": "Money",
+    "subtotal": "Items",
+    "discount": "Discount",
+    "discountCode": "Discount ({code})",
+    "designFee": "Design fee",
+    "deliveryFee": "Delivery",
+    "amountPaid": "Paid",
+    "amountRefunded": "Refunded",
+    "buyer": "Buyer",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "paymentPhone": "Paying phone",
+    "language": "SMS language",
+    "zone": "Zone",
+    "address": "Address",
+    "landmark": "Near: {landmark}",
+    "estimatedDays": "Delivery time",
+    "days": "{min}-{max} days",
+    "freeDelivery": "Free",
+    "pickupAddress": "Pickup address",
+    "courier": {
+      "edit": "Edit courier",
+      "name": "Courier",
+      "trackingReference": "Tracking reference",
+      "title": "Courier for {number}",
+      "shipTitle": "Ship order {number}",
+      "shipSubmit": "Ship",
+      "optionalHint": "Optional. The buyer's SMS includes the courier and tracking reference.",
+      "shipped": "Order shipped.",
+      "saved": "Courier saved."
+    },
+    "payments": "Payments",
+    "noPayments": "No payments yet.",
+    "online": "Mobile money (online)",
+    "collections": "Money taken at handover",
+    "refunds": "Refunds",
+    "byName": "by {name}",
+    "reported": "Gateway reported:",
+    "refundDue": "Refund due",
+    "refunded": "Refunded",
+    "notes": {
+      "title": "Internal notes",
+      "empty": "No notes yet.",
+      "new": "New note",
+      "hint": "Staff only; never shown to the buyer.",
+      "add": "Add note",
+      "added": "Note added."
+    },
+    "history": "History",
+    "by": {
+      "SYSTEM": "System",
+      "BUYER": "Buyer",
+      "STAFF": "Staff"
+    },
+    "cancelReason": "Cancel reason: {reason}",
+    "notifications": "SMS and email",
+    "actions": {
+      "to": {
+        "PACKED": "Mark packed",
+        "SHIPPED": "Ship",
+        "READY_FOR_PICKUP": "Ready for pickup",
+        "DELIVERED": "Mark delivered",
+        "PICKED_UP": "Mark picked up",
+        "DELIVERY_FAILED": "Delivery failed",
+        "RETURNED": "Mark returned"
+      },
+      "moved": "Order is now: {status}.",
+      "collect": "Record payment",
+      "refund": "Record refund",
+      "restock": "Restock",
+      "cancel": "Cancel order"
+    },
+    "collect": {
+      "title": "Payment for {number}",
+      "due": "Still to pay",
+      "amount": "Amount (TSh)",
+      "method": "Method",
+      "chooseMethod": "Choose a method",
+      "reference": "Transaction id",
+      "referenceHint": "Required for mobile money.",
+      "submit": "Record",
+      "done": "Payment recorded."
+    },
+    "cancel": {
+      "title": "Cancel order {number}",
+      "warning": "The stock is released and the buyer gets an SMS.",
+      "paidWarning": "Money was paid for this order: it becomes a refund due (the owner records the refund).",
+      "reason": "Reason",
+      "submit": "Cancel order",
+      "done": "Order cancelled."
+    },
+    "refund": {
+      "title": "Refund for {number}",
+      "paymentTitle": "Refund this payment",
+      "paid": "Paid",
+      "alreadyRefunded": "Already refunded",
+      "amount": "Amount (TSh)",
+      "method": "Method",
+      "chooseMethod": "Choose a method",
+      "reference": "Reference",
+      "referenceHint": "Mobile money transaction id, bank reference or receipt number.",
+      "note": "Note",
+      "submit": "Record refund",
+      "done": "Refund recorded."
+    },
+    "restock": {
+      "title": "Restock order {number}",
+      "intro": "Enter how many returned shirts were checked and can be sold again.",
+      "left": "{count} left to restock",
+      "nothing": "Enter at least one shirt.",
+      "submit": "Put back in stock",
+      "done": "Back in stock."
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "customer": "Customer",
+    "intro": "Buyers come from their orders; they have no accounts.",
+    "searchPlaceholder": "Phone number or part of a name",
+    "noMatch": "No buyer matches.",
+    "empty": "No buyers yet.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "orders": "Orders",
+    "lastOrder": "Last order",
+    "firstOrder": "First order",
+    "details": "Details",
+    "orderHistory": "Their orders (newest 50)",
+    "noOrders": "No orders."
+  },
+  "refunds": {
+    "title": "Refunds",
+    "intro": "Money that must go back to buyers. The owner records each refund with its reference.",
+    "orders": "Orders with a refund due",
+    "payments": "Payment issues",
+    "noOrders": "No order is waiting for a refund.",
+    "noPayments": "No payment issues.",
+    "paymentsIntro": "Payments made twice, to a closed order, or with the wrong amount, currency or reference.",
+    "openOrder": "Open the order"
   }
 }

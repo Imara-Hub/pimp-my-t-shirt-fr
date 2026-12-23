@@ -13,6 +13,14 @@ export const PERMISSIONS = {
   'money.cost': ['MANAGER'],
   /** Stock changes, history and the low-stock list. */
   'stock.manage': ['MANAGER'],
+  /** Order list and page, status changes, courier, notes, money taken at handover. */
+  'orders.view': ['MANAGER', 'ORDER_STAFF'],
+  /** Cancel, restock a return, payment issues and refunds due. */
+  'orders.manage': ['MANAGER'],
+  /** Record refunds (OWNER only). */
+  'orders.refund': [],
+  /** Buyers and their orders. */
+  'customers.view': ['MANAGER', 'ORDER_STAFF'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

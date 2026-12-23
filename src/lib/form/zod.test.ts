@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { FormTexts } from './texts';
+import { fakeFormTexts } from '@/test/form-texts';
 import { zOptionalLocalized, zOptionalWhole, zWhole } from './zod';
 
-const t = new Proxy(
-  {},
-  {
-    get: (_o, key) =>
-      key === 'minNumber' || key === 'maxNumber'
-        ? (n: number) => `${String(key)} ${n}`
-        : String(key),
-  },
-) as FormTexts;
+const t = fakeFormTexts;
 
 describe('form checks', () => {
   it('money and counts are whole numbers; separators are fine, decimals are not', () => {

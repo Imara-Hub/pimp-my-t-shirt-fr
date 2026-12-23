@@ -9,7 +9,7 @@ import { ColourSwatch } from '@/components/admin/ColourSwatch';
 import { EmptyText } from '@/components/admin/EmptyText';
 import { Money } from '@/components/admin/Money';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { QueryState } from '@/components/admin/QueryState';
+import { PageLoading } from '@/components/admin/PageLoading';
 import { Section } from '@/components/admin/Section';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { useCan } from '@/features/admin-shell/use-staff';
@@ -22,7 +22,7 @@ import { ColourPhotos } from './ColourPhotos';
 import { ProductForm } from './ProductForm';
 import { ProductStatusActions } from './ProductStatusActions';
 import { ProductStatusBadge } from './ProductStatusBadge';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 import { VariantsTable } from './VariantsTable';
 
 /** One product: details, status, colours with photos, sizes with prices and stock. */
@@ -39,10 +39,7 @@ export function ProductPage({ id }: { id: string }) {
   const back = { href: href('/catalogue'), label: t('title') };
   if (!product) {
     return (
-      <>
-        <PageHeader title={t('product')} back={back} />
-        <QueryState error={error} onRetry={() => void refetch()} />
-      </>
+      <PageLoading title={t('product')} back={back} error={error} onRetry={() => void refetch()} />
     );
   }
   const editable = can('catalogue.edit');

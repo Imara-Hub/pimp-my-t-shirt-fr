@@ -15,7 +15,7 @@ import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts } from '@/lib/form/texts';
 import { useLocalized } from '@/lib/localized';
 import { sizeLabel } from '@/lib/sizes';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 import { addVariantsSchema, missingSizes } from './variant-forms';
 
 /** Adds sizes in one colour. Prices left empty use the product's; the API suggests the SKUs. */

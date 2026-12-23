@@ -26,7 +26,7 @@ import {
   type ProductFormValues,
 } from './product-form';
 import { useCategoryOptions } from './use-categories';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 
 /** Create a product (it starts as a draft), or edit an existing one's details and prices. */
 export function ProductForm({ product }: { product?: ProductFieldsFragment }) {

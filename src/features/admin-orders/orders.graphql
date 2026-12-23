@@ -1,0 +1,289 @@
+fragment StaffName on Staff {
+  id
+  name
+}
+
+fragment OrderListFields on Order {
+  id
+  number
+  publicCode
+  channel
+  status
+  paymentStatus
+  paymentMethod
+  customer {
+    name
+    phone
+  }
+  delivery {
+    method
+  }
+  total
+  amountDue
+  createdAt
+}
+
+fragment OrderFields on Order {
+  ...OrderListFields
+  customerId
+  language
+  customer {
+    name
+    phone
+    email
+  }
+  lines {
+    variantId
+    productId
+    productName {
+      sw
+      en
+    }
+    colourName {
+      sw
+      en
+    }
+    size
+    sku
+    unitPrice
+    unitCost @include(if: $withCost)
+    quantity
+    lineTotal
+  }
+  delivery {
+    method
+    zoneName {
+      sw
+      en
+    }
+    fee
+    standardFee
+    freeDeliveryApplied
+    estimatedDays {
+      min
+      max
+    }
+    address {
+      area
+      street
+      landmark
+      notes
+    }
+    pickupAddress {
+      sw
+      en
+    }
+  }
+  subtotal
+  discount
+  discountCode
+  designFee
+  customOrder {
+    id
+    number
+    status
+  }
+  deliveryFee
+  amountPaid
+  amountRefunded
+  holdExpiresAt
+  confirmedAt
+  expiredAt
+  shippedAt
+  deliveredAt
+  cancelledAt
+  cancelReason
+  returnedAt
+  paidAt
+  refundDueAt
+  paymentPhone
+  courier {
+    name
+    trackingReference
+  }
+  notes {
+    id
+    text
+    by {
+      ...StaffName
+    }
+    at
+  }
+  collections {
+    id
+    amount
+    method
+    reference
+    by {
+      ...StaffName
+    }
+    at
+  }
+  refunds {
+    id
+    amount
+    method
+    reference
+    note
+    by {
+      ...StaffName
+    }
+    at
+  }
+  restocked {
+    variantId
+    quantity
+    by {
+      ...StaffName
+    }
+    at
+  }
+  payments {
+    ...PaymentFields
+  }
+  statusHistory {
+    from
+    to
+    at
+    by
+  }
+  notifications {
+    id
+    template
+    channel
+    to
+    status
+    attempts
+    lastError
+    createdAt
+    sentAt
+  }
+}
+
+fragment PaymentFields on Payment {
+  id
+  orderId
+  provider
+  providerReference
+  amount
+  currency
+  phone
+  status
+  refundDue
+  note
+  reportedAmount
+  reportedCurrency
+  createdAt
+  settledAt
+  refund {
+    method
+    reference
+    note
+    by {
+      ...StaffName
+    }
+    at
+  }
+}
+
+query Orders($first: Int, $after: String, $filter: OrderFilter) {
+  orders(first: $first, after: $after, filter: $filter) {
+    edges {
+      cursor
+      node {
+        ...OrderListFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query Order($id: ID!, $withCost: Boolean!) {
+  order(id: $id) {
+    ...OrderFields
+  }
+}
+
+mutation UpdateOrderStatus($id: ID!, $input: UpdateOrderStatusInput!, $withCost: Boolean!) {
+  updateOrderStatus(id: $id, input: $input) {
+    ...OrderFields
+  }
+}
+
+mutation UpdateOrderCourier($id: ID!, $input: OrderCourierInput!, $withCost: Boolean!) {
+  updateOrderCourier(id: $id, input: $input) {
+    ...OrderFields
+  }
+}
+
+mutation AddOrderNote($id: ID!, $text: String!, $withCost: Boolean!) {
+  addOrderNote(id: $id, text: $text) {
+    ...OrderFields
+  }
+}
+
+mutation RecordOrderPayment($id: ID!, $input: RecordOrderPaymentInput!, $withCost: Boolean!) {
+  recordOrderPayment(id: $id, input: $input) {
+    ...OrderFields
+  }
+}
+
+mutation CancelOrder($id: ID!, $reason: String!, $withCost: Boolean!) {
+  cancelOrder(id: $id, reason: $reason) {
+    ...OrderFields
+  }
+}
+
+mutation RestockReturnedOrder($id: ID!, $input: RestockReturnedOrderInput, $withCost: Boolean!) {
+  restockReturnedOrder(id: $id, input: $input) {
+    ...OrderFields
+  }
+}
+
+mutation RecordOrderRefund($id: ID!, $input: RecordRefundInput!, $withCost: Boolean!) {
+  recordOrderRefund(id: $id, input: $input) {
+    ...OrderFields
+  }
+}
+
+mutation RecordPaymentRefund($paymentId: ID!, $input: PaymentRefundInput!) {
+  recordPaymentRefund(paymentId: $paymentId, input: $input) {
+    ...PaymentFields
+  }
+}
+
+query PaymentIssues($first: Int, $after: String) {
+  paymentIssues(first: $first, after: $after) {
+    edges {
+      cursor
+      node {
+        ...PaymentFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query RefundDueOrders($first: Int, $after: String) {
+  refundDueOrders(first: $first, after: $after) {
+    edges {
+      cursor
+      node {
+        ...OrderListFields
+        amountPaid
+        amountRefunded
+        refundDueAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

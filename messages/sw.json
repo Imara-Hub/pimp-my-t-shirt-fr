@@ -22,7 +22,8 @@
     "compareAbovePrice": "Lazima iwe zaidi ya bei.",
     "pickOne": "Chagua angalau kimoja.",
     "minNumber": "Angalau {min}.",
-    "maxNumber": "Si zaidi ya {max}."
+    "maxNumber": "Si zaidi ya {max}.",
+    "minLength": "Angalau herufi {min}."
   },
   "auth": {
     "fields": {
@@ -74,7 +75,10 @@
       "home": "Mwanzo",
       "catalogue": "Bidhaa",
       "categories": "Makundi",
-      "stock": "Stoku"
+      "stock": "Stoku",
+      "orders": "Oda",
+      "customers": "Wateja",
+      "refunds": "Marejesho"
     },
     "home": {
       "welcome": "Karibu, {name}",
@@ -222,6 +226,66 @@
       "RESERVE": "Imeshikiliwa",
       "RELEASE": "Imeachiliwa",
       "COMMIT": "Imetoka rafuni"
+    },
+    "orderStatus": {
+      "PENDING": "Inasubiri",
+      "CONFIRMED": "Imethibitishwa",
+      "PACKED": "Imefungashwa",
+      "SHIPPED": "Imetumwa",
+      "DELIVERED": "Imefikishwa",
+      "READY_FOR_PICKUP": "Tayari kuchukuliwa",
+      "PICKED_UP": "Imechukuliwa",
+      "EXPIRED": "Muda umeisha",
+      "CANCELLED": "Imeghairiwa",
+      "DELIVERY_FAILED": "Haikufikishwa",
+      "RETURNED": "Imerudishwa"
+    },
+    "paymentStatus": {
+      "UNPAID": "Haijalipwa",
+      "PENDING": "Malipo yanasubiri",
+      "PARTIALLY_PAID": "Imelipwa sehemu",
+      "PAID": "Imelipwa",
+      "REFUND_DUE": "Pesa za kurudisha",
+      "REFUNDED": "Pesa zimerudishwa"
+    },
+    "paymentMethod": {
+      "ONLINE": "Pesa kwa simu sasa",
+      "PAY_ON_DELIVERY": "Lipa unapopokea"
+    },
+    "orderChannel": {
+      "WEB": "Tovuti",
+      "TIKTOK_LIVE": "TikTok Live"
+    },
+    "collectionMethod": {
+      "CASH": "Taslimu",
+      "MOBILE_MONEY": "Pesa kwa simu"
+    },
+    "refundMethod": {
+      "MOBILE_MONEY": "Pesa kwa simu",
+      "CASH": "Taslimu",
+      "BANK_TRANSFER": "Benki"
+    },
+    "paymentAttemptStatus": {
+      "PENDING": "Inasubiri",
+      "SUCCEEDED": "Imefanikiwa",
+      "FAILED": "Imeshindwa",
+      "MISMATCH": "Haikulingana"
+    },
+    "notificationStatus": {
+      "PENDING": "Inasubiri kutumwa",
+      "SENT": "Imetumwa",
+      "FAILED": "Imeshindwa"
+    },
+    "notificationTemplate": {
+      "ORDER_CONFIRMED": "Oda imethibitishwa",
+      "PAYMENT_RECEIVED": "Malipo yamepokelewa",
+      "SHIPPED": "Imetumwa",
+      "READY_FOR_PICKUP": "Tayari kuchukuliwa",
+      "CANCELLED": "Imeghairiwa",
+      "REFUNDED": "Pesa zimerudishwa",
+      "NEW_ORDER": "Oda mpya (wafanyakazi)",
+      "REFUND_DUE": "Pesa za kurudisha (wafanyakazi)",
+      "LOW_STOCK": "Stoku chache (wafanyakazi)"
     }
   },
   "catalogue": {
@@ -395,5 +459,181 @@
     "receiveDone": "Stoku imeongezwa.",
     "adjustDone": "Hesabu imehifadhiwa.",
     "writeOffDone": "Stoku imeondolewa."
+  },
+  "orders": {
+    "title": "Oda",
+    "order": "Oda",
+    "orderTitle": "Oda {number}",
+    "publicCode": "Namba ya mteja: {code}",
+    "searchPlaceholder": "Namba ya oda, namba ya mteja au simu",
+    "all": "Zote",
+    "allOf": "{what}: zote",
+    "noMatch": "Hakuna oda inayolingana na vichujio hivi.",
+    "empty": "Bado hakuna oda.",
+    "number": "Oda",
+    "placed": "Imewekwa",
+    "customer": "Mnunuzi",
+    "status": "Hali",
+    "payment": "Malipo",
+    "paymentMethod": "Njia ya kulipa",
+    "deliveryMethod": "Kupokea",
+    "channel": "Chanzo",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "total": "Jumla",
+    "due": "Inadaiwa",
+    "method": {
+      "DELIVERY": "Kuletewa",
+      "PICKUP": "Kuchukua dukani"
+    },
+    "items": "Bidhaa",
+    "item": "Bidhaa",
+    "sku": "SKU",
+    "unitPrice": "Bei",
+    "unitCost": "Gharama",
+    "quantity": "Idadi",
+    "lineTotal": "Jumla",
+    "customOrder": "Oda maalum {number} (fulana za kuchapishwa)",
+    "money": "Pesa",
+    "subtotal": "Bidhaa",
+    "discount": "Punguzo",
+    "discountCode": "Punguzo ({code})",
+    "designFee": "Ada ya muundo",
+    "deliveryFee": "Usafirishaji",
+    "amountPaid": "Imelipwa",
+    "amountRefunded": "Imerudishwa",
+    "buyer": "Mnunuzi",
+    "name": "Jina",
+    "phone": "Simu",
+    "email": "Barua pepe",
+    "paymentPhone": "Simu ya kulipia",
+    "language": "Lugha ya SMS",
+    "zone": "Eneo",
+    "address": "Anwani",
+    "landmark": "Karibu na: {landmark}",
+    "estimatedDays": "Muda wa kufika",
+    "days": "Siku {min}-{max}",
+    "freeDelivery": "Bure",
+    "pickupAddress": "Mahali pa kuchukua",
+    "courier": {
+      "edit": "Badilisha msafirishaji",
+      "name": "Msafirishaji",
+      "trackingReference": "Namba ya ufuatiliaji",
+      "title": "Msafirishaji wa {number}",
+      "shipTitle": "Tuma oda {number}",
+      "shipSubmit": "Tuma",
+      "optionalHint": "Si lazima. SMS ya mnunuzi itaonyesha msafirishaji na namba ya ufuatiliaji.",
+      "shipped": "Oda imetumwa.",
+      "saved": "Msafirishaji amehifadhiwa."
+    },
+    "payments": "Malipo",
+    "noPayments": "Hakuna malipo bado.",
+    "online": "Pesa kwa simu (mtandaoni)",
+    "collections": "Pesa zilizopokelewa wakati wa kukabidhi",
+    "refunds": "Pesa zilizorudishwa",
+    "byName": "na {name}",
+    "reported": "Lango la malipo lilisema:",
+    "refundDue": "Irudishwe",
+    "refunded": "Imerudishwa",
+    "notes": {
+      "title": "Maelezo ya ndani",
+      "empty": "Hakuna maelezo bado.",
+      "new": "Maelezo mapya",
+      "hint": "Wafanyakazi tu wanaona; mnunuzi haoni kamwe.",
+      "add": "Ongeza maelezo",
+      "added": "Maelezo yameongezwa."
+    },
+    "history": "Historia",
+    "by": {
+      "SYSTEM": "Mfumo",
+      "BUYER": "Mnunuzi",
+      "STAFF": "Mfanyakazi"
+    },
+    "cancelReason": "Sababu ya kughairi: {reason}",
+    "notifications": "SMS na barua pepe",
+    "actions": {
+      "to": {
+        "PACKED": "Imefungashwa",
+        "SHIPPED": "Tuma",
+        "READY_FOR_PICKUP": "Tayari kuchukuliwa",
+        "DELIVERED": "Imefikishwa",
+        "PICKED_UP": "Imechukuliwa",
+        "DELIVERY_FAILED": "Haikufikishwa",
+        "RETURNED": "Imerudishwa"
+      },
+      "moved": "Oda sasa: {status}.",
+      "collect": "Rekodi malipo",
+      "refund": "Rekodi marejesho",
+      "restock": "Rudisha stoku",
+      "cancel": "Ghairi oda"
+    },
+    "collect": {
+      "title": "Malipo ya {number}",
+      "due": "Inadaiwa",
+      "amount": "Kiasi (TSh)",
+      "method": "Njia",
+      "chooseMethod": "Chagua njia",
+      "reference": "Namba ya muamala",
+      "referenceHint": "Lazima kwa pesa kwa simu.",
+      "submit": "Rekodi",
+      "done": "Malipo yamerekodiwa."
+    },
+    "cancel": {
+      "title": "Ghairi oda {number}",
+      "warning": "Stoku itaachiliwa na mnunuzi atapata SMS.",
+      "paidWarning": "Oda hii ina malipo: yatahitaji kurudishwa (mmiliki anarekodi marejesho).",
+      "reason": "Sababu",
+      "submit": "Ghairi oda",
+      "done": "Oda imeghairiwa."
+    },
+    "refund": {
+      "title": "Marejesho ya {number}",
+      "paymentTitle": "Rejesha malipo haya",
+      "paid": "Imelipwa",
+      "alreadyRefunded": "Imesharudishwa",
+      "amount": "Kiasi (TSh)",
+      "method": "Njia",
+      "chooseMethod": "Chagua njia",
+      "reference": "Namba ya kumbukumbu",
+      "referenceHint": "Namba ya muamala, ya benki au ya risiti.",
+      "note": "Maelezo",
+      "submit": "Rekodi marejesho",
+      "done": "Marejesho yamerekodiwa."
+    },
+    "restock": {
+      "title": "Rudisha stoku ya {number}",
+      "intro": "Weka idadi ya fulana zilizorudishwa, zimekaguliwa na zinaweza kuuzwa tena.",
+      "left": "Zimebaki {count} za kurudisha",
+      "nothing": "Weka angalau fulana moja.",
+      "submit": "Rudisha kwenye stoku",
+      "done": "Zimerudishwa kwenye stoku."
+    }
+  },
+  "customers": {
+    "title": "Wateja",
+    "customer": "Mteja",
+    "intro": "Wanunuzi wanatokana na oda zao; hawana akaunti.",
+    "searchPlaceholder": "Simu au sehemu ya jina",
+    "noMatch": "Hakuna mnunuzi anayelingana.",
+    "empty": "Bado hakuna wanunuzi.",
+    "name": "Jina",
+    "phone": "Simu",
+    "email": "Barua pepe",
+    "orders": "Oda",
+    "lastOrder": "Oda ya mwisho",
+    "firstOrder": "Oda ya kwanza",
+    "details": "Maelezo",
+    "orderHistory": "Oda zake (50 za karibuni)",
+    "noOrders": "Hakuna oda."
+  },
+  "refunds": {
+    "title": "Marejesho",
+    "intro": "Pesa zinazopaswa kurudishwa kwa wanunuzi. Mmiliki anarekodi kila marejesho na namba yake.",
+    "orders": "Oda zenye marejesho",
+    "payments": "Malipo yenye tatizo",
+    "noOrders": "Hakuna oda inayosubiri marejesho.",
+    "noPayments": "Hakuna malipo yenye tatizo.",
+    "paymentsIntro": "Malipo yaliyofanywa mara mbili, kwa oda iliyofungwa, au kwa kiasi, sarafu au namba isiyo sahihi.",
+    "openOrder": "Fungua oda"
   }
 }

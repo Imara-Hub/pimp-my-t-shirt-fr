@@ -20,7 +20,7 @@ import {
 import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts, type FormTexts } from '@/lib/form/texts';
 import { zLocalized } from '@/lib/form/zod';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 
 export const COLOUR_FAMILIES: readonly ColourFamily[] = [
   'BLACK',

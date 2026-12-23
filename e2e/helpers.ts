@@ -67,6 +67,31 @@ export async function createStaff(email: string, name: string, role: string): Pr
   return data.createStaff.temporaryPassword;
 }
 
+/**
+ * A staff member ready to log in with `password` (created by the owner, temporary password already
+ * replaced through the API). Safe to call again: an existing account is only logged in.
+ */
+export async function readyStaff(email: string, name: string, role: string, password: string) {
+  try {
+    await api('mutation ($input: LoginInput!) { login(input: $input) { accessToken } }', {
+      input: { email, password },
+    });
+    return;
+  } catch {
+    // Not there yet: create it below.
+  }
+  const temporary = await createStaff(email, name, role);
+  const { login } = await api<{ login: { accessToken: string } }>(
+    'mutation ($input: LoginInput!) { login(input: $input) { accessToken } }',
+    { input: { email, password: temporary } },
+  );
+  await api(
+    'mutation ($input: ChangePasswordInput!) { changePassword(input: $input) { accessToken } }',
+    { input: { currentPassword: temporary, newPassword: password } },
+    login.accessToken,
+  );
+}
+
 /** A form field by its label (the hidden `*` of required fields ignored). */
 export function field(page: Pick<Page, 'getByLabel'>, label: string) {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

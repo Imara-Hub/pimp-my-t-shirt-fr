@@ -22,7 +22,7 @@ import { formatCount } from '@/lib/format';
 import { useApiAction } from '@/lib/form/use-api-form';
 import { useLocalized } from '@/lib/localized';
 import { SIZES, sizeLabel } from '@/lib/sizes';
-import { useWithCost } from './use-with-cost';
+import { useWithCost } from '@/features/admin-shell/use-with-cost';
 import { VariantDialog } from './VariantDialog';
 
 const bySize = (a: VariantFieldsFragment, b: VariantFieldsFragment) =>
