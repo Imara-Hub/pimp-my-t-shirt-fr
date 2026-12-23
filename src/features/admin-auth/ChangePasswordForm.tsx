@@ -16,7 +16,7 @@ import { authApi } from './api';
 import { changePasswordSchema } from './form-schemas';
 import { PASSWORD_MIN_LENGTH } from './password-rules';
 import { useSession, useSessionManager } from './SessionProvider';
-import { useFormTexts } from './use-form-texts';
+import { useFormTexts } from '@/lib/form/texts';
 
 /**
  * Change password: forced after a temporary one (the dashboard opens once it is done), or by

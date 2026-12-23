@@ -1,0 +1,24 @@
+mutation RequestImageUpload($input: RequestImageUploadInput!) {
+  requestImageUpload(input: $input) {
+    uploadId
+    url
+    method
+    headers {
+      name
+      value
+    }
+    expiresAt
+    maxBytes
+  }
+}
+
+mutation CompleteImageUpload($uploadId: ID!) {
+  completeImageUpload(uploadId: $uploadId) {
+    id
+    status
+    url
+    thumbnailUrl
+    width
+    height
+  }
+}

@@ -1,15 +1,6 @@
 import { z } from 'zod';
+import type { FormTexts } from '@/lib/form/texts';
 import { passwordProblem } from './password-rules';
-
-/** Translations the auth forms need for their checks (from the `form` messages). */
-export interface FormTexts {
-  required: string;
-  invalidEmail: string;
-  passwordTooShort: string;
-  passwordTooLong: string;
-  passwordRepeated: string;
-  passwordsDiffer: string;
-}
 
 const required = (t: FormTexts) => z.string().trim().min(1, t.required);
 

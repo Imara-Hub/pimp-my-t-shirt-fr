@@ -1,0 +1,91 @@
+fragment StockVariantFields on CatalogueVariant {
+  id
+  sku
+  size
+  colourId
+  active
+  onHand
+  reserved
+  available
+  lowStock
+  lowStockThresholdOverride
+}
+
+query LowStock($first: Int, $after: String) {
+  lowStock(first: $first, after: $after) {
+    edges {
+      cursor
+      node {
+        ...StockVariantFields
+        product {
+          id
+          name {
+            sw
+            en
+          }
+          colours {
+            id
+            name {
+              sw
+              en
+            }
+          }
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query StockMovements($first: Int, $after: String, $variantId: ID, $productId: ID) {
+  stockMovements(first: $first, after: $after, variantId: $variantId, productId: $productId) {
+    edges {
+      cursor
+      node {
+        id
+        at
+        type
+        variantId
+        productId
+        sku
+        onHandChange
+        reservedChange
+        onHandAfter
+        reservedAfter
+        reason
+        note
+        reference
+        actorType
+        actor {
+          id
+          name
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation ReceiveStock($input: ReceiveStockInput!) {
+  receiveStock(input: $input) {
+    ...StockVariantFields
+  }
+}
+
+mutation AdjustStock($input: AdjustStockInput!) {
+  adjustStock(input: $input) {
+    ...StockVariantFields
+  }
+}
+
+mutation WriteOffStock($input: WriteOffStockInput!) {
+  writeOffStock(input: $input) {
+    ...StockVariantFields
+  }
+}

@@ -1,12 +1,13 @@
 'use client';
 
-import { ApolloClient, ApolloLink, HttpLink, InMemoryCache } from '@apollo/client';
+import { ApolloClient, ApolloLink, HttpLink } from '@apollo/client';
 import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { ApolloProvider } from '@apollo/client/react';
 import { useState, type ReactNode } from 'react';
 import { from, switchMap, throwError } from 'rxjs';
+import { makeAdminCache } from '@/lib/apollo/admin-cache';
 import { GRAPHQL_URL } from '@/lib/env';
 import { useSessionManager } from './SessionProvider';
 import type { SessionManager } from './session';
@@ -40,8 +41,10 @@ export function AdminApolloProvider({ children }: { children: ReactNode }) {
   const [client] = useState(
     () =>
       new ApolloClient({
-        cache: new InMemoryCache(),
+        cache: makeAdminCache(),
         link: makeAdminLink(session, new HttpLink({ uri: GRAPHQL_URL })),
+        // Coming back to a screen shows what is cached at once, then the API's latest.
+        defaultOptions: { watchQuery: { fetchPolicy: 'cache-and-network' } },
       }),
   );
   return <ApolloProvider client={client}>{children}</ApolloProvider>;

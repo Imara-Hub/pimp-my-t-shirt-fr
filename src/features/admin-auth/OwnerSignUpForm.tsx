@@ -15,11 +15,11 @@ import { AuthCard } from '@/features/admin-shell/AuthCard';
 import { errorCodeOf } from '@/lib/errors';
 import { useErrorText } from '@/lib/use-error-text';
 import { authApi } from './api';
-import { markFieldErrors } from './field-errors';
+import { markFieldErrors } from '@/lib/field-errors';
 import { signUpSchema } from './form-schemas';
 import { PASSWORD_MIN_LENGTH } from './password-rules';
 import { useSessionManager } from './SessionProvider';
-import { useFormTexts } from './use-form-texts';
+import { useFormTexts } from '@/lib/form/texts';
 import { useOwnerSignUpOpen } from './use-owner-sign-up-open';
 
 const FIELDS = ['name', 'email', 'password', 'setupToken'] as const;

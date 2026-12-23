@@ -15,7 +15,7 @@ import { useErrorText } from '@/lib/use-error-text';
 import { authApi } from './api';
 import { loginSchema } from './form-schemas';
 import { useSession, useSessionManager } from './SessionProvider';
-import { useFormTexts } from './use-form-texts';
+import { useFormTexts } from '@/lib/form/texts';
 import { useOwnerSignUpOpen } from './use-owner-sign-up-open';
 
 export function LoginForm() {

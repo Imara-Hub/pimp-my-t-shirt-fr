@@ -1,0 +1,214 @@
+fragment LocalizedFields on LocalizedText {
+  sw
+  en
+}
+
+fragment CategoryFields on Category {
+  id
+  slug
+  name {
+    ...LocalizedFields
+  }
+  sortOrder
+  active
+}
+
+fragment VariantFields on CatalogueVariant {
+  id
+  sku
+  size
+  colourId
+  active
+  price
+  compareAtPrice
+  cost @include(if: $withCost)
+  priceOverride
+  compareAtPriceOverride
+  costOverride @include(if: $withCost)
+  onHand
+  reserved
+  available
+  lowStockThresholdOverride
+  lowStock
+}
+
+fragment ProductFields on CatalogueProduct {
+  id
+  slug
+  previousSlugs
+  name {
+    ...LocalizedFields
+  }
+  description {
+    ...LocalizedFields
+  }
+  category {
+    ...CategoryFields
+  }
+  status
+  price
+  compareAtPrice
+  cost @include(if: $withCost)
+  priceRange {
+    min
+    max
+  }
+  sizes
+  colours {
+    id
+    name {
+      ...LocalizedFields
+    }
+    family
+    hex
+    photos {
+      uploadId
+      url
+      thumbnailUrl
+      width
+      height
+    }
+  }
+  variants {
+    ...VariantFields
+  }
+  publishedAt
+  createdAt
+  updatedAt
+}
+
+query CatalogueCategories {
+  catalogueCategories {
+    ...CategoryFields
+  }
+}
+
+query CatalogueProducts(
+  $first: Int
+  $after: String
+  $status: ProductStatus
+  $categoryId: ID
+  $search: String
+) {
+  catalogueProducts(
+    first: $first
+    after: $after
+    status: $status
+    categoryId: $categoryId
+    search: $search
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        name {
+          ...LocalizedFields
+        }
+        status
+        price
+        priceRange {
+          min
+          max
+        }
+        category {
+          id
+          name {
+            ...LocalizedFields
+          }
+        }
+        colours {
+          id
+          photos {
+            thumbnailUrl
+          }
+        }
+        variants {
+          id
+          active
+          lowStock
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query CatalogueProduct($id: ID!, $withCost: Boolean!) {
+  catalogueProduct(id: $id) {
+    ...ProductFields
+  }
+}
+
+mutation CreateCategory($input: CreateCategoryInput!) {
+  createCategory(input: $input) {
+    ...CategoryFields
+  }
+}
+
+mutation UpdateCategory($id: ID!, $input: UpdateCategoryInput!) {
+  updateCategory(id: $id, input: $input) {
+    ...CategoryFields
+  }
+}
+
+mutation CreateProduct($input: CreateProductInput!, $withCost: Boolean!) {
+  createProduct(input: $input) {
+    ...ProductFields
+  }
+}
+
+mutation UpdateProduct($id: ID!, $input: UpdateProductInput!, $withCost: Boolean!) {
+  updateProduct(id: $id, input: $input) {
+    ...ProductFields
+  }
+}
+
+mutation SetProductStatus($id: ID!, $status: ProductStatus!, $withCost: Boolean!) {
+  setProductStatus(id: $id, status: $status) {
+    ...ProductFields
+  }
+}
+
+mutation AddProductColour($productId: ID!, $input: ProductColourInput!, $withCost: Boolean!) {
+  addProductColour(productId: $productId, input: $input) {
+    ...ProductFields
+  }
+}
+
+mutation UpdateProductColour(
+  $productId: ID!
+  $colourId: ID!
+  $input: UpdateProductColourInput!
+  $withCost: Boolean!
+) {
+  updateProductColour(productId: $productId, colourId: $colourId, input: $input) {
+    ...ProductFields
+  }
+}
+
+mutation SetColourPhotos($productId: ID!, $colourId: ID!, $uploadIds: [ID!]!, $withCost: Boolean!) {
+  setColourPhotos(productId: $productId, colourId: $colourId, uploadIds: $uploadIds) {
+    ...ProductFields
+  }
+}
+
+mutation AddVariants($productId: ID!, $variants: [NewVariantInput!]!, $withCost: Boolean!) {
+  addVariants(productId: $productId, variants: $variants) {
+    ...ProductFields
+  }
+}
+
+mutation UpdateVariant($id: ID!, $input: UpdateVariantInput!, $withCost: Boolean!) {
+  updateVariant(id: $id, input: $input) {
+    ...VariantFields
+  }
+}
+
+mutation SetVariantActive($id: ID!, $active: Boolean!, $withCost: Boolean!) {
+  setVariantActive(id: $id, active: $active) {
+    ...VariantFields
+  }
+}

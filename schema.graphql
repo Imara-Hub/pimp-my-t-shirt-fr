@@ -276,6 +276,11 @@ type CatalogueVariant {
   """This variant's own prices; null means it uses the product's."""
   priceOverride: Int
 
+  """
+  The product it belongs to (e.g. to name and open it from the low-stock list).
+  """
+  product: CatalogueProduct!
+
   """Held for orders."""
   reserved: Int!
   size: ShirtSize!
@@ -1801,6 +1806,11 @@ type ProductPhoto {
 
   """WebP, up to 400 px."""
   thumbnailUrl: String!
+
+  """
+  The photo's upload: send it again in setColourPhotos to keep, reorder or remove photos.
+  """
+  uploadId: ID!
 
   """WebP, up to 1600 px."""
   url: String!

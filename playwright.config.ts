@@ -3,7 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Browser tests against a throwaway backend (`yarn e2e:server` in the backend folder: a fresh
- * in-memory database, no owner yet) and this app's dev server on its own port and build folder.
+ * in-memory database, no owner yet) and a production build of this app on its own port and build
+ * folder. A build, not `next dev`: the dev server rewrites its files while pages compile, and on
+ * Windows those rewrites fail at random (EPERM), which made pages answer 500 mid-test.
  * Nothing here touches real data.
  */
 const API_PORT = 4100;
@@ -23,6 +25,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: E2E.webOrigin, trace: 'retain-on-failure', locale: 'sw-TZ' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
@@ -40,10 +44,11 @@ export default defineConfig({
       },
     },
     {
-      command: `yarn dev -p ${WEB_PORT}`,
+      // NEXT_PUBLIC_GRAPHQL_URL is built into the pages, so the build is made for this run.
+      command: `node scripts/clean-e2e.mjs && yarn build && yarn start -p ${WEB_PORT}`,
       url: E2E.webOrigin,
       reuseExistingServer: false,
-      timeout: 180_000,
+      timeout: 400_000,
       env: {
         NEXT_DIST_DIR: '.next-e2e',
         NEXT_PUBLIC_GRAPHQL_URL: E2E.apiUrl,

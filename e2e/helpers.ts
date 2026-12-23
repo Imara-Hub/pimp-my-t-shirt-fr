@@ -29,6 +29,26 @@ export async function api<T>(
   return body.data!;
 }
 
+/** Signs the e2e owner up through the API if no owner exists yet (when a spec runs alone). */
+export async function ensureOwner(): Promise<void> {
+  const { ownerSignUpOpen } = await api<{ ownerSignUpOpen: boolean }>('{ ownerSignUpOpen }');
+  if (!ownerSignUpOpen) return;
+  await api('mutation ($input: SignUpOwnerInput!) { signUpOwner(input: $input) { accessToken } }', {
+    input: {
+      name: OWNER.name,
+      email: OWNER.email,
+      password: OWNER.password,
+      setupToken: E2E.setupToken,
+    },
+  });
+}
+
+/** A tiny real PNG (the API checks the file's real type). */
+export const PNG_1PX = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 export async function ownerToken(): Promise<string> {
   const data = await api<{ login: { accessToken: string } }>(
     'mutation ($input: LoginInput!) { login(input: $input) { accessToken } }',
@@ -48,7 +68,7 @@ export async function createStaff(email: string, name: string, role: string): Pr
 }
 
 /** A form field by its label (the hidden `*` of required fields ignored). */
-export function field(page: Page, label: string) {
+export function field(page: Pick<Page, 'getByLabel'>, label: string) {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return page.getByLabel(new RegExp(`^${escaped}\\s*\\*?$`));
 }
