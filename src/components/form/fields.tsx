@@ -81,7 +81,8 @@ export function FilterSelect({
   value: string;
   onChange: (value: string) => void;
   options: readonly Option[];
-  allLabel: string;
+  /** The "no filter" choice; null when one of the options must always be chosen. */
+  allLabel: string | null;
 }) {
   return (
     <NativeSelect.Root size="sm" width="auto" minW="40">
@@ -90,7 +91,7 @@ export function FilterSelect({
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
-        <option value="">{allLabel}</option>
+        {allLabel === null ? null : <option value="">{allLabel}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

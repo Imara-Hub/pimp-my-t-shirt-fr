@@ -21,6 +21,7 @@ export interface AdminScreen {
     | 'stock'
     | 'live'
     | 'discounts'
+    | 'reports'
     | 'delivery'
     | 'outbox'
     | 'audit'
@@ -43,6 +44,7 @@ export const ADMIN_SCREENS: readonly AdminScreen[] = [
   { key: 'stock', path: '/stock', permission: 'stock.manage' },
   { key: 'live', path: '/live', permission: 'live.manage' },
   { key: 'discounts', path: '/discounts', permission: 'discounts.manage' },
+  { key: 'reports', path: '/reports', permission: 'reports.view' },
   { key: 'delivery', path: '/delivery', permission: 'delivery.view' },
   { key: 'outbox', path: '/notifications', permission: 'notifications.view' },
   { key: 'audit', path: '/audit', permission: 'audit.view' },

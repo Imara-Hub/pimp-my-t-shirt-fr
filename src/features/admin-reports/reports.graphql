@@ -1,0 +1,121 @@
+fragment SalesRowFields on SalesRow {
+  key
+  label {
+    sw
+    en
+  }
+  orders
+  units
+  itemsRevenue
+  discounts
+  deliveryFees
+  designFees
+  sales
+  received
+  refunded
+  netReceived
+  refundDue
+  unpaid
+  unpaidPayOnDelivery
+}
+
+fragment ItemSalesRowFields on ItemSalesRow {
+  key
+  label {
+    sw
+    en
+  }
+  product {
+    id
+    name {
+      sw
+      en
+    }
+  }
+  orders
+  units
+  itemsRevenue
+  itemsCost
+  unitsWithoutCost
+  liveUnits
+}
+
+query SalesReport($period: ReportPeriodInput!, $groupBy: SalesGroup!) {
+  salesReport(period: $period, groupBy: $groupBy) {
+    period {
+      from
+      to
+    }
+    totals {
+      ...SalesRowFields
+    }
+    rows {
+      ...SalesRowFields
+    }
+  }
+}
+
+query ItemSalesReport($period: ReportPeriodInput!, $groupBy: ItemGroup!, $first: Int) {
+  itemSalesReport(period: $period, groupBy: $groupBy, first: $first) {
+    totals {
+      ...ItemSalesRowFields
+    }
+    rows {
+      ...ItemSalesRowFields
+    }
+  }
+}
+
+query LiveSessionReport($period: ReportPeriodInput!) {
+  liveSessionReport(period: $period) {
+    id
+    code
+    title {
+      sw
+      en
+    }
+    startedAt
+    endedAt
+    results {
+      visits
+      ordersPlaced
+      orders
+      units
+      revenue
+      paidRevenue
+      unpaidRevenue
+    }
+  }
+}
+
+query StockValueReport {
+  stockValueReport {
+    totals {
+      units
+      costValue
+      retailValue
+      unitsWithoutCost
+    }
+    rows {
+      productName {
+        sw
+        en
+      }
+      product {
+        id
+      }
+      units
+      costValue
+      retailValue
+      unitsWithoutCost
+    }
+  }
+}
+
+query ReportCsv($report: ReportCsv!, $period: ReportPeriodInput, $language: Language) {
+  reportCsv(report: $report, period: $period, language: $language) {
+    filename
+    contentType
+    content
+  }
+}

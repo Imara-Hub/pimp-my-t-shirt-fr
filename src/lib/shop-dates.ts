@@ -6,6 +6,19 @@ export function shopDayStart(date: string): string {
   return new Date(`${date}T00:00:00${SHOP_OFFSET}`).toISOString();
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SHOP_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+/** Today's shop day (`2026-12-23`), whatever the computer's own time zone. */
+export function shopToday(now: Date = new Date()): string {
+  return new Date(now.getTime() + SHOP_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** A shop day `n` days later (or earlier when negative). Calendar days, no time zone involved. */
+export function addDays(date: string, n: number): string {
+  return new Date(new Date(`${date}T00:00:00Z`).getTime() + n * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** `2026-12-23T18:30` (a date-and-time input, shop time) -> that moment in UTC; '' -> null. */
 export function shopDateTimeToIso(local: string): string | null {
   if (!local) return null;

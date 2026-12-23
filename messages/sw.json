@@ -89,7 +89,8 @@
       "settings": "Mipangilio",
       "live": "Live za TikTok",
       "discounts": "Namba za punguzo",
-      "customOrders": "Oda maalum"
+      "customOrders": "Oda maalum",
+      "reports": "Ripoti"
     },
     "home": {
       "welcome": "Karibu, {name}",
@@ -1106,6 +1107,91 @@
         "submit": "Ghairi oda",
         "done": "Oda maalum imeghairiwa."
       }
+    }
+  },
+  "reports": {
+    "title": "Ripoti",
+    "intro": "Oda zilizouzwa ni zilizothibitishwa au zaidi na hazijaghairiwa wala kurudishwa. Pesa iliyopokelewa na iliyorudishwa inahesabu kila oda iliyowekwa katika kipindi. Siku ni siku za duka (Dar es Salaam).",
+    "from": "Siku ya kwanza",
+    "last": "Siku ya mwisho",
+    "periodHint": "Siku zote mbili zimejumuishwa. Oda inahesabiwa siku ilipowekwa.",
+    "periodProblem": {
+      "MISSING": "Chagua siku ya kwanza na ya mwisho.",
+      "ORDER": "Siku ya mwisho iko kabla ya ya kwanza.",
+      "TOO_LONG": "Si zaidi ya siku 366 kwa ripoti moja."
+    },
+    "tabs": {
+      "sales": "Mauzo",
+      "items": "Bidhaa, saizi, rangi",
+      "live": "Vipindi vya live",
+      "stock": "Thamani ya stoku"
+    },
+    "csv": "Pakua CSV",
+    "sales": {
+      "groupBy": "Panga kwa",
+      "group": {
+        "DAY": "Siku",
+        "CHANNEL": "Njia ya mauzo",
+        "PAYMENT_METHOD": "Njia ya malipo",
+        "ZONE": "Eneo la usafirishaji"
+      },
+      "pickup": "Kuchukua dukani",
+      "sales": "Mauzo",
+      "salesHelp": "Oda zilizouzwa: bidhaa − punguzo + usafirishaji + ada za muundo",
+      "received": "Pesa iliyopokelewa",
+      "refunded": "Iliyorudishwa",
+      "netReceived": "Iliyopokelewa baada ya marejesho",
+      "netHelp": "Pesa iliyolipwa tu",
+      "unpaidPayOnDelivery": "Haijalipwa, lipa unapopokea",
+      "refundDue": "Marejesho yanayodaiwa",
+      "orders": "Oda",
+      "units": "Vipande",
+      "itemsRevenue": "Bidhaa",
+      "discounts": "Punguzo",
+      "deliveryFees": "Usafirishaji",
+      "unpaid": "Haijalipwa",
+      "total": "Jumla",
+      "empty": "Hakuna mauzo katika kipindi hiki."
+    },
+    "items": {
+      "groupBy": "Panga kwa",
+      "group": {
+        "PRODUCT": "Bidhaa",
+        "SIZE": "Saizi",
+        "COLOUR": "Rangi"
+      },
+      "show": "Onyesha",
+      "all": "Zote",
+      "top": "Bora {n}",
+      "units": "Vipande",
+      "liveUnits": "Kwa bei ya live",
+      "orders": "Oda",
+      "itemsRevenue": "Mapato (kabla ya punguzo la oda)",
+      "itemsCost": "Gharama",
+      "withoutCost": "{count, plural, one {kipande # bila gharama} other {vipande # bila gharama}}",
+      "total": "Jumla",
+      "empty": "Hakuna kilichouzwa katika kipindi hiki."
+    },
+    "live": {
+      "intro": "Vipindi vilivyokuwa live katika kipindi hiki, cha zamani kwanza.",
+      "empty": "Hakuna vipindi vya live katika kipindi hiki.",
+      "session": "Kipindi",
+      "visits": "Waliofungua",
+      "orders": "Oda",
+      "units": "Vipande",
+      "revenue": "Mapato",
+      "paid": "Yaliyolipwa",
+      "unpaid": "Hayajalipwa",
+      "stillLive": "bado iko live"
+    },
+    "stock": {
+      "intro": "Stoku ya mtandaoni ya leo (pamoja na zilizoshikiliwa), kwa gharama na kwa bei ya kuuza ya leo.",
+      "product": "Bidhaa",
+      "units": "Vipande",
+      "costValue": "Kwa gharama",
+      "retailValue": "Kwa bei ya kuuza",
+      "unitsWithoutCost": "Vipande bila gharama",
+      "total": "Jumla"
     }
   }
 }

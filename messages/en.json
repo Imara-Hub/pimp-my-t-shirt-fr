@@ -89,7 +89,8 @@
       "settings": "Settings",
       "live": "TikTok live",
       "discounts": "Discount codes",
-      "customOrders": "Custom orders"
+      "customOrders": "Custom orders",
+      "reports": "Reports"
     },
     "home": {
       "welcome": "Welcome, {name}",
@@ -1106,6 +1107,91 @@
         "submit": "Cancel order",
         "done": "Custom order cancelled."
       }
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "intro": "Sold orders are confirmed or later and not cancelled or returned. Money received and refunded counts every order placed in the period. Days are shop days (Dar es Salaam).",
+    "from": "First day",
+    "last": "Last day",
+    "periodHint": "Both days included. Orders count on the day they were placed.",
+    "periodProblem": {
+      "MISSING": "Choose the first and the last day.",
+      "ORDER": "The last day comes before the first.",
+      "TOO_LONG": "At most 366 days in one report."
+    },
+    "tabs": {
+      "sales": "Sales",
+      "items": "Products, sizes, colours",
+      "live": "Live sessions",
+      "stock": "Stock value"
+    },
+    "csv": "Download CSV",
+    "sales": {
+      "groupBy": "Group by",
+      "group": {
+        "DAY": "Day",
+        "CHANNEL": "Channel",
+        "PAYMENT_METHOD": "Payment method",
+        "ZONE": "Delivery zone"
+      },
+      "pickup": "Shop pickup",
+      "sales": "Sales",
+      "salesHelp": "Sold orders: items − discounts + delivery + design fees",
+      "received": "Money received",
+      "refunded": "Refunded",
+      "netReceived": "Received after refunds",
+      "netHelp": "Paid money only",
+      "unpaidPayOnDelivery": "Unpaid, pay on delivery",
+      "refundDue": "Refund due",
+      "orders": "Orders",
+      "units": "Units",
+      "itemsRevenue": "Items",
+      "discounts": "Discounts",
+      "deliveryFees": "Delivery",
+      "unpaid": "Unpaid",
+      "total": "Total",
+      "empty": "No sales in this period."
+    },
+    "items": {
+      "groupBy": "Group by",
+      "group": {
+        "PRODUCT": "Product",
+        "SIZE": "Size",
+        "COLOUR": "Colour"
+      },
+      "show": "Show",
+      "all": "All",
+      "top": "Best {n}",
+      "units": "Units",
+      "liveUnits": "At live price",
+      "orders": "Orders",
+      "itemsRevenue": "Revenue (before order discounts)",
+      "itemsCost": "Cost",
+      "withoutCost": "{count, plural, one {# unit without a cost} other {# units without a cost}}",
+      "total": "Total",
+      "empty": "Nothing sold in this period."
+    },
+    "live": {
+      "intro": "Sessions that went live in this period, oldest first.",
+      "empty": "No live sessions in this period.",
+      "session": "Session",
+      "visits": "Visits",
+      "orders": "Orders",
+      "units": "Units",
+      "revenue": "Revenue",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "stillLive": "still live"
+    },
+    "stock": {
+      "intro": "Today's online stock (reserved units included), at cost and at today's selling price.",
+      "product": "Product",
+      "units": "Units",
+      "costValue": "At cost",
+      "retailValue": "At selling price",
+      "unitsWithoutCost": "Units without a cost",
+      "total": "Total"
     }
   }
 }

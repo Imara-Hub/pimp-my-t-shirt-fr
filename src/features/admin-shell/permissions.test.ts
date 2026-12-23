@@ -47,6 +47,13 @@ describe('permissions (same as the API guards)', () => {
     expect(can('PRINT_OPERATOR', 'orders.view')).toBe(false);
   });
 
+  it('reports (with cost) are for owners and managers only', () => {
+    expect(can('OWNER', 'reports.view')).toBe(true);
+    expect(can('MANAGER', 'reports.view')).toBe(true);
+    expect(can('ORDER_STAFF', 'reports.view')).toBe(false);
+    expect(can('PRINT_OPERATOR', 'reports.view')).toBe(false);
+  });
+
   it('custom orders: print operators print and open designs; order staff only read', () => {
     expect(can('PRINT_OPERATOR', 'customOrders.print')).toBe(true);
     expect(can('PRINT_OPERATOR', 'customOrders.design')).toBe(true);
