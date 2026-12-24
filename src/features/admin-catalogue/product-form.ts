@@ -1,7 +1,14 @@
 import { z } from 'zod';
 import type { ProductFieldsFragment } from '@/graphql/generated/graphql';
 import type { FormTexts } from '@/lib/form/texts';
-import { asInput, zLocalized, zOptionalLocalized, zOptionalWhole, zWhole } from '@/lib/form/zod';
+import {
+  asLocalizedInput,
+  asInput,
+  zLocalized,
+  zOptionalLocalized,
+  zOptionalWhole,
+  zWhole,
+} from '@/lib/form/zod';
 
 export const productSchema = (t: FormTexts) =>
   z
@@ -25,8 +32,8 @@ export type ProductFormValues = z.output<ReturnType<typeof productSchema>>;
 
 export function productDefaults(p?: ProductFieldsFragment): ProductFormInput {
   return {
-    name: { sw: p?.name.sw ?? '', en: p?.name.en ?? '' },
-    description: { sw: p?.description?.sw ?? '', en: p?.description?.en ?? '' },
+    name: asLocalizedInput(p?.name),
+    description: asLocalizedInput(p?.description),
     categoryId: p?.category.id ?? '',
     slug: p?.slug ?? '',
     price: asInput(p?.price),

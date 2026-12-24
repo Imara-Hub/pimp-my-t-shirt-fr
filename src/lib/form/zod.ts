@@ -59,6 +59,14 @@ export const zOptionalLocalized = (t: FormTexts, max = 2000) =>
     })
     .transform((v) => (v.sw ? v : null));
 
+/** A saved two-language text as form fields (empty strings when there is none). */
+export const asLocalizedInput = (
+  v?: { sw: string; en: string } | null,
+): { sw: string; en: string } => ({
+  sw: v?.sw ?? '',
+  en: v?.en ?? '',
+});
+
 /** A number field shown as text (for the form's default values). */
 export const asInput = (n: number | null | undefined): string =>
   n === null || n === undefined ? '' : String(n);

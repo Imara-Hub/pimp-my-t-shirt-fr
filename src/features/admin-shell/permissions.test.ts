@@ -47,6 +47,14 @@ describe('permissions (same as the API guards)', () => {
     expect(can('PRINT_OPERATOR', 'orders.view')).toBe(false);
   });
 
+  it('shop content (banners, sections, info pages) is for owners and managers only', () => {
+    expect(can('MANAGER', 'content.manage')).toBe(true);
+    expect(can('ORDER_STAFF', 'content.manage')).toBe(false);
+    expect(can('PRINT_OPERATOR', 'content.manage')).toBe(false);
+    expect(screensFor('MANAGER').map((s) => s.key)).toContain('storefront');
+    expect(screensFor('ORDER_STAFF').map((s) => s.key)).not.toContain('storefront');
+  });
+
   it('reports (with cost) are for owners and managers only', () => {
     expect(can('OWNER', 'reports.view')).toBe(true);
     expect(can('MANAGER', 'reports.view')).toBe(true);

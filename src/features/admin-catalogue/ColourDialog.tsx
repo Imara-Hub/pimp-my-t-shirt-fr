@@ -19,7 +19,7 @@ import {
 } from '@/graphql/generated/graphql';
 import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts, type FormTexts } from '@/lib/form/texts';
-import { zLocalized } from '@/lib/form/zod';
+import { asLocalizedInput, zLocalized } from '@/lib/form/zod';
 import { useWithCost } from '@/features/admin-shell/use-with-cost';
 
 export const COLOUR_FAMILIES: readonly ColourFamily[] = [
@@ -75,7 +75,7 @@ export function ColourDialog({
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: { sw: colour?.name.sw ?? '', en: colour?.name.en ?? '' },
+      name: asLocalizedInput(colour?.name),
       family: colour?.family ?? ('' as ColourFamily),
       hex: colour?.hex ?? '#',
     },

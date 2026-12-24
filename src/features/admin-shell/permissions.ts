@@ -47,6 +47,8 @@ export const PERMISSIONS = {
   'customOrders.design': ['MANAGER', 'PRINT_OPERATOR'],
   /** Reports and CSV files (they show cost). */
   'reports.view': ['MANAGER'],
+  /** What the storefront shows: banners, featured sections, info pages. */
+  'content.manage': ['MANAGER'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

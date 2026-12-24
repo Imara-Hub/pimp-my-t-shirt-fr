@@ -23,9 +23,11 @@ export function LocalizedFields<T extends FieldValues>({
   multiline?: boolean;
 }) {
   const t = useTranslations('ui');
-  const fieldErrors = (
-    errors as Record<string, { sw?: { message?: string }; en?: { message?: string } } | undefined>
-  )[name];
+  // `name` may be a path into a list (`sections.0.body`): follow it to that field's errors.
+  const fieldErrors = name
+    .split('.')
+    .reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], errors) as
+    { sw?: { message?: string }; en?: { message?: string } } | undefined;
   return (
     <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
       {(['sw', 'en'] as const).map((lang) => {

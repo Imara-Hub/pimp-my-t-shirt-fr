@@ -26,7 +26,10 @@
     "minLength": "Angalau herufi {min}.",
     "endAfterStart": "Lazima iwe baada ya kuanza.",
     "listedTwice": "Bidhaa hii imeorodheshwa mara mbili.",
-    "discountCode": "Herufi, tarakimu au vistari 3 hadi 30 (bila nafasi)."
+    "discountCode": "Herufi, tarakimu au vistari 3 hadi 30 (bila nafasi).",
+    "shopLink": "Njia ya duka inayoanza na / (mf. /products) au kiungo cha https://.",
+    "linkForButton": "Kitufe kinahitaji kiungo.",
+    "imageRequired": "Chagua picha."
   },
   "auth": {
     "fields": {
@@ -90,11 +93,35 @@
       "live": "Live za TikTok",
       "discounts": "Namba za punguzo",
       "customOrders": "Oda maalum",
-      "reports": "Ripoti"
+      "reports": "Ripoti",
+      "storefront": "Kurasa za duka"
     },
     "home": {
       "welcome": "Karibu, {name}",
-      "intro": "Umeingia kama {role}. Sehemu za dashibodi zitaongezwa hatua kwa hatua."
+      "intro": "Umeingia kama {role}. Sehemu za dashibodi zitaongezwa hatua kwa hatua.",
+      "today": "Leo",
+      "todaySales": "Mauzo",
+      "todayReceived": "Iliyopokelewa baada ya marejesho",
+      "todayUnpaid": "Bado kukusanywa",
+      "todayOrders": "Oda",
+      "liveBadge": "LIVE",
+      "liveResults": "Oda {orders}, vipande {units}",
+      "toDo": "Kazi za kufanya",
+      "toPack": "Za kufungasha",
+      "packed": "Zimefungashwa, za kutuma",
+      "readyForPickup": "Zinasubiri kuchukuliwa",
+      "deliveryFailed": "Usafirishaji umeshindikana",
+      "pending": "Zinasubiri malipo au nambari",
+      "refundDue": "Marejesho yanayodaiwa",
+      "toQuote": "Oda maalum za kutolea bei",
+      "toPrint": "Oda maalum zilizokubaliwa",
+      "printing": "Zinachapishwa",
+      "lowStock": "Stoku ndogo",
+      "shortcuts": "Njia za mkato",
+      "addProduct": "Ongeza bidhaa",
+      "categories": "Makundi na picha",
+      "storefront": "Mabango na kurasa za duka",
+      "newLive": "Kipindi kipya cha live"
     },
     "roles": {
       "OWNER": "Mmiliki",
@@ -180,7 +207,8 @@
     "DISCOUNT_LIMIT_REACHED": "Namba hii ya punguzo imeshatumika yote.",
     "DISCOUNT_CODE_TAKEN": "Namba hii tayari inatumika.",
     "LIVE_NOT_READY_NO_PRODUCTS": "Ongeza angalau bidhaa moja kwanza.",
-    "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Kila bidhaa lazima iwe imechapishwa (kwenye kundi lililo hai) kabla ya kuanza live."
+    "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Kila bidhaa lazima iwe imechapishwa (kwenye kundi lililo hai) kabla ya kuanza live.",
+    "CONTENT_LIMIT_REACHED": "Idadi ya juu tayari imefikiwa. Futa kimoja kwanza."
   },
   "ui": {
     "save": "Hifadhi",
@@ -193,6 +221,14 @@
     "lang": {
       "sw": "Kiswahili",
       "en": "Kiingereza"
+    },
+    "image": {
+      "choose": "Chagua picha",
+      "replace": "Badilisha",
+      "remove": "Ondoa",
+      "undo": "Usitumie picha hii",
+      "none": "Hakuna picha",
+      "chosen": "{name} itapakiwa ukihifadhi."
     }
   },
   "enums": {
@@ -459,7 +495,10 @@
       "activeLabel": "Linatumika (linaonekana dukani)",
       "empty": "Bado hakuna makundi. Ongeza moja kabla ya kuunda bidhaa.",
       "saved": "Kundi limehifadhiwa.",
-      "added": "Kundi limeongezwa."
+      "added": "Kundi limeongezwa.",
+      "description": "Maelezo mafupi",
+      "image": "Picha ya kundi",
+      "imageHint": "Inaonekana kwenye kisanduku na ukurasa wa kundi. JPEG, PNG au WebP, hadi MB 10."
     }
   },
   "stock": {
@@ -1192,6 +1231,128 @@
       "retailValue": "Kwa bei ya kuuza",
       "unitsWithoutCost": "Vipande bila gharama",
       "total": "Jumla"
+    }
+  },
+  "content": {
+    "title": "Kurasa za duka",
+    "intro": "Kila kitu tovuti ya duka inachoonyesha isipokuwa bidhaa: mabango ya ukurasa wa mwanzo, bidhaa maalum na kurasa za taarifa. Picha za bidhaa ziko kwenye kila bidhaa; picha za makundi ziko kwenye Makundi.",
+    "tabs": {
+      "banners": "Mabango ya mwanzo",
+      "sections": "Bidhaa maalum",
+      "pages": "Kurasa za taarifa"
+    },
+    "banners": {
+      "intro": "Picha zinazopita juu ya ukurasa wa mwanzo, namba ndogo kwanza. Si zaidi ya 20.",
+      "add": "Ongeza bango",
+      "edit": "Hariri",
+      "delete": "Futa",
+      "empty": "Bado hakuna mabango.",
+      "banner": "Bango",
+      "link": "Kiungo cha kitufe",
+      "dates": "Tarehe",
+      "always": "Wakati wote",
+      "sortOrder": "Mpangilio",
+      "status": "Hali",
+      "state": {
+        "SHOWING": "Inaonekana",
+        "OFF": "Imezimwa",
+        "SCHEDULED": "Itaanza baadaye",
+        "ENDED": "Imekwisha"
+      },
+      "image": "Picha pana",
+      "imageHint": "Inaonekana kwenye kompyuta (na simu kama hakuna picha ya simu). Karibu px 2400 × 900 inafaa.",
+      "mobileImage": "Picha ya simu",
+      "mobileImageHint": "Si lazima. Picha ndefu zaidi kwa simu, karibu px 1080 × 1350.",
+      "titleField": "Kichwa",
+      "text": "Maandishi",
+      "buttonLabel": "Maandishi ya kitufe",
+      "linkHint": "Kitufe kinapoelekea: /products, /products/classic-tee, /live, au kiungo cha https://.",
+      "startsAt": "Ionyeshe kuanzia",
+      "endsAt": "Ionyeshe hadi",
+      "dateHint": "Si lazima, saa za duka.",
+      "sortOrderHint": "Namba ndogo huja kwanza.",
+      "activeLabel": "Imewashwa",
+      "added": "Bango limeongezwa.",
+      "saved": "Bango limehifadhiwa.",
+      "deleted": "Bango limefutwa.",
+      "deleteTitle": "Futa bango",
+      "deleteConfirm": "Futa \"{title}\"? Litaondoka dukani mara moja."
+    },
+    "sections": {
+      "intro": "Safu za bidhaa ulizochagua kwenye ukurasa wa mwanzo, kama Mpya au Zinazouzwa zaidi. Bidhaa zilizochapishwa tu ndizo huonekana. Si zaidi ya safu 10.",
+      "add": "Ongeza sehemu",
+      "edit": "Hariri",
+      "delete": "Futa",
+      "empty": "Bado hakuna sehemu za bidhaa maalum.",
+      "section": "Sehemu",
+      "products": "Bidhaa",
+      "sortOrder": "Mpangilio",
+      "status": "Hali",
+      "hiddenProducts": "{count, plural, one {bidhaa # haionekani (haijachapishwa)} other {bidhaa # hazionekani (hazijachapishwa)}}",
+      "off": "Imezimwa",
+      "showing": "Inaonekana",
+      "nothingToShow": "Hakuna cha kuonyesha",
+      "titleField": "Kichwa",
+      "sortOrderHint": "Namba ndogo huja kwanza.",
+      "activeLabel": "Imewashwa",
+      "noProducts": "Bado hujachagua bidhaa.",
+      "notShown": "Haionekani: {status}",
+      "moveUp": "Sogeza juu",
+      "moveDown": "Sogeza chini",
+      "remove": "Ondoa",
+      "findProduct": "Tafuta bidhaa ya kuongeza",
+      "findPlaceholder": "Jina au SKU",
+      "findHint": "Andika kutafuta, kisha Ongeza.",
+      "full": "Si zaidi ya bidhaa {max}.",
+      "noneFound": "Hakuna bidhaa iliyopatikana.",
+      "results": "Matokeo ya utafutaji",
+      "addProduct": "Ongeza",
+      "added": "Sehemu imeongezwa.",
+      "saved": "Sehemu imehifadhiwa.",
+      "deleted": "Sehemu imefutwa.",
+      "deleteTitle": "Futa sehemu",
+      "deleteConfirm": "Futa \"{title}\"? Bidhaa zitabaki dukani."
+    },
+    "pages": {
+      "intro": "Kurasa za maandishi zilizounganishwa chini ya tovuti ya duka. Zilizochapishwa tu ndizo huonekana.",
+      "page": "Ukurasa",
+      "titleColumn": "Kichwa",
+      "status": "Hali",
+      "updated": "Ilihifadhiwa mwisho",
+      "notWritten": "Haijaandikwa",
+      "published": "Imechapishwa",
+      "draft": "Haijachapishwa",
+      "key": {
+        "ABOUT": "Kuhusu sisi",
+        "DELIVERY": "Usafirishaji",
+        "RETURNS": "Kurudisha bidhaa",
+        "SIZE_GUIDE": "Mwongozo wa saizi",
+        "FAQ": "Maswali (FAQ)",
+        "TERMS": "Masharti",
+        "PRIVACY": "Faragha"
+      },
+      "editorIntro": "Maandishi ya kawaida tu: acha mstari mtupu kati ya aya. Andika kwa lugha zote mbili.",
+      "back": "Rudi kwenye kurasa za duka",
+      "titleField": "Kichwa cha ukurasa",
+      "introField": "Utangulizi",
+      "image": "Picha",
+      "imageHint": "Si lazima, inaonekana juu ya ukurasa.",
+      "imageHintSizes": "Jedwali la saizi kama picha (si lazima).",
+      "sections": "Sehemu",
+      "sectionsHint": "Kila sehemu ina kichwa (si lazima) na maandishi yake.",
+      "sectionsHintFaq": "Sehemu moja kwa kila swali: swali, kisha jibu lake.",
+      "section": "Sehemu {n}",
+      "heading": "Kichwa cha sehemu",
+      "body": "Maandishi",
+      "question": "Swali",
+      "answer": "Jibu",
+      "moveUp": "Sogeza sehemu {n} juu",
+      "moveDown": "Sogeza sehemu {n} chini",
+      "removeSection": "Ondoa",
+      "addSection": "Ongeza sehemu",
+      "publishedLabel": "Imechapishwa dukani",
+      "save": "Hifadhi ukurasa",
+      "saved": "Ukurasa umehifadhiwa."
     }
   }
 }

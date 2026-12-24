@@ -85,6 +85,40 @@ type AuthPayload {
   staff: Staff!
 }
 
+"""
+A home page banner (slide). The storefront gets only the ones showing now (`homeBanners`);
+the dashboard sees all of them (`contentBanners`).
+"""
+type Banner {
+  active: Boolean!
+  buttonLabel: LocalizedText
+  endsAt: DateTime
+  id: ID!
+
+  """WebP up to 640 px."""
+  imageThumbnailUrl: String!
+  imageUploadId: ID!
+
+  """Wide image, WebP up to 2400 px."""
+  imageUrl: String!
+
+  """A shop path such as /products/classic-tee, or an https link."""
+  link: String
+  mobileImageThumbnailUrl: String
+  mobileImageUploadId: ID
+
+  """Tall image for phones; null means use the wide one."""
+  mobileImageUrl: String
+
+  """Switched on and inside its dates: on the storefront now."""
+  showing: Boolean!
+  sortOrder: Int!
+  startsAt: DateTime
+  text: LocalizedText
+  title: LocalizedText!
+  updatedAt: DateTime!
+}
+
 input CartDeliveryInput {
   method: DeliveryMethod!
 
@@ -291,7 +325,19 @@ type CatalogueVariant {
 type Category {
   """Always true on the storefront; staff also see inactive ones."""
   active: Boolean!
+
+  """A short line for the category tile and page header."""
+  description: LocalizedText
   id: ID!
+
+  """WebP, up to 400 px."""
+  imageThumbnailUrl: String
+
+  """Send it again in updateCategory to keep the image."""
+  imageUploadId: ID
+
+  """WebP, up to 1200 px."""
+  imageUrl: String
   name: LocalizedText!
   slug: String!
   sortOrder: Int!
@@ -326,7 +372,37 @@ enum ColourFamily {
   YELLOW
 }
 
+input CreateBannerInput {
+  """Default true."""
+  active: Boolean
+
+  """Needs a link."""
+  buttonLabel: LocalizedTextInput
+
+  """Must be after startsAt."""
+  endsAt: DateTime
+
+  """A READY BANNER_IMAGE upload."""
+  imageUploadId: ID!
+  link: String
+
+  """Another READY BANNER_IMAGE upload, for phones."""
+  mobileImageUploadId: ID
+
+  """Lower comes first. Default 0."""
+  sortOrder: Int
+  startsAt: DateTime
+  text: LocalizedTextInput
+  title: LocalizedTextInput!
+}
+
 input CreateCategoryInput {
+  description: LocalizedTextInput
+
+  """
+  A READY CATEGORY_IMAGE upload (requestImageUpload, then completeImageUpload).
+  """
+  imageUploadId: ID
   name: LocalizedTextInput!
 
   """Made from the English name when left out."""
@@ -363,6 +439,15 @@ input CreateDiscountInput {
   startsAt: DateTime
   type: DiscountType!
   value: Int!
+}
+
+input CreateHomeSectionInput {
+  active: Boolean
+
+  """1 to 24 products, in display order."""
+  productIds: [ID!]!
+  sortOrder: Int
+  title: LocalizedTextInput!
 }
 
 input CreateLiveSessionInput {
@@ -614,6 +699,61 @@ type CustomerEdge {
   node: Customer!
 }
 
+type DashboardCustomOrderCounts {
+  printing: Int!
+
+  """Approved and paid: ready to print."""
+  toPrint: Int!
+
+  """Submitted or changes requested: need a quote."""
+  toQuote: Int!
+
+  """Quoted: waiting for the buyer to approve."""
+  waitingForBuyer: Int!
+
+  """Approved, deposit not paid yet."""
+  waitingForDeposit: Int!
+}
+
+"""Orders by the step they wait at."""
+type DashboardOrderCounts {
+  deliveryFailed: Int!
+
+  """Packed: to ship or to put out for pickup."""
+  packed: Int!
+
+  """Waiting for payment or the buyer's phone code."""
+  pending: Int!
+  readyForPickup: Int!
+
+  """On the way."""
+  shipped: Int!
+
+  """Confirmed: to pack."""
+  toPack: Int!
+}
+
+"""
+What needs doing now. Ask only for the parts your role may see: each part is refused (FORBIDDEN)
+for other roles.
+"""
+type DashboardSummary {
+  customOrders: DashboardCustomOrderCounts!
+
+  """The session that is live now."""
+  liveNow: LiveSession
+
+  """Variants in the low-stock list."""
+  lowStock: Int!
+  orders: DashboardOrderCounts!
+
+  """Orders with money to give back."""
+  refundDue: Int!
+
+  """Today's totals (shop day), the same as salesReport for today."""
+  today: SalesRow!
+}
+
 scalar DateTime
 
 enum DbStatus {
@@ -816,6 +956,25 @@ enum HealthStatus {
   OK
 }
 
+"""
+A featured products section of the home page, such as New or Best sellers.
+"""
+type HomeSection {
+  active: Boolean!
+
+  """
+  Every chosen product, drafts and archived included, so staff see why one is hidden.
+  """
+  chosenProducts: [CatalogueProduct!]!
+  id: ID!
+
+  """Only products that can be sold, in the chosen order."""
+  products: [Product!]!
+  sortOrder: Int!
+  title: LocalizedText!
+  updatedAt: DateTime!
+}
+
 """A processed photo or logo: WebP versions in the public bucket."""
 type ImageUpload {
   """The real type found in the file (the original, before conversion)."""
@@ -839,10 +998,54 @@ type ImageUpload {
 Kinds of image staff can upload. Customer designs use requestDesignUpload.
 """
 enum ImageUploadPurpose {
+  """A home page banner, desktop or phone version (OWNER, MANAGER)."""
+  BANNER_IMAGE
+
+  """A category's image (OWNER, MANAGER)."""
+  CATEGORY_IMAGE
+
+  """An info page's image, such as the size guide (OWNER, MANAGER)."""
+  PAGE_IMAGE
   PRODUCT_PHOTO
 
   """OWNER only."""
   SHOP_LOGO
+}
+
+type InfoPage {
+  imageThumbnailUrl: String
+  imageUploadId: ID
+
+  """WebP up to 1600 px (e.g. the size chart)."""
+  imageUrl: String
+  intro: LocalizedText
+  key: InfoPageKey!
+  published: Boolean!
+  sections: [InfoPageSection!]!
+  title: LocalizedText!
+  updatedAt: DateTime!
+}
+
+enum InfoPageKey {
+  ABOUT
+  DELIVERY
+  FAQ
+  PRIVACY
+  RETURNS
+  SIZE_GUIDE
+  TERMS
+}
+
+"""Part of an info page; for the FAQ, the heading is the question."""
+type InfoPageSection {
+  """Plain text: blank lines separate paragraphs (never HTML)."""
+  body: LocalizedText!
+  heading: LocalizedText
+}
+
+input InfoPageSectionInput {
+  body: LocalizedTextInput!
+  heading: LocalizedTextInput
 }
 
 """Line-level groups: units and item revenue."""
@@ -1089,17 +1292,21 @@ type Mutation {
   Pay on delivery: the SMS code confirms the order. It never logs anyone in.
   """
   confirmOrderPhone(code: String!, publicCode: String!): PublicOrder!
+  createBanner(input: CreateBannerInput!): Banner!
   createCart: NewCart!
   createCategory(input: CreateCategoryInput!): Category!
 
   """Audited as delivery_zone.create."""
   createDeliveryZone(input: CreateDeliveryZoneInput!): DeliveryZone!
   createDiscountCode(input: CreateDiscountInput!): DiscountCode!
+  createHomeSection(input: CreateHomeSectionInput!): HomeSection!
   createLiveSession(input: CreateLiveSessionInput!): LiveSession!
 
   """Starts as DRAFT."""
   createProduct(input: CreateProductInput!): CatalogueProduct!
   createStaff(input: CreateStaffInput!): StaffWithTemporaryPassword!
+  deleteBanner(id: ID!): Boolean!
+  deleteHomeSection(id: ID!): Boolean!
 
   """
   Ends all of that person's sessions immediately. Fails with LAST_OWNER for the last active OWNER.
@@ -1188,6 +1395,9 @@ type Mutation {
   Pay online again (a failed or unanswered prompt) while the order is held.
   """
   retryOrderPayment(input: RetryOrderPaymentInput!): PublicOrder!
+
+  """Writes the whole page; the first save creates it."""
+  saveInfoPage(input: SaveInfoPageInput!, key: InfoPageKey!): InfoPage!
   setCartDelivery(input: CartDeliveryInput!, token: String!): CartQuote!
 
   """
@@ -1227,6 +1437,7 @@ type Mutation {
 
   """Send a design to be quoted. Limited to 20 per 10 minutes per IP."""
   submitCustomOrder(input: SubmitCustomOrderInput!): PublicCustomOrder!
+  updateBanner(id: ID!, input: UpdateBannerInput!): Banner!
   updateCategory(id: ID!, input: UpdateCategoryInput!): Category!
 
   """
@@ -1239,6 +1450,7 @@ type Mutation {
   """
   updateDeliveryZone(id: ID!, input: UpdateDeliveryZoneInput!): DeliveryZone!
   updateDiscountCode(id: ID!, input: UpdateDiscountInput!): DiscountCode!
+  updateHomeSection(id: ID!, input: UpdateHomeSectionInput!): HomeSection!
 
   """
   Also while LIVE: new prices and limits apply to the next checkout, never to placed orders.
@@ -1950,6 +2162,15 @@ type Query {
   """Active categories, in order."""
   categories: [Category!]!
 
+  """Every banner (at most 20)."""
+  contentBanners: [Banner!]!
+
+  """Every home section (at most 10)."""
+  contentHomeSections: [HomeSection!]!
+
+  """Every info page written so far."""
+  contentInfoPages: [InfoPage!]!
+
   """The session that is live now, for the /live page; null when none is."""
   currentLive: LiveLink
   customOrder(id: ID!): CustomOrder!
@@ -1960,6 +2181,7 @@ type Query {
   Most recent buyers first. search: a phone number (any local form, exact) or part of a name.
   """
   customers(after: String, first: Int = 20, search: String): CustomerConnection!
+  dashboardSummary: DashboardSummary!
   deliveryOptions: DeliveryOptions!
 
   """Every zone, including inactive ones."""
@@ -1976,6 +2198,18 @@ type Query {
 
   """Server and database health. Same check as GET /health."""
   health: Health!
+
+  """The banners showing now, in order."""
+  homeBanners: [Banner!]!
+
+  """Featured sections that have at least one product that can be sold."""
+  homeSections: [HomeSection!]!
+
+  """A published info page, or null."""
+  infoPage(key: InfoPageKey!): InfoPage
+
+  """Published info pages, for the footer."""
+  infoPages: [InfoPage!]!
 
   """
   Sales by product, size or colour. `first` keeps the top rows: best sellers.
@@ -2264,6 +2498,19 @@ type SalesRow {
   unpaidPayOnDelivery: Int!
 }
 
+input SaveInfoPageInput {
+  """A READY PAGE_IMAGE upload; null removes it; left out keeps it."""
+  imageUploadId: ID
+  intro: LocalizedTextInput
+
+  """Only published pages are on the storefront."""
+  published: Boolean!
+
+  """At most 40."""
+  sections: [InfoPageSectionInput!]!
+  title: LocalizedTextInput!
+}
+
 """Shirt sizes in display order. XXXL is shown as 3XL."""
 enum ShirtSize {
   L
@@ -2548,9 +2795,32 @@ input SubmitCustomOrderInput {
   uploadKey: String!
 }
 
+input UpdateBannerInput {
+  active: Boolean
+  buttonLabel: LocalizedTextInput
+  endsAt: DateTime
+  imageUploadId: ID
+  link: String
+
+  """Null removes the phone image."""
+  mobileImageUploadId: ID
+  sortOrder: Int
+  startsAt: DateTime
+
+  """Null removes it."""
+  text: LocalizedTextInput
+  title: LocalizedTextInput
+}
+
 input UpdateCategoryInput {
   """Inactive categories and their products are hidden from the storefront."""
   active: Boolean
+
+  """Null removes it."""
+  description: LocalizedTextInput
+
+  """A READY CATEGORY_IMAGE upload; null removes the image."""
+  imageUploadId: ID
   name: LocalizedTextInput
   slug: String
   sortOrder: Int
@@ -2580,6 +2850,13 @@ input UpdateDiscountInput {
   startsAt: DateTime
   type: DiscountType
   value: Int
+}
+
+input UpdateHomeSectionInput {
+  active: Boolean
+  productIds: [ID!]
+  sortOrder: Int
+  title: LocalizedTextInput
 }
 
 input UpdateLiveSessionInput {

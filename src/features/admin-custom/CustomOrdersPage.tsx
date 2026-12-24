@@ -17,13 +17,13 @@ import { useDebounced } from '@/lib/use-debounced';
 import { CUSTOM_PALETTE, CUSTOM_STATUSES } from './custom-rules';
 
 /** Custom DTF orders, newest first (MANAGER, ORDER_STAFF, PRINT_OPERATOR). */
-export function CustomOrdersPage() {
+export function CustomOrdersPage({ initialStatus }: { initialStatus?: CustomOrderStatus } = {}) {
   const t = useTranslations('custom');
   const ts = useTranslations('enums.customStatus');
   const href = useAdminHref();
   const text = useLocalized();
   const dateTime = useDateTime();
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<string>(initialStatus ?? '');
   const [search, setSearch] = useState('');
   const settled = useDebounced(search.trim());
   const { data, error, refetch, fetchMore } = useQuery(CustomOrdersDocument, {

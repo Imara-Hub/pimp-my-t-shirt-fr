@@ -26,7 +26,10 @@
     "minLength": "At least {min} characters.",
     "endAfterStart": "Must be after the start.",
     "listedTwice": "This product is listed twice.",
-    "discountCode": "3 to 30 letters, digits or dashes (no spaces)."
+    "discountCode": "3 to 30 letters, digits or dashes (no spaces).",
+    "shopLink": "A shop path starting with / (e.g. /products) or an https:// link.",
+    "linkForButton": "A button needs a link.",
+    "imageRequired": "Choose an image."
   },
   "auth": {
     "fields": {
@@ -90,11 +93,35 @@
       "live": "TikTok live",
       "discounts": "Discount codes",
       "customOrders": "Custom orders",
-      "reports": "Reports"
+      "reports": "Reports",
+      "storefront": "Shop pages"
     },
     "home": {
       "welcome": "Welcome, {name}",
-      "intro": "You are logged in as {role}. Dashboard sections are added step by step."
+      "intro": "You are logged in as {role}. Dashboard sections are added step by step.",
+      "today": "Today",
+      "todaySales": "Sales",
+      "todayReceived": "Received after refunds",
+      "todayUnpaid": "Still to collect",
+      "todayOrders": "Orders",
+      "liveBadge": "LIVE",
+      "liveResults": "{orders} orders, {units} units",
+      "toDo": "To do",
+      "toPack": "To pack",
+      "packed": "Packed, to send",
+      "readyForPickup": "Waiting for pickup",
+      "deliveryFailed": "Delivery failed",
+      "pending": "Waiting for payment or code",
+      "refundDue": "Refunds due",
+      "toQuote": "Custom orders to quote",
+      "toPrint": "Approved custom orders",
+      "printing": "Printing",
+      "lowStock": "Low stock",
+      "shortcuts": "Shortcuts",
+      "addProduct": "Add a product",
+      "categories": "Categories and images",
+      "storefront": "Banners and shop pages",
+      "newLive": "New live session"
     },
     "roles": {
       "OWNER": "Owner",
@@ -180,7 +207,8 @@
     "DISCOUNT_LIMIT_REACHED": "This discount code has been used up.",
     "DISCOUNT_CODE_TAKEN": "This code is already used.",
     "LIVE_NOT_READY_NO_PRODUCTS": "Add at least one product first.",
-    "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Every product must be published (in an active category) before going live."
+    "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Every product must be published (in an active category) before going live.",
+    "CONTENT_LIMIT_REACHED": "The most allowed already exist. Remove one first."
   },
   "ui": {
     "save": "Save",
@@ -193,6 +221,14 @@
     "lang": {
       "sw": "Swahili",
       "en": "English"
+    },
+    "image": {
+      "choose": "Choose image",
+      "replace": "Replace",
+      "remove": "Remove",
+      "undo": "Don't use this image",
+      "none": "No image",
+      "chosen": "{name} will be uploaded when you save."
     }
   },
   "enums": {
@@ -459,7 +495,10 @@
       "activeLabel": "Active (shown in the shop)",
       "empty": "No categories yet. Add one before creating products.",
       "saved": "Category saved.",
-      "added": "Category added."
+      "added": "Category added.",
+      "description": "Short description",
+      "image": "Category image",
+      "imageHint": "Shown on the category tile and page. JPEG, PNG or WebP, up to 10 MB."
     }
   },
   "stock": {
@@ -1192,6 +1231,128 @@
       "retailValue": "At selling price",
       "unitsWithoutCost": "Units without a cost",
       "total": "Total"
+    }
+  },
+  "content": {
+    "title": "Shop pages",
+    "intro": "Everything the shop website shows apart from products: home page banners, featured products and info pages. Product photos are on each product; category images are under Categories.",
+    "tabs": {
+      "banners": "Home banners",
+      "sections": "Featured products",
+      "pages": "Info pages"
+    },
+    "banners": {
+      "intro": "Slides at the top of the home page, lowest order first. At most 20.",
+      "add": "Add banner",
+      "edit": "Edit",
+      "delete": "Delete",
+      "empty": "No banners yet.",
+      "banner": "Banner",
+      "link": "Button link",
+      "dates": "Dates",
+      "always": "Always",
+      "sortOrder": "Order",
+      "status": "Status",
+      "state": {
+        "SHOWING": "Showing",
+        "OFF": "Switched off",
+        "SCHEDULED": "Starts later",
+        "ENDED": "Ended"
+      },
+      "image": "Wide image",
+      "imageHint": "Shown on computers (and phones if there is no phone image). About 2400 × 900 px works well.",
+      "mobileImage": "Phone image",
+      "mobileImageHint": "Optional. A taller image for phones, about 1080 × 1350 px.",
+      "titleField": "Title",
+      "text": "Text",
+      "buttonLabel": "Button text",
+      "linkHint": "Where the button goes: /products, /products/classic-tee, /live, or an https:// link.",
+      "startsAt": "Show from",
+      "endsAt": "Show until",
+      "dateHint": "Optional, shop time.",
+      "sortOrderHint": "Lower comes first.",
+      "activeLabel": "Switched on",
+      "added": "Banner added.",
+      "saved": "Banner saved.",
+      "deleted": "Banner deleted.",
+      "deleteTitle": "Delete banner",
+      "deleteConfirm": "Delete \"{title}\"? It leaves the shop at once."
+    },
+    "sections": {
+      "intro": "Rows of chosen products on the home page, such as New or Best sellers. Only published products are shown. At most 10 rows.",
+      "add": "Add section",
+      "edit": "Edit",
+      "delete": "Delete",
+      "empty": "No featured sections yet.",
+      "section": "Section",
+      "products": "Products",
+      "sortOrder": "Order",
+      "status": "Status",
+      "hiddenProducts": "{count, plural, one {# product is not shown (not published)} other {# products are not shown (not published)}}",
+      "off": "Switched off",
+      "showing": "Showing",
+      "nothingToShow": "Nothing to show",
+      "titleField": "Title",
+      "sortOrderHint": "Lower comes first.",
+      "activeLabel": "Switched on",
+      "noProducts": "No products chosen yet.",
+      "notShown": "Not shown: {status}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove",
+      "findProduct": "Find a product to add",
+      "findPlaceholder": "Name or SKU",
+      "findHint": "Type to search, then Add.",
+      "full": "At most {max} products.",
+      "noneFound": "No product found.",
+      "results": "Search results",
+      "addProduct": "Add",
+      "added": "Section added.",
+      "saved": "Section saved.",
+      "deleted": "Section deleted.",
+      "deleteTitle": "Delete section",
+      "deleteConfirm": "Delete \"{title}\"? The products stay in the shop."
+    },
+    "pages": {
+      "intro": "Text pages linked from the shop's footer. Only published pages are shown.",
+      "page": "Page",
+      "titleColumn": "Title",
+      "status": "Status",
+      "updated": "Last saved",
+      "notWritten": "Not written",
+      "published": "Published",
+      "draft": "Not published",
+      "key": {
+        "ABOUT": "About us",
+        "DELIVERY": "Delivery",
+        "RETURNS": "Returns",
+        "SIZE_GUIDE": "Size guide",
+        "FAQ": "Questions (FAQ)",
+        "TERMS": "Terms",
+        "PRIVACY": "Privacy"
+      },
+      "editorIntro": "Plain text only: leave an empty line between paragraphs. Write it in both languages.",
+      "back": "Back to shop pages",
+      "titleField": "Page title",
+      "introField": "Intro",
+      "image": "Image",
+      "imageHint": "Optional, shown at the top of the page.",
+      "imageHintSizes": "Your size chart as an image (optional).",
+      "sections": "Sections",
+      "sectionsHint": "Each section has an optional heading and its text.",
+      "sectionsHintFaq": "One section per question: the question, then its answer.",
+      "section": "Section {n}",
+      "heading": "Section heading",
+      "body": "Text",
+      "question": "Question",
+      "answer": "Answer",
+      "moveUp": "Move section {n} up",
+      "moveDown": "Move section {n} down",
+      "removeSection": "Remove",
+      "addSection": "Add section",
+      "publishedLabel": "Published on the shop",
+      "save": "Save page",
+      "saved": "Page saved."
     }
   }
 }

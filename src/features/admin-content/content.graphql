@@ -1,0 +1,150 @@
+fragment BannerFields on Banner {
+  id
+  title {
+    sw
+    en
+  }
+  text {
+    sw
+    en
+  }
+  buttonLabel {
+    sw
+    en
+  }
+  link
+  imageUrl
+  imageThumbnailUrl
+  mobileImageUrl
+  mobileImageThumbnailUrl
+  imageUploadId
+  mobileImageUploadId
+  sortOrder
+  active
+  startsAt
+  endsAt
+  showing
+  updatedAt
+}
+
+fragment HomeSectionFields on HomeSection {
+  id
+  title {
+    sw
+    en
+  }
+  sortOrder
+  active
+  products {
+    id
+  }
+  chosenProducts {
+    id
+    name {
+      sw
+      en
+    }
+    status
+    price
+  }
+  updatedAt
+}
+
+fragment InfoPageFields on InfoPage {
+  key
+  title {
+    sw
+    en
+  }
+  intro {
+    sw
+    en
+  }
+  sections {
+    heading {
+      sw
+      en
+    }
+    body {
+      sw
+      en
+    }
+  }
+  imageUrl
+  imageThumbnailUrl
+  imageUploadId
+  published
+  updatedAt
+}
+
+query ContentBanners {
+  contentBanners {
+    ...BannerFields
+  }
+}
+
+mutation CreateBanner($input: CreateBannerInput!) {
+  createBanner(input: $input) {
+    ...BannerFields
+  }
+}
+
+mutation UpdateBanner($id: ID!, $input: UpdateBannerInput!) {
+  updateBanner(id: $id, input: $input) {
+    ...BannerFields
+  }
+}
+
+mutation DeleteBanner($id: ID!) {
+  deleteBanner(id: $id)
+}
+
+query ContentHomeSections {
+  contentHomeSections {
+    ...HomeSectionFields
+  }
+}
+
+query ContentProductChoices($search: String) {
+  catalogueProducts(first: 20, search: $search) {
+    edges {
+      node {
+        id
+        name {
+          sw
+          en
+        }
+        status
+        price
+      }
+    }
+  }
+}
+
+mutation CreateHomeSection($input: CreateHomeSectionInput!) {
+  createHomeSection(input: $input) {
+    ...HomeSectionFields
+  }
+}
+
+mutation UpdateHomeSection($id: ID!, $input: UpdateHomeSectionInput!) {
+  updateHomeSection(id: $id, input: $input) {
+    ...HomeSectionFields
+  }
+}
+
+mutation DeleteHomeSection($id: ID!) {
+  deleteHomeSection(id: $id)
+}
+
+query ContentInfoPages {
+  contentInfoPages {
+    ...InfoPageFields
+  }
+}
+
+mutation SaveInfoPage($key: InfoPageKey!, $input: SaveInfoPageInput!) {
+  saveInfoPage(key: $key, input: $input) {
+    ...InfoPageFields
+  }
+}

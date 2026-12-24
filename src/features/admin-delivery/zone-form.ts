@@ -1,7 +1,14 @@
 import { z } from 'zod';
 import type { DeliveryZoneFieldsFragment } from '@/graphql/generated/graphql';
 import type { FormTexts } from '@/lib/form/texts';
-import { asInput, zLocalized, zOptionalLocalized, zOptionalWhole, zWhole } from '@/lib/form/zod';
+import {
+  asLocalizedInput,
+  asInput,
+  zLocalized,
+  zOptionalLocalized,
+  zOptionalWhole,
+  zWhole,
+} from '@/lib/form/zod';
 
 /** The API's limits for a zone. */
 const MAX_FEE = 1_000_000;
@@ -36,8 +43,8 @@ export type ZoneValues = z.input<ReturnType<typeof zoneSchema>>;
 
 export function zoneDefaults(zone?: DeliveryZoneFieldsFragment): ZoneValues {
   return {
-    name: { sw: zone?.name.sw ?? '', en: zone?.name.en ?? '' },
-    description: { sw: zone?.description?.sw ?? '', en: zone?.description?.en ?? '' },
+    name: asLocalizedInput(zone?.name),
+    description: asLocalizedInput(zone?.description),
     fee: asInput(zone?.fee),
     estimatedDays: {
       min: asInput(zone?.estimatedDays.min ?? 1),

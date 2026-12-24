@@ -1,13 +1,14 @@
 'use client';
 
-import { useMutation, useQuery } from '@apollo/client/react';
-import { Badge, Box, Button, SimpleGrid, Table } from '@chakra-ui/react';
+import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
+import { Badge, Box, Button, HStack, Image, SimpleGrid, Table, Text } from '@chakra-ui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmptyText } from '@/components/admin/EmptyText';
+import { ImageChooser } from '@/components/admin/ImageChooser';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { QueryState } from '@/components/admin/QueryState';
 import { FormField } from '@/components/FormField';
@@ -15,6 +16,7 @@ import { FormDialog } from '@/components/form/FormDialog';
 import { FormSwitch } from '@/components/form/fields';
 import { LocalizedFields } from '@/components/form/LocalizedFields';
 import { useCan } from '@/features/admin-shell/use-staff';
+import { applyImageChange, type ImageChange } from '@/features/admin-uploads/image-change';
 import {
   CatalogueCategoriesDocument,
   CreateCategoryDocument,
@@ -23,7 +25,13 @@ import {
 } from '@/graphql/generated/graphql';
 import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts, type FormTexts } from '@/lib/form/texts';
-import { asInput, zLocalized, zOptionalWhole } from '@/lib/form/zod';
+import {
+  asLocalizedInput,
+  asInput,
+  zLocalized,
+  zOptionalLocalized,
+  zOptionalWhole,
+} from '@/lib/form/zod';
 import { useLocalized } from '@/lib/localized';
 
 const categorySchema = (t: FormTexts) =>
@@ -32,6 +40,8 @@ const categorySchema = (t: FormTexts) =>
     slug: z.string().trim().toLowerCase().max(80, t.tooLong),
     sortOrder: zOptionalWhole(t, { max: 10_000 }),
     active: z.boolean(),
+    description: zOptionalLocalized(t, 300),
+    image: z.custom<ImageChange>(),
   });
 
 /** Categories in order. Inactive ones (and their products) are hidden from the shop. */
@@ -75,7 +85,29 @@ export function CategoriesPage() {
             <Table.Body>
               {list.map((c) => (
                 <Table.Row key={c.id}>
-                  <Table.Cell fontWeight="medium">{text(c.name)}</Table.Cell>
+                  <Table.Cell>
+                    <HStack gap="3">
+                      {c.imageThumbnailUrl ? (
+                        <Image
+                          src={c.imageThumbnailUrl}
+                          alt=""
+                          boxSize="10"
+                          objectFit="cover"
+                          rounded="sm"
+                        />
+                      ) : (
+                        <Box boxSize="10" rounded="sm" bg="bg.muted" />
+                      )}
+                      <Box>
+                        <Text fontWeight="medium">{text(c.name)}</Text>
+                        {c.description ? (
+                          <Text fontSize="xs" color="fg.muted" lineClamp={1}>
+                            {text(c.description)}
+                          </Text>
+                        ) : null}
+                      </Box>
+                    </HStack>
+                  </Table.Cell>
                   <Table.Cell fontFamily="mono" fontSize="xs">
                     {c.slug}
                   </Table.Cell>
@@ -123,22 +155,29 @@ function CategoryDialog({
     refetchQueries: [CatalogueCategoriesDocument],
   });
   const [update] = useMutation(UpdateCategoryDocument);
+  const client = useApolloClient();
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: { sw: category?.name.sw ?? '', en: category?.name.en ?? '' },
+      name: asLocalizedInput(category?.name),
       slug: category?.slug ?? '',
       sortOrder: asInput(category?.sortOrder),
       active: category?.active ?? true,
+      description: asLocalizedInput(category?.description),
+      image: undefined,
     },
   });
   const { failure, onSubmit } = useApiForm(form, {
-    codeFields: { SLUG_TAKEN: 'slug' },
+    codeFields: { SLUG_TAKEN: 'slug', UPLOAD_NOT_USABLE: 'image' },
     success: category ? t('saved') : t('added'),
   });
   const submit = onSubmit(async (v) => {
+    // The file is uploaded only now, when the category is saved.
+    const imageUploadId = await applyImageChange(client, v.image, 'CATEGORY_IMAGE');
     const common = {
       name: v.name,
+      ...(v.description || category?.description ? { description: v.description } : {}),
+      ...(imageUploadId !== undefined ? { imageUploadId } : {}),
       ...(v.slug && v.slug !== category?.slug ? { slug: v.slug } : {}),
       ...(v.sortOrder !== null ? { sortOrder: v.sortOrder } : {}),
     };
@@ -164,6 +203,27 @@ function CategoryDialog({
         register={form.register}
         errors={errors}
         required
+      />
+      <LocalizedFields
+        name="description"
+        label={t('description')}
+        register={form.register}
+        errors={errors}
+        multiline
+      />
+      <Controller
+        control={form.control}
+        name="image"
+        render={({ field, fieldState }) => (
+          <ImageChooser
+            label={t('image')}
+            hint={t('imageHint')}
+            currentUrl={category?.imageThumbnailUrl}
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+          />
+        )}
       />
       <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
         <FormField

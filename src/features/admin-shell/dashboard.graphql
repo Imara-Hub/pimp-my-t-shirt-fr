@@ -1,0 +1,41 @@
+query DashboardSummary($orders: Boolean!, $manager: Boolean!, $custom: Boolean!) {
+  dashboardSummary {
+    orders @include(if: $orders) {
+      pending
+      toPack
+      packed
+      readyForPickup
+      shipped
+      deliveryFailed
+    }
+    refundDue @include(if: $manager)
+    lowStock
+    customOrders @include(if: $custom) {
+      toQuote
+      waitingForBuyer
+      waitingForDeposit
+      toPrint
+      printing
+    }
+    today @include(if: $manager) {
+      orders
+      units
+      sales
+      netReceived
+      unpaid
+      unpaidPayOnDelivery
+    }
+    liveNow @include(if: $manager) {
+      id
+      title {
+        sw
+        en
+      }
+      results {
+        orders
+        units
+        revenue
+      }
+    }
+  }
+}

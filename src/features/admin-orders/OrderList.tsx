@@ -55,14 +55,14 @@ export function orderFilter(f: Filters, search: string): OrderFilter {
 }
 
 /** Every order, newest first, with filters and search (number, public code or phone). */
-export function OrderList() {
+export function OrderList({ initialStatus }: { initialStatus?: OrderStatus } = {}) {
   const t = useTranslations('orders');
   const tu = useTranslations('ui');
   const ts = useTranslations('enums.orderStatus');
   const tp = useTranslations('enums.paymentStatus');
   const tm = useTranslations('enums.paymentMethod');
   const tc = useTranslations('enums.orderChannel');
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filters, setFilters] = useState<Filters>({ ...NO_FILTERS, status: initialStatus ?? '' });
   const [search, setSearch] = useState('');
   const query = useDebounced(search.trim());
   const filter = useMemo(() => orderFilter(filters, query), [filters, query]);

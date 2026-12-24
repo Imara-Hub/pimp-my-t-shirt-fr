@@ -11,6 +11,12 @@ fragment CategoryFields on Category {
   }
   sortOrder
   active
+  description {
+    ...LocalizedFields
+  }
+  imageUrl
+  imageThumbnailUrl
+  imageUploadId
 }
 
 fragment VariantFields on CatalogueVariant {

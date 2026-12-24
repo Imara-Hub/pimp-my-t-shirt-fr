@@ -18,6 +18,7 @@ export interface AdminScreen {
     | 'refunds'
     | 'catalogue'
     | 'categories'
+    | 'storefront'
     | 'stock'
     | 'live'
     | 'discounts'
@@ -41,6 +42,7 @@ export const ADMIN_SCREENS: readonly AdminScreen[] = [
   { key: 'refunds', path: '/refunds', permission: 'orders.manage' },
   { key: 'catalogue', path: '/catalogue', permission: 'catalogue.view' },
   { key: 'categories', path: '/categories', permission: 'catalogue.view' },
+  { key: 'storefront', path: '/storefront', permission: 'content.manage' },
   { key: 'stock', path: '/stock', permission: 'stock.manage' },
   { key: 'live', path: '/live', permission: 'live.manage' },
   { key: 'discounts', path: '/discounts', permission: 'discounts.manage' },

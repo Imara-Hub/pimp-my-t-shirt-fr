@@ -21,6 +21,9 @@ export interface FormTexts {
   endAfterStart: string;
   listedTwice: string;
   discountCode: string;
+  shopLink: string;
+  linkForButton: string;
+  imageRequired: string;
   minNumber: (min: number) => string;
   minLength: (min: number) => string;
   maxNumber: (max: number) => string;
@@ -45,6 +48,9 @@ export function useFormTexts(): FormTexts {
       endAfterStart: t('endAfterStart'),
       listedTwice: t('listedTwice'),
       discountCode: t('discountCode'),
+      shopLink: t('shopLink'),
+      linkForButton: t('linkForButton'),
+      imageRequired: t('imageRequired'),
       minNumber: (min) => t('minNumber', { min }),
       minLength: (min) => t('minLength', { min }),
       maxNumber: (max) => t('maxNumber', { max }),
