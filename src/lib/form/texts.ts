@@ -14,7 +14,6 @@ export interface FormTexts {
   passwordsDiffer: string;
   wholeNumber: string;
   tooLong: string;
-  bothLanguages: string;
   hexColour: string;
   compareAbovePrice: string;
   pickOne: string;
@@ -41,7 +40,6 @@ export function useFormTexts(): FormTexts {
       passwordsDiffer: t('passwordsDiffer'),
       wholeNumber: t('wholeNumber'),
       tooLong: t('tooLong'),
-      bothLanguages: t('bothLanguages'),
       hexColour: t('hexColour'),
       compareAbovePrice: t('compareAbovePrice'),
       pickOne: t('pickOne'),

@@ -28,15 +28,32 @@ import { useFormTexts } from '@/lib/form/texts';
 import { MAX_PAGE_SECTIONS, infoPageDefaults, infoPageSchema } from './content-forms';
 
 /** Writes one info page: title, intro, sections of plain text, an image, published or not. */
-export function InfoPageEditor({ pageKey }: { pageKey: InfoPageKey }) {
+export function InfoPageEditor({
+  pageKey,
+  onSaved,
+}: {
+  pageKey: InfoPageKey;
+  /** In a dialog: no page title, and called after a save (to close it). */
+  onSaved?: () => void;
+}) {
   const { data, error, refetch } = useQuery(ContentInfoPagesDocument);
   if (!data) return <QueryState error={error} onRetry={() => void refetch()} />;
   const page = data.contentInfoPages.find((p) => p.key === pageKey);
   // Keyed by the saved version, so the form starts again from what was saved.
-  return <PageForm key={page?.updatedAt ?? 'new'} pageKey={pageKey} page={page} />;
+  return (
+    <PageForm key={page?.updatedAt ?? 'new'} pageKey={pageKey} page={page} onSaved={onSaved} />
+  );
 }
 
-function PageForm({ pageKey, page }: { pageKey: InfoPageKey; page?: InfoPageFieldsFragment }) {
+function PageForm({
+  pageKey,
+  page,
+  onSaved,
+}: {
+  pageKey: InfoPageKey;
+  page?: InfoPageFieldsFragment;
+  onSaved?: () => void;
+}) {
   const t = useTranslations('content.pages');
   const texts = useFormTexts();
   const client = useApolloClient();
@@ -69,20 +86,23 @@ function PageForm({ pageKey, page }: { pageKey: InfoPageKey; page?: InfoPageFiel
         },
       },
     });
+    onSaved?.();
   });
   const { errors, isSubmitting } = form.formState;
   return (
     <form onSubmit={submit} noValidate>
       <Stack gap="5" maxW="4xl">
-        <PageHeader
-          title={t(`key.${pageKey}`)}
-          intro={t('editorIntro')}
-          actions={
-            <Link asChild fontSize="sm">
-              <NextLink href={href('/storefront')}>{t('back')}</NextLink>
-            </Link>
-          }
-        />
+        {onSaved ? null : (
+          <PageHeader
+            title={t(`key.${pageKey}`)}
+            intro={t('editorIntro')}
+            actions={
+              <Link asChild fontSize="sm">
+                <NextLink href={href('/storefront')}>{t('back')}</NextLink>
+              </Link>
+            }
+          />
+        )}
         <LocalizedFields
           name="title"
           label={t('titleField')}
@@ -117,7 +137,14 @@ function PageForm({ pageKey, page }: { pageKey: InfoPageKey; page?: InfoPageFiel
             {t(pageKey === 'FAQ' ? 'sectionsHintFaq' : 'sectionsHint')}
           </Text>
           {sections.fields.map((s, i) => (
-            <Box key={s.id} borderWidth="1px" rounded="md" p="4" bg="bg">
+            <Box
+              key={s.id}
+              borderWidth="1px"
+              borderColor="border.muted"
+              rounded="xl"
+              p="4"
+              bg="bg.subtle"
+            >
               <Stack gap="3">
                 <HStack justify="space-between">
                   <Text fontWeight="medium">{t('section', { n: i + 1 })}</Text>
@@ -183,7 +210,7 @@ function PageForm({ pageKey, page }: { pageKey: InfoPageKey; page?: InfoPageFiel
         <FormSwitch control={form.control} name="published" label={t('publishedLabel')} />
         {failure ? <FormAlert>{failure}</FormAlert> : null}
         <Box>
-          <Button type="submit" loading={isSubmitting}>
+          <Button type="submit" rounded="full" px="6" loading={isSubmitting}>
             {t('save')}
           </Button>
         </Box>

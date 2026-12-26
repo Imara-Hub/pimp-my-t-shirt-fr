@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { fakeFormTexts as t } from '@/test/form-texts';
 import { orderFilter } from './OrderList';
 import { collectSchema, refundSchema } from './order-forms';
-import { canCancel, canCollect, ORDER_NEXT, restockLeft, staffMoves } from './order-rules';
+import {
+  canCancel,
+  canCollect,
+  ORDER_NEXT,
+  restockLeft,
+  staffMoves,
+  stillOwed,
+} from './order-rules';
 import { shopDayEnd, shopDayStart } from '@/lib/shop-dates';
 
 describe('order rules (the same as the API)', () => {
@@ -123,5 +130,15 @@ describe('order list filter', () => {
       from: '2026-11-30T21:00:00.000Z',
       search: 'W-000012',
     });
+  });
+});
+
+describe('still owed', () => {
+  it('an amount due is owed only while the order is still open', () => {
+    expect(stillOwed({ status: 'CONFIRMED', amountDue: 20000 })).toBe(true);
+    expect(stillOwed({ status: 'CONFIRMED', amountDue: 0 })).toBe(false);
+    expect(stillOwed({ status: 'CANCELLED', amountDue: 20000 })).toBe(false);
+    expect(stillOwed({ status: 'EXPIRED', amountDue: 20000 })).toBe(false);
+    expect(stillOwed({ status: 'RETURNED', amountDue: 20000 })).toBe(false);
   });
 });

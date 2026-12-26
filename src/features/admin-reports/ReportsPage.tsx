@@ -1,15 +1,16 @@
 'use client';
 
 import { useApolloClient, useQuery } from '@apollo/client/react';
+import { apiLanguage } from '@/i18n/locales';
 import {
   Box,
   Button,
   Field,
+  Flex,
   HStack,
   Input,
   SimpleGrid,
   Stack,
-  Stat,
   Table,
   Tabs,
   Text,
@@ -18,10 +19,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { FormAlert } from '@/components/FormAlert';
 import { EmptyText } from '@/components/admin/EmptyText';
+import { FigureTile } from '@/components/admin/FigureTile';
 import { Money } from '@/components/admin/Money';
+import { PILL_TAB, PILL_TAB_LIST } from '@/components/admin/PillTabs';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { QueryState } from '@/components/admin/QueryState';
-import { FilterSelect } from '@/components/form/fields';
+import { FilterSelect, SwitchField } from '@/components/form/fields';
 import {
   ItemSalesReportDocument,
   LiveSessionReportDocument,
@@ -38,6 +41,7 @@ import { formatCount, useDateTime } from '@/lib/format';
 import { useApiAction } from '@/lib/form/use-api-form';
 import { useLocalized } from '@/lib/localized';
 import { saveTextFile } from '@/lib/save-file';
+import { addDays, shopToday } from '@/lib/shop-dates';
 import { sizeLabel, SIZES } from '@/lib/sizes';
 import { defaultPeriod, periodInput, periodProblem, type PickedPeriod } from './report-period';
 
@@ -47,6 +51,18 @@ const SALES_CSV: Record<SalesGroup, ReportCsv> = {
   PAYMENT_METHOD: 'SALES_BY_PAYMENT_METHOD',
   ZONE: 'SALES_BY_ZONE',
 };
+type Quick = 'today' | 'd7' | 'd30' | 'month' | 'd90';
+const QUICK: readonly Quick[] = ['today', 'd7', 'd30', 'month', 'd90'];
+
+/** A ready-made period ending today (shop days). */
+function quickPeriod(q: Quick): PickedPeriod {
+  const today = shopToday();
+  if (q === 'today') return { from: today, last: today };
+  if (q === 'month') return { from: `${today.slice(0, 8)}01`, last: today };
+  const days = q === 'd7' ? 7 : q === 'd30' ? 30 : 90;
+  return { from: addDays(today, -(days - 1)), last: today };
+}
+
 const ITEM_CSV: Record<ItemGroup, ReportCsv> = {
   PRODUCT: 'SALES_BY_PRODUCT',
   SIZE: 'SALES_BY_SIZE',
@@ -61,36 +77,87 @@ export function ReportsPage() {
   return (
     <Stack gap="4">
       <PageHeader title={t('title')} intro={t('intro')} />
-      <HStack gap="3" wrap="wrap" align="end">
-        <Field.Root w="auto">
-          <Field.Label fontSize="xs">{t('from')}</Field.Label>
-          <Input
-            size="sm"
-            type="date"
-            value={period.from}
-            onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))}
-          />
-        </Field.Root>
-        <Field.Root w="auto">
-          <Field.Label fontSize="xs">{t('last')}</Field.Label>
-          <Input
-            size="sm"
-            type="date"
-            value={period.last}
-            onChange={(e) => setPeriod((p) => ({ ...p, last: e.target.value }))}
-          />
-        </Field.Root>
-        <Text fontSize="xs" color="fg.muted" pb="2">
+      <Flex
+        gap="4"
+        wrap="wrap"
+        align="end"
+        bg="bg"
+        rounded="2xl"
+        borderWidth="1px"
+        borderColor="border.muted"
+        shadow="xs"
+        p="4"
+      >
+        <Stack gap="1.5">
+          <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
+            {t('quickPeriod')}
+          </Text>
+          <HStack gap="1.5" wrap="wrap">
+            {QUICK.map((q) => {
+              const p = quickPeriod(q);
+              const on = p.from === period.from && p.last === period.last;
+              return (
+                <Button
+                  key={q}
+                  size="sm"
+                  rounded="full"
+                  variant={on ? 'solid' : 'outline'}
+                  bg={on ? 'gray.900' : undefined}
+                  color={on ? 'white' : undefined}
+                  aria-pressed={on}
+                  onClick={() => setPeriod(p)}
+                >
+                  {t(`quick.${q}`)}
+                </Button>
+              );
+            })}
+          </HStack>
+        </Stack>
+        <HStack gap="3" align="end" ms={{ lg: 'auto' }}>
+          <Field.Root w="auto">
+            <Field.Label fontSize="xs" color="fg.muted" fontWeight="semibold">
+              {t('from')}
+            </Field.Label>
+            <Input
+              size="sm"
+              rounded="xl"
+              type="date"
+              value={period.from}
+              onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))}
+            />
+          </Field.Root>
+          <Field.Root w="auto">
+            <Field.Label fontSize="xs" color="fg.muted" fontWeight="semibold">
+              {t('last')}
+            </Field.Label>
+            <Input
+              size="sm"
+              rounded="xl"
+              type="date"
+              value={period.last}
+              onChange={(e) => setPeriod((p) => ({ ...p, last: e.target.value }))}
+            />
+          </Field.Root>
+        </HStack>
+        <Text fontSize="xs" color="fg.muted" w="full">
           {t('periodHint')}
         </Text>
-      </HStack>
+      </Flex>
       {problem ? <FormAlert status="warning">{t(`periodProblem.${problem}`)}</FormAlert> : null}
-      <Tabs.Root defaultValue="sales" variant="line" lazyMount>
-        <Tabs.List>
-          <Tabs.Trigger value="sales">{t('tabs.sales')}</Tabs.Trigger>
-          <Tabs.Trigger value="items">{t('tabs.items')}</Tabs.Trigger>
-          <Tabs.Trigger value="live">{t('tabs.live')}</Tabs.Trigger>
-          <Tabs.Trigger value="stock">{t('tabs.stock')}</Tabs.Trigger>
+      <Tabs.Root defaultValue="sales" variant="plain" lazyMount>
+        <Tabs.List {...PILL_TAB_LIST}>
+          <Tabs.Trigger value="sales" {...PILL_TAB}>
+            {t('tabs.sales')}
+          </Tabs.Trigger>
+          <Tabs.Trigger value="items" {...PILL_TAB}>
+            {t('tabs.items')}
+          </Tabs.Trigger>
+          <Tabs.Trigger value="live" {...PILL_TAB}>
+            {t('tabs.live')}
+          </Tabs.Trigger>
+          <Tabs.Trigger value="stock" {...PILL_TAB}>
+            {t('tabs.stock')}
+          </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="sales">{problem ? null : <SalesTab period={period} />}</Tabs.Content>
         <Tabs.Content value="items">{problem ? null : <ItemsTab period={period} />}</Tabs.Content>
@@ -114,6 +181,7 @@ function CsvButton({ report, period }: { report: ReportCsv; period?: PickedPerio
       <Button
         size="sm"
         variant="outline"
+        rounded="full"
         loading={action.pending}
         onClick={() =>
           void action.run(async () => {
@@ -122,7 +190,7 @@ function CsvButton({ report, period }: { report: ReportCsv; period?: PickedPerio
               variables: {
                 report,
                 period: period ? periodInput(period) : undefined,
-                language: locale === 'en' ? 'EN' : 'SW',
+                language: apiLanguage(locale),
               },
               fetchPolicy: 'network-only',
             });
@@ -139,27 +207,37 @@ function CsvButton({ report, period }: { report: ReportCsv; period?: PickedPerio
 
 function Tiles({ children }: { children: ReactNode }) {
   return (
-    <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} gap="3">
+    <SimpleGrid columns={{ base: 2, md: 3, xl: 6 }} gap="3">
       {children}
     </SimpleGrid>
   );
 }
 
-function Tile({ label, amount, help }: { label: string; amount: number; help?: string }) {
+function Tile({
+  label,
+  amount,
+  help,
+  tone,
+}: {
+  label: string;
+  amount: number;
+  help?: string;
+  tone?: 'accent' | 'warn';
+}) {
   return (
-    <Stat.Root borderWidth="1px" rounded="md" p="3" bg="bg">
-      <Stat.Label>{label}</Stat.Label>
-      <Stat.ValueText fontSize="lg">
-        <Money amount={amount} />
-      </Stat.ValueText>
-      {help ? <Stat.HelpText fontSize="xs">{help}</Stat.HelpText> : null}
-    </Stat.Root>
+    <FigureTile
+      label={label}
+      value={<Money amount={amount} />}
+      help={help}
+      tone={tone === 'warn' && amount === 0 ? 'plain' : tone}
+    />
   );
 }
 
 function SalesTab({ period }: { period: PickedPeriod }) {
   const t = useTranslations('reports.sales');
   const [groupBy, setGroupBy] = useState<SalesGroup>('DAY');
+  const [hideQuiet, setHideQuiet] = useState(true);
   const { data, error, refetch } = useQuery(SalesReportDocument, {
     variables: { period: periodInput(period), groupBy },
   });
@@ -177,7 +255,12 @@ function SalesTab({ period }: { period: PickedPeriod }) {
             label: t(`group.${g}`),
           }))}
         />
-        <CsvButton report={SALES_CSV[groupBy]} period={period} />
+        <HStack gap="4" wrap="wrap">
+          {groupBy === 'DAY' ? (
+            <SwitchField label={t('hideQuiet')} checked={hideQuiet} onChange={setHideQuiet} />
+          ) : null}
+          <CsvButton report={SALES_CSV[groupBy]} period={period} />
+        </HStack>
       </HStack>
       {!report ? (
         <QueryState error={error} onRetry={() => void refetch()} />
@@ -185,18 +268,32 @@ function SalesTab({ period }: { period: PickedPeriod }) {
         <>
           {/* Paid money and unpaid pay-on-delivery orders, side by side; refunds already taken off. */}
           <Tiles>
-            <Tile label={t('sales')} amount={report.totals.sales} help={t('salesHelp')} />
+            <Tile
+              label={t('sales')}
+              amount={report.totals.sales}
+              help={t('salesHelp')}
+              tone="accent"
+            />
             <Tile label={t('received')} amount={report.totals.received} />
             <Tile label={t('refunded')} amount={report.totals.refunded} />
             <Tile label={t('netReceived')} amount={report.totals.netReceived} help={t('netHelp')} />
             <Tile label={t('unpaidPayOnDelivery')} amount={report.totals.unpaidPayOnDelivery} />
-            <Tile label={t('refundDue')} amount={report.totals.refundDue} />
+            <Tile label={t('refundDue')} amount={report.totals.refundDue} tone="warn" />
           </Tiles>
-          <SalesTable groupBy={groupBy} rows={report.rows} totals={report.totals} />
+          <SalesTable
+            groupBy={groupBy}
+            rows={groupBy === 'DAY' && hideQuiet ? report.rows.filter(hasActivity) : report.rows}
+            totals={report.totals}
+          />
         </>
       )}
     </Stack>
   );
+}
+
+/** A day with an order or any money moving (days with nothing can be hidden; totals stay the API's). */
+export function hasActivity(r: SalesRowFieldsFragment): boolean {
+  return r.orders > 0 || r.received > 0 || r.refunded > 0 || r.refundDue > 0 || r.unpaid > 0;
 }
 
 function useSalesKey(groupBy: SalesGroup) {
@@ -253,7 +350,13 @@ function SalesTable({
     </>
   );
   return (
-    <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+    <Table.ScrollArea
+      borderWidth="1px"
+      borderColor="border.muted"
+      rounded="2xl"
+      bg="bg"
+      shadow="xs"
+    >
       <Table.Root size="sm">
         <Table.Header>
           <Table.Row>
@@ -368,7 +471,13 @@ function ItemsTable({
     </>
   );
   return (
-    <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+    <Table.ScrollArea
+      borderWidth="1px"
+      borderColor="border.muted"
+      rounded="2xl"
+      bg="bg"
+      shadow="xs"
+    >
       <Table.Root size="sm">
         <Table.Header>
           <Table.Row>
@@ -420,7 +529,13 @@ function LiveTab({ period }: { period: PickedPeriod }) {
       ) : sessions.length === 0 ? (
         <EmptyText>{t('empty')}</EmptyText>
       ) : (
-        <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+        <Table.ScrollArea
+          borderWidth="1px"
+          borderColor="border.muted"
+          rounded="2xl"
+          bg="bg"
+          shadow="xs"
+        >
           <Table.Root size="sm">
             <Table.Header>
               <Table.Row>
@@ -481,7 +596,13 @@ function StockTab() {
         <QueryState error={error} onRetry={() => void refetch()} />
       ) : (
         <Box>
-          <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+          <Table.ScrollArea
+            borderWidth="1px"
+            borderColor="border.muted"
+            rounded="2xl"
+            bg="bg"
+            shadow="xs"
+          >
             <Table.Root size="sm">
               <Table.Header>
                 <Table.Row>

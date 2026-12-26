@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { fakeFormTexts as t } from '@/test/form-texts';
 import { quoteSchema } from './custom-forms';
-import { canCancel, canQuote, canReject, nextPrintStep, waitingForDeposit } from './custom-rules';
+import {
+  canCancel,
+  canQuote,
+  canReject,
+  customNextStep,
+  nextPrintStep,
+  waitingForDeposit,
+} from './custom-rules';
 
 describe('custom order rules (a copy of the API state machine)', () => {
   it('quote until paid; reject only before approval and payment; cancel until the end', () => {
@@ -59,5 +66,15 @@ describe('quote form', () => {
       message: 'required',
     });
     expect(s.safeParse({ ...base, preview: file, expiresInDays: '61' }).success).toBe(false);
+  });
+});
+
+describe('next step hint', () => {
+  it('follows the status, and the deposit once approved', () => {
+    expect(customNextStep({ status: 'SUBMITTED', paymentStatus: 'UNPAID' })).toBe('quote');
+    expect(customNextStep({ status: 'APPROVED', paymentStatus: 'UNPAID' })).toBe('deposit');
+    expect(customNextStep({ status: 'APPROVED', paymentStatus: 'PAID_TO_ORDER' })).toBe('print');
+    expect(customNextStep({ status: 'PRINTED', paymentStatus: 'PAID_TO_ORDER' })).toBe('pack');
+    expect(customNextStep({ status: 'CANCELLED', paymentStatus: 'UNPAID' })).toBeNull();
   });
 });

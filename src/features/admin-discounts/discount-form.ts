@@ -5,7 +5,7 @@ import { asInput, zOptionalText, zOptionalWhole, zShopDateTime, zWhole } from '@
 import { isoToShopDateTime } from '@/lib/shop-dates';
 
 /** The API's code rule (DISCOUNT_CODE_PATTERN): 3-30 letters, digits or dashes, stored upper case. */
-export const DISCOUNT_CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,29}$/;
+const DISCOUNT_CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,29}$/;
 export const DISCOUNT_TYPES: readonly DiscountType[] = ['PERCENT', 'FIXED'];
 
 const fields = (t: FormTexts) => ({

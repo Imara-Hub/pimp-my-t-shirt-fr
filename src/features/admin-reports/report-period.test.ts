@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, shopToday } from '@/lib/shop-dates';
 import { defaultPeriod, periodInput, periodProblem } from './report-period';
+import { hasActivity } from './ReportsPage';
 
 describe('report periods (shop days, Africa/Dar_es_Salaam)', () => {
   it('today is the shop day: 21:30 UTC is already the next day in Dar es Salaam', () => {
@@ -24,5 +25,30 @@ describe('report periods (shop days, Africa/Dar_es_Salaam)', () => {
     expect(periodProblem({ from: '2025-01-01', last: '2026-01-01' })).toBeNull();
     expect(periodProblem({ from: '2025-01-01', last: '2026-01-02' })).toBe('TOO_LONG');
     expect(periodProblem({ from: '2026-12-23', last: '2026-12-23' })).toBeNull();
+  });
+});
+
+describe('quiet days', () => {
+  const row = {
+    key: '2026-12-01',
+    label: null,
+    orders: 0,
+    units: 0,
+    itemsRevenue: 0,
+    discounts: 0,
+    deliveryFees: 0,
+    designFees: 0,
+    sales: 0,
+    received: 0,
+    refunded: 0,
+    netReceived: 0,
+    refundDue: 0,
+    unpaid: 0,
+    unpaidPayOnDelivery: 0,
+  };
+  it('a day with nothing is quiet; an order or a refund makes it count', () => {
+    expect(hasActivity(row)).toBe(false);
+    expect(hasActivity({ ...row, orders: 1 })).toBe(true);
+    expect(hasActivity({ ...row, refunded: 5000 })).toBe(true);
   });
 });

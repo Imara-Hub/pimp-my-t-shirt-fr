@@ -3,13 +3,13 @@
 import { useMutation, useQuery } from '@apollo/client/react';
 import {
   Badge,
+  Box,
   Button,
-  DataList,
   HStack,
   Input,
+  Progress,
   SimpleGrid,
   Stack,
-  Table,
   Text,
 } from '@chakra-ui/react';
 import { useTranslations } from 'next-intl';
@@ -17,7 +17,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { FormAlert } from '@/components/FormAlert';
 import { notifySuccess } from '@/components/Toaster';
 import { CopyValue } from '@/components/admin/CopyValue';
-import { InfoRow } from '@/components/admin/InfoRow';
+import { FigureTile } from '@/components/admin/FigureTile';
 import { Money } from '@/components/admin/Money';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { PageLoading } from '@/components/admin/PageLoading';
@@ -34,6 +34,7 @@ import {
 import { formatCount, useDateTime } from '@/lib/format';
 import { useApiAction } from '@/lib/form/use-api-form';
 import { useLocalized } from '@/lib/localized';
+import { LiveDot } from './LiveDot';
 import { LiveForm } from './LiveForm';
 import { LIVE_NEXT, LIVE_PALETTE, liveLinkUrl } from './live-rules';
 
@@ -66,10 +67,19 @@ export function LiveSessionPage({ id }: { id: string }) {
       <PageHeader
         title={text(session.title)}
         back={back}
-        badge={<Badge colorPalette={LIVE_PALETTE[session.status]}>{ts(session.status)}</Badge>}
+        badge={
+          <Badge
+            colorPalette={LIVE_PALETTE[session.status]}
+            variant={live ? 'solid' : 'subtle'}
+            rounded="full"
+            px="2.5"
+          >
+            {live ? <LiveDot /> : null}
+            {ts(session.status)}
+          </Badge>
+        }
       />
-      <StatusActions session={session} />
-      <LinkSection session={session} />
+      <ControlCard session={session} />
       <ResultsSection session={session} />
       <ProductsSection session={session} />
       <EditSection session={session} />
@@ -94,6 +104,7 @@ export function StatusActions({ session }: { session: LiveSessionFieldsFragment 
             <Button
               key={status}
               size="sm"
+              rounded="full"
               variant="outline"
               colorPalette="red"
               onClick={() => setEnding(true)}
@@ -104,6 +115,7 @@ export function StatusActions({ session }: { session: LiveSessionFieldsFragment 
             <Button
               key={status}
               size="sm"
+              rounded="full"
               variant={status === 'LIVE' ? 'solid' : 'outline'}
               colorPalette={status === 'LIVE' ? 'red' : undefined}
               loading={action.pending}
@@ -134,7 +146,8 @@ export function StatusActions({ session }: { session: LiveSessionFieldsFragment 
   );
 }
 
-function LinkSection({ session }: { session: LiveSessionFieldsFragment }) {
+/** The live link to share and the start / end buttons, in one dark card at the top. */
+function ControlCard({ session }: { session: LiveSessionFieldsFragment }) {
   const t = useTranslations('live');
   // This site's address (the storefront and the dashboard share it); empty on the server.
   const origin = useSyncExternalStore(
@@ -144,16 +157,44 @@ function LinkSection({ session }: { session: LiveSessionFieldsFragment }) {
   );
   const url = liveLinkUrl(origin, session.code);
   return (
-    <Section title={t('link')}>
+    <Stack
+      gap="4"
+      p={{ base: '5', md: '6' }}
+      rounded="2xl"
+      bgGradient="to-br"
+      gradientFrom="gray.900"
+      gradientTo={session.status === 'LIVE' ? '#3a1d1d' : 'gray.800'}
+      color="white"
+      shadow="lg"
+    >
       <Stack gap="2">
-        <CopyValue value={url} copyLabel={t('copy')} copiedLabel={t('copied')}>
-          <Input readOnly value={url} aria-label={t('link')} fontFamily="mono" flex="1" />
+        <Text fontSize="sm" fontWeight="semibold" color="gray.300">
+          {t('link')}
+        </Text>
+        <CopyValue value={url} copyLabel={t('copy')} copiedLabel={t('copied')} onDark>
+          <Input
+            readOnly
+            value={url}
+            aria-label={t('link')}
+            fontFamily="mono"
+            flex="1"
+            rounded="xl"
+            bg="whiteAlpha.100"
+            borderColor="whiteAlpha.300"
+            color="#ffc53d"
+            fontWeight="semibold"
+          />
         </CopyValue>
-        <Text fontSize="xs" color="fg.muted">
+        <Text fontSize="xs" color="gray.400">
           {t('linkHint')}
         </Text>
       </Stack>
-    </Section>
+      {LIVE_NEXT[session.status].length > 0 ? (
+        <Box bg="bg" color="fg" p="3" rounded="xl" w="fit-content" maxW="full">
+          <StatusActions session={session} />
+        </Box>
+      ) : null}
+    </Stack>
   );
 }
 
@@ -163,29 +204,27 @@ function ResultsSection({ session }: { session: LiveSessionFieldsFragment }) {
   const r = session.results;
   return (
     <Section title={t('title')}>
-      <SimpleGrid columns={{ base: 1, md: 2 }} gap="6">
-        <DataList.Root orientation="horizontal" size="sm">
-          <InfoRow label={t('visits')}>{formatCount(r.visits)}</InfoRow>
-          <InfoRow label={t('ordersPlaced')}>{formatCount(r.ordersPlaced)}</InfoRow>
-          <InfoRow label={t('orders')}>{formatCount(r.orders)}</InfoRow>
-          <InfoRow label={t('units')}>{formatCount(r.units)}</InfoRow>
-        </DataList.Root>
-        <DataList.Root orientation="horizontal" size="sm">
-          <InfoRow label={t('revenue')}>
-            <Money amount={r.revenue} />
-          </InfoRow>
-          <InfoRow label={t('paid')}>
-            <Money amount={r.paidRevenue} />
-          </InfoRow>
-          <InfoRow label={t('unpaid')}>
-            <Money amount={r.unpaidRevenue} />
-          </InfoRow>
-          <InfoRow label={t('times')}>
-            {session.startedAt ? dateTime(session.startedAt) : '—'} –{' '}
-            {session.endedAt ? dateTime(session.endedAt) : '—'}
-          </InfoRow>
-        </DataList.Root>
-      </SimpleGrid>
+      <Stack gap="4">
+        <SimpleGrid columns={{ base: 1, sm: 3 }} gap="4">
+          <FigureTile tone="accent" label={t('revenue')} value={<Money amount={r.revenue} />} />
+          <FigureTile label={t('paid')} value={<Money amount={r.paidRevenue} />} />
+          <FigureTile
+            tone={r.unpaidRevenue > 0 ? 'warn' : 'plain'}
+            label={t('unpaid')}
+            value={<Money amount={r.unpaidRevenue} />}
+          />
+        </SimpleGrid>
+        <SimpleGrid columns={{ base: 2, md: 4 }} gap="4">
+          <FigureTile label={t('visits')} value={formatCount(r.visits)} />
+          <FigureTile label={t('ordersPlaced')} value={formatCount(r.ordersPlaced)} />
+          <FigureTile label={t('orders')} value={formatCount(r.orders)} />
+          <FigureTile label={t('units')} value={formatCount(r.units)} />
+        </SimpleGrid>
+        <Text fontSize="sm" color="fg.muted">
+          {t('times')}: {session.startedAt ? dateTime(session.startedAt) : '—'} –{' '}
+          {session.endedAt ? dateTime(session.endedAt) : '—'}
+        </Text>
+      </Stack>
     </Section>
   );
 }
@@ -196,49 +235,79 @@ function ProductsSection({ session }: { session: LiveSessionFieldsFragment }) {
   const text = useLocalized();
   return (
     <Section title={t('title')}>
-      <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-        <Table.Root size="sm">
-          <Table.Header>
-            <Table.Row>
-              <Table.ColumnHeader>{t('product')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('normalPrice')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('livePrice')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('sold')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('left')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('maxPerBuyer')}</Table.ColumnHeader>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {session.products.map((p) => (
-              <Table.Row key={p.product.id}>
-                <Table.Cell>
-                  <Text fontWeight="medium">{text(p.product.name)}</Text>
-                  {p.product.status !== 'PUBLISHED' ? (
-                    <Badge colorPalette="orange" size="sm">
-                      {ts(p.product.status)}
-                    </Badge>
-                  ) : null}
-                </Table.Cell>
-                <Table.Cell textAlign="end">
-                  <Money amount={p.product.price} />
-                </Table.Cell>
-                <Table.Cell textAlign="end" fontWeight="medium">
+      <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+        {session.products.map((p) => {
+          const name = text(p.product.name);
+          const limit = p.quantityLimit;
+          return (
+            <Stack
+              key={p.product.id}
+              as="article"
+              aria-label={name}
+              gap="3"
+              p="4"
+              rounded="2xl"
+              borderWidth="1px"
+              borderColor="border.muted"
+              bg="bg.subtle"
+            >
+              <HStack justify="space-between" align="start" gap="2">
+                <Text fontWeight="bold">{name}</Text>
+                {p.product.status !== 'PUBLISHED' ? (
+                  <Badge colorPalette="orange" rounded="full">
+                    {ts(p.product.status)}
+                  </Badge>
+                ) : null}
+              </HStack>
+              <HStack gap="3" align="baseline">
+                <Text fontSize="2xl" fontWeight="black" letterSpacing="-0.02em">
                   <Money amount={p.livePrice} />
-                </Table.Cell>
-                <Table.Cell textAlign="end">{formatCount(p.sold)}</Table.Cell>
-                <Table.Cell textAlign="end">
-                  {p.left === null
-                    ? t('noLimit')
-                    : `${formatCount(p.left)} / ${formatCount(p.quantityLimit ?? 0)}`}
-                </Table.Cell>
-                <Table.Cell textAlign="end">
-                  {p.maxPerBuyer === null ? t('noLimit') : formatCount(p.maxPerBuyer)}
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table.Root>
-      </Table.ScrollArea>
+                </Text>
+                <Text fontSize="sm" color="fg.muted" textDecoration="line-through">
+                  <Money amount={p.product.price} />
+                </Text>
+              </HStack>
+              <Text fontSize="xs" color="fg.muted">
+                {t('livePrice')} · {t('normalPrice')}
+              </Text>
+              <Stack gap="1.5">
+                <HStack justify="space-between" fontSize="sm">
+                  <Text color="fg.muted">{t('sold')}</Text>
+                  <Text fontWeight="semibold">
+                    {limit === null
+                      ? formatCount(p.sold)
+                      : `${formatCount(p.sold)} / ${formatCount(limit)}`}
+                  </Text>
+                </HStack>
+                {limit !== null && limit > 0 ? (
+                  <Progress.Root
+                    size="sm"
+                    value={Math.min(100, (p.sold / limit) * 100)}
+                    colorPalette={p.left === 0 ? 'red' : 'yellow'}
+                    aria-label={t('sold')}
+                  >
+                    <Progress.Track rounded="full" bg="bg.muted">
+                      <Progress.Range rounded="full" />
+                    </Progress.Track>
+                  </Progress.Root>
+                ) : null}
+                <HStack justify="space-between" fontSize="sm">
+                  <Text color="fg.muted">{t('left')}</Text>
+                  <Text fontWeight="semibold">
+                    {p.left === null ? t('noLimit') : formatCount(p.left)}
+                  </Text>
+                </HStack>
+                <HStack justify="space-between" fontSize="sm">
+                  <Text color="fg.muted">{t('maxPerBuyer')}</Text>
+                  <Text fontWeight="semibold">
+                    {p.maxPerBuyer === null ? t('noLimit') : formatCount(p.maxPerBuyer)}
+                  </Text>
+                </HStack>
+              </Stack>
+            </Stack>
+          );
+        })}
+      </SimpleGrid>
     </Section>
   );
 }

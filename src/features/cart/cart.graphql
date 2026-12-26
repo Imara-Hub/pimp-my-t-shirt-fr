@@ -1,0 +1,137 @@
+fragment CartIssueFields on CartIssue {
+  code
+  variantId
+  quantityLeft
+  seenUnitPrice
+  unitPrice
+  discountRefusal
+}
+
+fragment CartQuoteFields on CartQuote {
+  itemCount
+  subtotal
+  discount
+  discountCode
+  total
+  readyForCheckout
+  paymentMethods
+  issues {
+    ...CartIssueFields
+  }
+  delivery {
+    method
+    zoneId
+    fee
+    standardFee
+    freeDeliveryApplied
+    payOnDeliveryAllowed
+    payOnDeliveryBlock
+    estimatedDays {
+      min
+      max
+    }
+  }
+  lines {
+    variantId
+    productSlug
+    productName {
+      sw
+      en
+    }
+    colourName {
+      sw
+      en
+    }
+    colourHex
+    size
+    thumbnailUrl
+    quantity
+    unitPrice
+    seenUnitPrice
+    lineTotal
+    issues {
+      ...CartIssueFields
+    }
+  }
+}
+
+mutation CreateCart {
+  createCart {
+    token
+    quote {
+      ...CartQuoteFields
+    }
+  }
+}
+
+query QuoteCart($token: String!) {
+  quoteCart(token: $token) {
+    ...CartQuoteFields
+  }
+}
+
+mutation AddCartItem($token: String!, $input: CartItemInput!) {
+  addCartItem(token: $token, input: $input) {
+    ...CartQuoteFields
+  }
+}
+
+mutation SetCartItemQuantity($token: String!, $input: CartItemQuantityInput!) {
+  setCartItemQuantity(token: $token, input: $input) {
+    ...CartQuoteFields
+  }
+}
+
+mutation RemoveCartItem($token: String!, $variantId: ID!) {
+  removeCartItem(token: $token, variantId: $variantId) {
+    ...CartQuoteFields
+  }
+}
+
+mutation SetCartDelivery($token: String!, $input: CartDeliveryInput!) {
+  setCartDelivery(token: $token, input: $input) {
+    ...CartQuoteFields
+  }
+}
+
+mutation SetCartDiscount($token: String!, $code: String) {
+  setCartDiscount(token: $token, code: $code) {
+    ...CartQuoteFields
+  }
+}
+
+mutation AcceptCartChanges($token: String!) {
+  acceptCartChanges(token: $token) {
+    ...CartQuoteFields
+  }
+}
+
+query CartDeliveryOptions {
+  deliveryOptions {
+    freeDeliveryMinAmount
+    pickup {
+      enabled
+      payAtPickupAvailable
+      address {
+        sw
+        en
+      }
+    }
+    zones {
+      id
+      name {
+        sw
+        en
+      }
+      description {
+        sw
+        en
+      }
+      fee
+      estimatedDays {
+        min
+        max
+      }
+    }
+  }
+}

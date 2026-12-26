@@ -24,6 +24,7 @@ export function ProductStatusActions({ id, status }: { id: string; status: Produ
             <Button
               key={to}
               size="sm"
+              rounded="full"
               variant={to === 'PUBLISHED' ? 'solid' : 'outline'}
               loading={action.pending}
               onClick={() =>

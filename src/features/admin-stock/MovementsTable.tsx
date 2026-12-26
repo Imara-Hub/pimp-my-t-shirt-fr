@@ -1,13 +1,46 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
-import { Badge, Table, Text } from '@chakra-ui/react';
+import { Badge, Link, Table, Text } from '@chakra-ui/react';
+import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { PagedList } from '@/components/admin/PagedList';
+import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { StockMovementsDocument } from '@/graphql/generated/graphql';
 import { useDateTime } from '@/lib/format';
 
+/** The API's reference for stock held or sent for an order (`order:<id>`): its order id. */
+const ORDER_REFERENCE = /^order:([a-f0-9]{24})$/;
+
+export function referencedOrder(reference: string | null | undefined): string | null {
+  return ORDER_REFERENCE.exec(reference ?? '')?.[1] ?? null;
+}
+
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+/** One colour per movement kind: stock in, out, held, given back. */
+const TYPE_PALETTE: Record<string, string> = {
+  RECEIVE: 'green',
+  ADJUST: 'blue',
+  WRITE_OFF: 'red',
+  RESERVE: 'orange',
+  RELEASE: 'gray',
+  COMMIT: 'purple',
+};
+
+function Change({ n }: { n: number }) {
+  if (!n)
+    return (
+      <Text as="span" color="fg.subtle">
+        —
+      </Text>
+    );
+  return (
+    <Text as="span" fontWeight="bold" color={n > 0 ? 'green.fg' : 'red.fg'}>
+      {signed(n)}
+    </Text>
+  );
+}
 
 /** Stock movement history, newest first: all, one product's or one variant's. */
 export function MovementsTable({
@@ -35,7 +68,13 @@ export function MovementsTable({
     >
       {(nodes) => (
         <>
-          <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+          <Table.ScrollArea
+            borderWidth="1px"
+            borderColor="border.muted"
+            rounded="2xl"
+            bg="bg"
+            shadow="xs"
+          >
             <Table.Root size="sm">
               <Table.Header>
                 <Table.Row>
@@ -52,20 +91,26 @@ export function MovementsTable({
               <Table.Body>
                 {nodes.map((m) => (
                   <Table.Row key={m.id}>
-                    <Table.Cell whiteSpace="nowrap">{when(m.at)}</Table.Cell>
+                    <Table.Cell whiteSpace="nowrap" fontSize="sm" color="fg.muted">
+                      {when(m.at)}
+                    </Table.Cell>
                     <Table.Cell fontFamily="mono" fontSize="xs">
                       {m.sku}
                     </Table.Cell>
                     <Table.Cell>
-                      <Badge>{tt(m.type)}</Badge>
+                      <Badge colorPalette={TYPE_PALETTE[m.type] ?? 'gray'} rounded="full" px="2.5">
+                        {tt(m.type)}
+                      </Badge>
                     </Table.Cell>
                     <Table.Cell textAlign="end">
-                      {m.onHandChange ? signed(m.onHandChange) : '—'}
+                      <Change n={m.onHandChange} />
                     </Table.Cell>
                     <Table.Cell textAlign="end">
-                      {m.reservedChange ? signed(m.reservedChange) : '—'}
+                      <Change n={m.reservedChange} />
                     </Table.Cell>
-                    <Table.Cell textAlign="end">{m.onHandAfter}</Table.Cell>
+                    <Table.Cell textAlign="end" fontWeight="semibold">
+                      {m.onHandAfter}
+                    </Table.Cell>
                     <Table.Cell>
                       {m.reason
                         ? tr.has(m.reason as never)
@@ -77,11 +122,7 @@ export function MovementsTable({
                           {m.note}
                         </Text>
                       ) : null}
-                      {m.reference ? (
-                        <Text fontSize="xs" color="fg.muted">
-                          {m.reference}
-                        </Text>
-                      ) : null}
+                      <Reference reference={m.reference} />
                     </Table.Cell>
                     <Table.Cell>{m.actor?.name ?? t('system')}</Table.Cell>
                   </Table.Row>
@@ -92,5 +133,25 @@ export function MovementsTable({
         </>
       )}
     </PagedList>
+  );
+}
+
+/** An order's reference links to the order; any other reference (an invoice number) is text. */
+function Reference({ reference }: { reference: string | null | undefined }) {
+  const t = useTranslations('stock');
+  const href = useAdminHref();
+  if (!reference) return null;
+  const orderId = referencedOrder(reference);
+  if (orderId) {
+    return (
+      <Link asChild fontSize="xs" fontWeight="semibold" display="block">
+        <NextLink href={href(`/orders/${orderId}`)}>{t('openOrder')} →</NextLink>
+      </Link>
+    );
+  }
+  return (
+    <Text fontSize="xs" color="fg.muted">
+      {reference}
+    </Text>
   );
 }

@@ -28,3 +28,61 @@ export function auditChanges(
     after: auditValue(after?.[field]),
   }));
 }
+
+/** Where an audit entry belongs: the dashboard screen (its icon), a colour and a link to the item. */
+export interface AuditArea {
+  screen:
+    | 'settings'
+    | 'staff'
+    | 'delivery'
+    | 'categories'
+    | 'catalogue'
+    | 'stock'
+    | 'orders'
+    | 'refunds'
+    | 'live'
+    | 'discounts'
+    | 'customOrders'
+    | 'storefront'
+    | 'audit';
+  palette: string;
+  /** The dashboard path of the changed item (or its list), null when there is none. */
+  path: string | null;
+}
+
+/** The area of an action (`order.cancel` -> orders), from the part before the dot. */
+export function auditArea(action: string, entityId: string): AuditArea {
+  const id = encodeURIComponent(entityId);
+  switch (action.split('.')[0]) {
+    case 'settings':
+      return { screen: 'settings', palette: 'gray', path: '/settings' };
+    case 'staff':
+      return { screen: 'staff', palette: 'purple', path: '/staff' };
+    case 'delivery_zone':
+      return { screen: 'delivery', palette: 'teal', path: '/delivery' };
+    case 'category':
+      return { screen: 'categories', palette: 'cyan', path: '/categories' };
+    case 'product':
+      return { screen: 'catalogue', palette: 'blue', path: `/catalogue/${id}` };
+    case 'variant':
+      return { screen: 'catalogue', palette: 'blue', path: null };
+    case 'stock':
+      return { screen: 'stock', palette: 'orange', path: '/stock' };
+    case 'order':
+      return { screen: 'orders', palette: 'green', path: `/orders/${id}` };
+    case 'payment':
+      return { screen: 'refunds', palette: 'red', path: '/refunds' };
+    case 'live':
+      return { screen: 'live', palette: 'pink', path: `/live/${id}` };
+    case 'discount':
+      return { screen: 'discounts', palette: 'yellow', path: '/discounts' };
+    case 'custom_order':
+      return { screen: 'customOrders', palette: 'purple', path: `/custom-orders/${id}` };
+    case 'banner':
+    case 'home_section':
+    case 'info_page':
+      return { screen: 'storefront', palette: 'cyan', path: '/storefront' };
+    default:
+      return { screen: 'audit', palette: 'gray', path: null };
+  }
+}

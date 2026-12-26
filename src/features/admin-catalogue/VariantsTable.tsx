@@ -23,6 +23,7 @@ import { useApiAction } from '@/lib/form/use-api-form';
 import { useLocalized } from '@/lib/localized';
 import { SIZES, sizeLabel } from '@/lib/sizes';
 import { useWithCost } from '@/features/admin-shell/use-with-cost';
+import { stockFromPos } from '@/features/admin-pos/pos-rules';
 import { VariantDialog } from './VariantDialog';
 
 const bySize = (a: VariantFieldsFragment, b: VariantFieldsFragment) =>
@@ -32,6 +33,7 @@ const bySize = (a: VariantFieldsFragment, b: VariantFieldsFragment) =>
 export function VariantsTable({ product }: { product: ProductFieldsFragment }) {
   const t = useTranslations('catalogue.variants');
   const ts = useTranslations('stock');
+  const tp = useTranslations('pos');
   const can = useCan();
   const withCost = useWithCost();
   const text = useLocalized();
@@ -136,9 +138,19 @@ export function VariantsTable({ product }: { product: ProductFieldsFragment }) {
                             ) : null}
                             {stockable ? (
                               <>
-                                <Button size="xs" variant="outline" onClick={() => setStocking(v)}>
-                                  {t('stock')}
-                                </Button>
+                                {stockFromPos(v) ? (
+                                  <Text as="span" fontSize="xs" color="fg.muted" px="1">
+                                    {tp('stockInPos')}
+                                  </Text>
+                                ) : (
+                                  <Button
+                                    size="xs"
+                                    variant="outline"
+                                    onClick={() => setStocking(v)}
+                                  >
+                                    {t('stock')}
+                                  </Button>
+                                )}
                                 <Link asChild fontSize="xs">
                                   <NextLink href={href(`/stock?variant=${v.id}`)}>
                                     {t('history')}

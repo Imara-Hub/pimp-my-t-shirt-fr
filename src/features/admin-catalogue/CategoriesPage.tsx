@@ -1,7 +1,17 @@
 'use client';
 
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
-import { Badge, Box, Button, HStack, Image, SimpleGrid, Table, Text } from '@chakra-ui/react';
+import {
+  AspectRatio,
+  Badge,
+  Box,
+  Button,
+  Heading,
+  Image,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -16,6 +26,8 @@ import { FormDialog } from '@/components/form/FormDialog';
 import { FormSwitch } from '@/components/form/fields';
 import { LocalizedFields } from '@/components/form/LocalizedFields';
 import { useCan } from '@/features/admin-shell/use-staff';
+import { usePosConnected } from '@/features/admin-pos/use-pos-status';
+import { LockedValue } from '@/components/admin/LockedValue';
 import { applyImageChange, type ImageChange } from '@/features/admin-uploads/image-change';
 import {
   CatalogueCategoriesDocument,
@@ -47,8 +59,10 @@ const categorySchema = (t: FormTexts) =>
 /** Categories in order. Inactive ones (and their products) are hidden from the shop. */
 export function CategoriesPage() {
   const t = useTranslations('catalogue.categories');
+  const tp = useTranslations('pos');
   const can = useCan();
   const text = useLocalized();
+  const posConnected = usePosConnected();
   const { data, error, refetch } = useQuery(CatalogueCategoriesDocument);
   const [dialog, setDialog] = useState<{ category?: CategoryFieldsFragment } | null>(null);
   const editable = can('catalogue.edit');
@@ -59,80 +73,131 @@ export function CategoriesPage() {
         title={t('title')}
         intro={t('intro')}
         actions={
-          editable ? (
-            <Button size="sm" onClick={() => setDialog({})}>
-              {t('add')}
+          editable && !posConnected ? (
+            <Button
+              rounded="full"
+              px="5"
+              bg="#ffc53d"
+              color="gray.900"
+              _hover={{ bg: '#ffd36b' }}
+              onClick={() => setDialog({})}
+            >
+              + {t('add')}
             </Button>
           ) : null
         }
       />
+      {posConnected ? (
+        <Text fontSize="sm" color="fg.muted" mb="4">
+          {tp('categoriesFromPos')}
+        </Text>
+      ) : null}
       {!list ? (
         <QueryState error={error} onRetry={() => void refetch()} />
       ) : list.length === 0 ? (
         <EmptyText>{t('empty')}</EmptyText>
       ) : (
-        <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-          <Table.Root size="sm">
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader>{t('name')}</Table.ColumnHeader>
-                <Table.ColumnHeader>{t('slug')}</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign="end">{t('sortOrder')}</Table.ColumnHeader>
-                <Table.ColumnHeader>{t('status')}</Table.ColumnHeader>
-                {editable ? <Table.ColumnHeader /> : null}
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {list.map((c) => (
-                <Table.Row key={c.id}>
-                  <Table.Cell>
-                    <HStack gap="3">
-                      {c.imageThumbnailUrl ? (
-                        <Image
-                          src={c.imageThumbnailUrl}
-                          alt=""
-                          boxSize="10"
-                          objectFit="cover"
-                          rounded="sm"
-                        />
-                      ) : (
-                        <Box boxSize="10" rounded="sm" bg="bg.muted" />
-                      )}
-                      <Box>
-                        <Text fontWeight="medium">{text(c.name)}</Text>
-                        {c.description ? (
-                          <Text fontSize="xs" color="fg.muted" lineClamp={1}>
-                            {text(c.description)}
-                          </Text>
-                        ) : null}
-                      </Box>
-                    </HStack>
-                  </Table.Cell>
-                  <Table.Cell fontFamily="mono" fontSize="xs">
-                    {c.slug}
-                  </Table.Cell>
-                  <Table.Cell textAlign="end">{c.sortOrder}</Table.Cell>
-                  <Table.Cell>
-                    <Badge colorPalette={c.active ? 'green' : 'gray'}>
-                      {c.active ? t('active') : t('inactive')}
-                    </Badge>
-                  </Table.Cell>
-                  {editable ? (
-                    <Table.Cell textAlign="end">
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        onClick={() => setDialog({ category: c })}
-                      >
-                        {t('edit')}
-                      </Button>
-                    </Table.Cell>
-                  ) : null}
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Root>
-        </Table.ScrollArea>
+        <SimpleGrid columns={{ base: 1, sm: 2, lg: 3, xl: 4 }} gap="5">
+          {list.map((c) => (
+            <Stack
+              key={c.id}
+              gap="0"
+              bg="bg"
+              rounded="2xl"
+              borderWidth="1px"
+              borderColor="border.muted"
+              shadow="xs"
+              overflow="hidden"
+              opacity={c.active ? 1 : 0.75}
+            >
+              <Box position="relative">
+                <AspectRatio ratio={16 / 10} bg="gray.100">
+                  {c.imageThumbnailUrl ? (
+                    <Image src={c.imageThumbnailUrl} alt="" objectFit="cover" />
+                  ) : (
+                    <Box display="grid" placeItems="center" color="fg.subtle" fontSize="xs">
+                      {t('noImage')}
+                    </Box>
+                  )}
+                </AspectRatio>
+                <Badge
+                  position="absolute"
+                  top="3"
+                  insetStart="3"
+                  rounded="full"
+                  px="2.5"
+                  gap="1.5"
+                  shadow="xs"
+                  colorPalette={c.active ? 'green' : 'gray'}
+                >
+                  <Box boxSize="1.5" rounded="full" bg={c.active ? 'green.solid' : 'gray.solid'} />
+                  {c.active ? t('active') : t('inactive')}
+                </Badge>
+                {c.fromPos ? (
+                  <Badge
+                    position="absolute"
+                    bottom="3"
+                    insetStart="3"
+                    rounded="full"
+                    px="2.5"
+                    shadow="xs"
+                    colorPalette="purple"
+                  >
+                    {tp('badge')}
+                  </Badge>
+                ) : null}
+                <Box
+                  position="absolute"
+                  top="3"
+                  insetEnd="3"
+                  px="2"
+                  py="0.5"
+                  rounded="full"
+                  bg="blackAlpha.700"
+                  color="white"
+                  fontSize="2xs"
+                  fontWeight="bold"
+                  title={t('sortOrder')}
+                >
+                  #{c.sortOrder}
+                </Box>
+              </Box>
+              <Stack gap="1.5" p="4" flex="1">
+                <Heading as="h3" fontSize="md" fontWeight="bold">
+                  {text(c.name)}
+                </Heading>
+                {c.description ? (
+                  <Text fontSize="sm" color="fg.muted" lineClamp={2}>
+                    {text(c.description)}
+                  </Text>
+                ) : null}
+                {posConnected && !c.fromPos ? (
+                  // Made here, not in the POS: on only while printed designs on sale are in it.
+                  <Text fontSize="xs" color="orange.fg" data-testid="not-in-pos">
+                    {tp('notInPos')}
+                  </Text>
+                ) : null}
+                <Text fontSize="xs" color="fg.subtle" fontFamily="mono" mt="auto" pt="1">
+                  /{c.slug}
+                </Text>
+              </Stack>
+              {editable ? (
+                <Box px="4" pb="4">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    rounded="full"
+                    w="full"
+                    onClick={() => setDialog({ category: c })}
+                    aria-label={`${t('edit')}: ${text(c.name)}`}
+                  >
+                    {t('edit')}
+                  </Button>
+                </Box>
+              ) : null}
+            </Stack>
+          ))}
+        </SimpleGrid>
       )}
       {dialog ? (
         <CategoryDialog category={dialog.category} onClose={() => setDialog(null)} />
@@ -141,18 +206,28 @@ export function CategoriesPage() {
   );
 }
 
-function CategoryDialog({
+/** Add or edit a category (also opened from the new-product window, which then picks it). */
+export function CategoryDialog({
   category,
   onClose,
+  onCreated,
 }: {
   category?: CategoryFieldsFragment;
   onClose: () => void;
+  /** A new category was saved (the category list is already up to date). */
+  onCreated?: (id: string) => void;
 }) {
   const t = useTranslations('catalogue.categories');
+  const tp = useTranslations('pos');
+  const text = useLocalized();
+  // A POS category's name and on/off switch are the POS's: shown, not edited.
+  const fromPos = category?.fromPos ?? false;
   const texts = useFormTexts();
   const schema = useMemo(() => categorySchema(texts), [texts]);
   const [create] = useMutation(CreateCategoryDocument, {
     refetchQueries: [CatalogueCategoriesDocument],
+    // The new category must be in the list before a product form can choose it.
+    awaitRefetchQueries: true,
   });
   const [update] = useMutation(UpdateCategoryDocument);
   const client = useApolloClient();
@@ -175,15 +250,22 @@ function CategoryDialog({
     // The file is uploaded only now, when the category is saved.
     const imageUploadId = await applyImageChange(client, v.image, 'CATEGORY_IMAGE');
     const common = {
-      name: v.name,
       ...(v.description || category?.description ? { description: v.description } : {}),
       ...(imageUploadId !== undefined ? { imageUploadId } : {}),
       ...(v.slug && v.slug !== category?.slug ? { slug: v.slug } : {}),
       ...(v.sortOrder !== null ? { sortOrder: v.sortOrder } : {}),
     };
     if (category)
-      await update({ variables: { id: category.id, input: { ...common, active: v.active } } });
-    else await create({ variables: { input: common } });
+      await update({
+        variables: {
+          id: category.id,
+          input: fromPos ? common : { ...common, name: v.name, active: v.active },
+        },
+      });
+    else {
+      const { data } = await create({ variables: { input: { ...common, name: v.name } } });
+      if (data) onCreated?.(data.createCategory.id);
+    }
     onClose();
   });
   const { errors, isSubmitting } = form.formState;
@@ -197,13 +279,19 @@ function CategoryDialog({
       failure={failure}
       size="lg"
     >
-      <LocalizedFields
-        name="name"
-        label={t('name')}
-        register={form.register}
-        errors={errors}
-        required
-      />
+      {fromPos && category ? (
+        <LockedValue label={t('name')} hint={tp('categoryNameFromPos')}>
+          {text(category.name)}
+        </LockedValue>
+      ) : (
+        <LocalizedFields
+          name="name"
+          label={t('name')}
+          register={form.register}
+          errors={errors}
+          required
+        />
+      )}
       <LocalizedFields
         name="description"
         label={t('description')}
@@ -240,7 +328,11 @@ function CategoryDialog({
           error={errors.sortOrder?.message}
         />
       </SimpleGrid>
-      {category ? (
+      {category && fromPos ? (
+        <LockedValue label={t('activeLabel')} hint={tp('categoryNameFromPos')}>
+          {category.active ? t('active') : t('inactive')}
+        </LockedValue>
+      ) : category ? (
         <Box>
           <FormSwitch control={form.control} name="active" label={t('activeLabel')} />
         </Box>

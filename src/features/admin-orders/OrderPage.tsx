@@ -2,11 +2,14 @@
 
 import { useMutation, useQuery } from '@apollo/client/react';
 import {
+  Avatar,
   Badge,
   Box,
   Button,
   DataList,
+  Flex,
   Grid,
+  Heading,
   HStack,
   Link,
   Stack,
@@ -16,27 +19,29 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { EmptyText } from '@/components/admin/EmptyText';
 import { InfoRow } from '@/components/admin/InfoRow';
 import { Money } from '@/components/admin/Money';
-import { PageHeader } from '@/components/admin/PageHeader';
 import { PageLoading } from '@/components/admin/PageLoading';
 import { Section } from '@/components/admin/Section';
 import { FormAlert } from '@/components/FormAlert';
 import { TextareaField } from '@/components/form/fields';
 import { NOTIFICATION_PALETTE } from '@/features/admin-notifications/OutboxPage';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
+import { NAV_ICONS } from '@/features/admin-shell/NavIcons';
 import { useCan } from '@/features/admin-shell/use-staff';
 import { useWithCost } from '@/features/admin-shell/use-with-cost';
 import {
   AddOrderNoteDocument,
   OrderDocument,
   type OrderFieldsFragment,
+  type OrderStatus,
   type PaymentFieldsFragment,
 } from '@/graphql/generated/graphql';
+import { isClosedUnsold, stillOwed } from './order-rules';
 import { useDateTime } from '@/lib/format';
 import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts } from '@/lib/form/texts';
@@ -63,25 +68,19 @@ export function OrderPage({ id }: { id: string }) {
   }
   return (
     <Stack gap="6">
-      <PageHeader
-        title={t('orderTitle', { number: order.number })}
-        back={back}
-        badge={
-          <HStack gap="2">
-            <OrderStatusBadge status={order.status} />
-            <PaymentStatusBadge status={order.paymentStatus} />
-          </HStack>
-        }
-        intro={t('publicCode', { code: order.publicCode })}
-        actions={<OrderActions order={order} />}
-      />
-      <Grid templateColumns={{ base: '1fr', lg: '2fr 1fr' }} gap="6" alignItems="start">
-        <Stack gap="6">
+      <OrderHeader order={order} back={back} />
+      <Progress order={order} />
+      <Grid
+        templateColumns={{ base: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }}
+        gap="6"
+        alignItems="start"
+      >
+        <Stack gap="6" minW="0">
           <ItemsSection order={order} withCost={withCost} />
           <PaymentsSection order={order} />
           <NotesSection order={order} />
         </Stack>
-        <Stack gap="6">
+        <Stack gap="6" minW="0">
           <MoneySection order={order} />
           <BuyerSection order={order} />
           <DeliverySection order={order} />
@@ -93,57 +92,253 @@ export function OrderPage({ id }: { id: string }) {
   );
 }
 
+const ACCENT = '#ffc53d';
+
+/** The order's card: number, badges, codes, the total and what is still due, and next steps. */
+function OrderHeader({
+  order,
+  back,
+}: {
+  order: OrderFieldsFragment;
+  back: { href: string; label: string };
+}) {
+  const t = useTranslations('orders');
+  const tc = useTranslations('enums.orderChannel');
+  const dateTime = useDateTime();
+  return (
+    <Stack gap="4">
+      <Link
+        asChild
+        alignSelf="start"
+        fontSize="sm"
+        fontWeight="medium"
+        color="fg.muted"
+        _hover={{ color: 'fg', textDecoration: 'none' }}
+      >
+        <NextLink href={back.href}>← {back.label}</NextLink>
+      </Link>
+      <Box
+        bg="bg"
+        rounded="2xl"
+        borderWidth="1px"
+        borderColor="border.muted"
+        shadow="xs"
+        p={{ base: '5', md: '6' }}
+      >
+        <Flex gap="6" direction={{ base: 'column', md: 'row' }} justify="space-between">
+          <Stack gap="3" minW="0">
+            <HStack gap="3" wrap="wrap">
+              <Heading
+                as="h1"
+                fontSize={{ base: '2xl', md: '3xl' }}
+                fontWeight="black"
+                letterSpacing="-0.02em"
+              >
+                {t('orderTitle', { number: order.number })}
+              </Heading>
+              {order.channel === 'TIKTOK_LIVE' ? (
+                <Badge colorPalette="red" variant="solid" rounded="full" px="2.5">
+                  {tc(order.channel)}
+                </Badge>
+              ) : null}
+            </HStack>
+            <HStack gap="2" wrap="wrap">
+              <OrderStatusBadge status={order.status} />
+              <PaymentStatusBadge status={order.paymentStatus} />
+            </HStack>
+            <HStack gap="4" wrap="wrap" fontSize="sm" color="fg.muted">
+              <Text>{t('publicCode', { code: order.publicCode })}</Text>
+              <Text>{t('placedAt', { when: dateTime(order.createdAt) })}</Text>
+            </HStack>
+          </Stack>
+          <Stack gap="1" textAlign={{ md: 'end' }} flexShrink={0}>
+            <Text
+              fontSize="xs"
+              fontWeight="semibold"
+              color="fg.muted"
+              textTransform="uppercase"
+              letterSpacing="0.1em"
+            >
+              {t('total')}
+            </Text>
+            <Text
+              fontSize={{ base: '2xl', md: '3xl' }}
+              fontWeight="black"
+              letterSpacing="-0.02em"
+              lineHeight="1"
+            >
+              <Money amount={order.total} />
+            </Text>
+            {stillOwed(order) ? (
+              <Text fontSize="sm" color="orange.fg" fontWeight="semibold">
+                {t('due')}: <Money amount={order.amountDue} />
+              </Text>
+            ) : order.paymentStatus === 'PAID' ? (
+              <Text fontSize="sm" color="green.fg" fontWeight="semibold">
+                {t('fullyPaid')}
+              </Text>
+            ) : null}
+          </Stack>
+        </Flex>
+        <Box mt="5" pt="5" borderTopWidth="1px" borderColor="border.muted">
+          <OrderActions order={order} />
+        </Box>
+      </Box>
+    </Stack>
+  );
+}
+
+/** The usual path for this order's delivery method; steps already reached are filled in. */
+function Progress({ order }: { order: OrderFieldsFragment }) {
+  const t = useTranslations('orders');
+  const ts = useTranslations('enums.orderStatus');
+  const path: OrderStatus[] =
+    order.delivery.method === 'PICKUP'
+      ? ['PENDING', 'CONFIRMED', 'PACKED', 'READY_FOR_PICKUP', 'PICKED_UP']
+      : ['PENDING', 'CONFIRMED', 'PACKED', 'SHIPPED', 'DELIVERED'];
+  const reached = new Set<OrderStatus>([order.status, ...order.statusHistory.map((h) => h.to)]);
+  const current = path.indexOf(order.status);
+  const last = Math.max(current, ...path.map((s, i) => (reached.has(s) ? i : -1)));
+  const offPath = current === -1;
+  return (
+    <Box
+      bg="bg"
+      rounded="2xl"
+      borderWidth="1px"
+      borderColor="border.muted"
+      shadow="xs"
+      px={{ base: '4', md: '6' }}
+      py="5"
+    >
+      {offPath ? (
+        <HStack gap="3" mb="4">
+          <OrderStatusBadge status={order.status} />
+          <Text fontSize="sm" color="fg.muted">
+            {t('offPath')}
+          </Text>
+        </HStack>
+      ) : null}
+      <Box as="ol" display="flex" listStyleType="none" m="0" p="0" aria-label={t('progress')}>
+        {path.map((step, i) => {
+          const done = i <= last;
+          const now = i === current;
+          return (
+            <Box
+              as="li"
+              key={step}
+              flex="1"
+              position="relative"
+              textAlign="center"
+              aria-current={now ? 'step' : undefined}
+            >
+              {i > 0 ? (
+                <Box
+                  position="absolute"
+                  top="4"
+                  insetEnd="50%"
+                  w="100%"
+                  h="2px"
+                  bg={done ? 'gray.900' : 'border'}
+                  _dark={{ bg: done ? 'gray.100' : 'border' }}
+                  aria-hidden="true"
+                />
+              ) : null}
+              <Box
+                position="relative"
+                mx="auto"
+                boxSize="8"
+                rounded="full"
+                display="grid"
+                placeItems="center"
+                fontSize="xs"
+                fontWeight="bold"
+                bg={now ? ACCENT : done ? 'gray.900' : 'bg'}
+                color={now ? 'gray.900' : done ? 'white' : 'fg.muted'}
+                borderWidth="2px"
+                borderColor={now ? ACCENT : done ? 'gray.900' : 'border'}
+                shadow={now ? '0 0 0 4px rgb(255 197 61 / 0.3)' : undefined}
+                aria-hidden="true"
+              >
+                {done && !now ? '✓' : i + 1}
+              </Box>
+              <Text
+                mt="2"
+                fontSize={{ base: '2xs', md: 'xs' }}
+                fontWeight={now ? 'bold' : 'medium'}
+                color={done ? 'fg' : 'fg.muted'}
+                px="1"
+              >
+                {ts(step)}
+              </Text>
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
+  );
+}
+
 function ItemsSection({ order, withCost }: { order: OrderFieldsFragment; withCost: boolean }) {
   const t = useTranslations('orders');
   const text = useLocalized();
   const href = useAdminHref();
   return (
-    <Section title={t('items')}>
-      <Table.ScrollArea>
-        <Table.Root size="sm">
-          <Table.Header>
-            <Table.Row>
-              <Table.ColumnHeader>{t('item')}</Table.ColumnHeader>
-              <Table.ColumnHeader>{t('sku')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('unitPrice')}</Table.ColumnHeader>
+    <Section
+      title={t('items')}
+      actions={
+        <Badge rounded="full">
+          {t('itemCount', { n: order.lines.reduce((n, l) => n + l.quantity, 0) })}
+        </Badge>
+      }
+    >
+      <Stack gap="0">
+        {order.lines.map((line, i) => (
+          <Flex
+            key={`${line.variantId}-${i}`}
+            gap="4"
+            py="4"
+            align="center"
+            borderTopWidth={i > 0 ? '1px' : '0'}
+            borderColor="border.muted"
+          >
+            <Box
+              display="grid"
+              placeItems="center"
+              boxSize="12"
+              flexShrink={0}
+              rounded="xl"
+              bg="bg.muted"
+              color="fg.muted"
+              aria-hidden="true"
+            >
+              {NAV_ICONS.catalogue}
+            </Box>
+            <Stack gap="0.5" flex="1" minW="0">
+              <Link asChild fontWeight="semibold">
+                <NextLink href={href(`/catalogue/${line.productId}`)}>
+                  {text(line.productName)}
+                </NextLink>
+              </Link>
+              <Text fontSize="sm" color="fg.muted">
+                {text(line.colourName)} · {sizeLabel(line.size)} · {t('sku')} {line.sku}
+              </Text>
               {withCost ? (
-                <Table.ColumnHeader textAlign="end">{t('unitCost')}</Table.ColumnHeader>
+                <Text fontSize="xs" color="fg.muted">
+                  {t('unitCost')}: <Money amount={line.unitCost} />
+                </Text>
               ) : null}
-              <Table.ColumnHeader textAlign="end">{t('quantity')}</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">{t('lineTotal')}</Table.ColumnHeader>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {order.lines.map((line, i) => (
-              <Table.Row key={`${line.variantId}-${i}`}>
-                <Table.Cell>
-                  <Link asChild>
-                    <NextLink href={href(`/catalogue/${line.productId}`)}>
-                      {text(line.productName)}
-                    </NextLink>
-                  </Link>
-                  <Text fontSize="xs" color="fg.muted">
-                    {text(line.colourName)} · {sizeLabel(line.size)}
-                  </Text>
-                </Table.Cell>
-                <Table.Cell>{line.sku}</Table.Cell>
-                <Table.Cell textAlign="end">
-                  <Money amount={line.unitPrice} />
-                </Table.Cell>
-                {withCost ? (
-                  <Table.Cell textAlign="end">
-                    <Money amount={line.unitCost} />
-                  </Table.Cell>
-                ) : null}
-                <Table.Cell textAlign="end">{line.quantity}</Table.Cell>
-                <Table.Cell textAlign="end">
-                  <Money amount={line.lineTotal} />
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table.Root>
-      </Table.ScrollArea>
+            </Stack>
+            <Stack gap="0" textAlign="end" flexShrink={0}>
+              <Text fontWeight="bold">
+                <Money amount={line.lineTotal} />
+              </Text>
+              <Text fontSize="xs" color="fg.muted">
+                {line.quantity} × <Money amount={line.unitPrice} />
+              </Text>
+            </Stack>
+          </Flex>
+        ))}
+      </Stack>
       {order.customOrder ? (
         <Text mt="3" fontSize="sm">
           <Link asChild>
@@ -162,44 +357,52 @@ function MoneySection({ order }: { order: OrderFieldsFragment }) {
   const t = useTranslations('orders');
   return (
     <Section title={t('money')}>
-      <DataList.Root orientation="horizontal" size="sm">
-        <InfoRow label={t('subtotal')}>
-          <Money amount={order.subtotal} />
-        </InfoRow>
+      <Stack gap="2.5" fontSize="sm">
+        <MoneyLine label={t('subtotal')} amount={order.subtotal} />
         {order.discount > 0 ? (
-          <InfoRow
+          <MoneyLine
             label={
               order.discountCode ? t('discountCode', { code: order.discountCode }) : t('discount')
             }
-          >
-            − <Money amount={order.discount} />
-          </InfoRow>
+            amount={order.discount}
+            minus
+          />
         ) : null}
-        {order.designFee > 0 ? (
-          <InfoRow label={t('designFee')}>
-            <Money amount={order.designFee} />
-          </InfoRow>
-        ) : null}
-        <InfoRow label={t('deliveryFee')}>
-          <Money amount={order.deliveryFee} />
-        </InfoRow>
-        <InfoRow label={<strong>{t('total')}</strong>}>
-          <strong>
+        {order.designFee > 0 ? <MoneyLine label={t('designFee')} amount={order.designFee} /> : null}
+        <MoneyLine label={t('deliveryFee')} amount={order.deliveryFee} />
+        <HStack
+          justify="space-between"
+          pt="3"
+          mt="1"
+          borderTopWidth="1px"
+          borderStyle="dashed"
+          borderColor="border"
+        >
+          <Text fontWeight="bold">{t('total')}</Text>
+          <Text fontWeight="black" fontSize="lg">
             <Money amount={order.total} />
-          </strong>
-        </InfoRow>
-        <InfoRow label={t('amountPaid')}>
-          <Money amount={order.amountPaid} />
-        </InfoRow>
+          </Text>
+        </HStack>
+        <MoneyLine label={t('amountPaid')} amount={order.amountPaid} />
         {order.amountRefunded > 0 ? (
-          <InfoRow label={t('amountRefunded')}>
-            <Money amount={order.amountRefunded} />
-          </InfoRow>
+          <MoneyLine label={t('amountRefunded')} amount={order.amountRefunded} />
         ) : null}
-        <InfoRow label={t('due')}>
-          <Money amount={order.amountDue} />
-        </InfoRow>
-      </DataList.Root>
+        {isClosedUnsold(order.status) ? null : (
+          <HStack
+            justify="space-between"
+            mt="1"
+            px="3"
+            py="2.5"
+            rounded="xl"
+            bg={stillOwed(order) ? 'orange.subtle' : 'green.subtle'}
+            color={stillOwed(order) ? 'orange.fg' : 'green.fg'}
+            fontWeight="bold"
+          >
+            <Text>{t('due')}</Text>
+            <Money amount={order.amountDue} />
+          </HStack>
+        )}
+      </Stack>
     </Section>
   );
 }
@@ -212,19 +415,28 @@ function BuyerSection({ order }: { order: OrderFieldsFragment }) {
   const can = useCan();
   return (
     <Section title={t('buyer')}>
+      <HStack gap="3" mb="4">
+        <Avatar.Root size="md" bg="gray.900" color={ACCENT}>
+          <Avatar.Fallback name={order.customer.name} />
+        </Avatar.Root>
+        <Stack gap="0" minW="0">
+          <Text fontWeight="bold" truncate>
+            {can('customers.view') ? (
+              <Link asChild>
+                <NextLink href={href(`/customers/${order.customerId}`)}>
+                  {order.customer.name}
+                </NextLink>
+              </Link>
+            ) : (
+              order.customer.name
+            )}
+          </Text>
+          <Text fontSize="sm" color="fg.muted">
+            {order.customer.phone}
+          </Text>
+        </Stack>
+      </HStack>
       <DataList.Root size="sm">
-        <InfoRow label={t('name')}>
-          {can('customers.view') ? (
-            <Link asChild>
-              <NextLink href={href(`/customers/${order.customerId}`)}>
-                {order.customer.name}
-              </NextLink>
-            </Link>
-          ) : (
-            order.customer.name
-          )}
-        </InfoRow>
-        <InfoRow label={t('phone')}>{order.customer.phone}</InfoRow>
         {order.customer.email ? <InfoRow label={t('email')}>{order.customer.email}</InfoRow> : null}
         <InfoRow label={t('paymentMethod')}>{tm(order.paymentMethod)}</InfoRow>
         {order.paymentPhone && order.paymentPhone !== order.customer.phone ? (
@@ -477,7 +689,7 @@ function NotesSection({ order }: { order: OrderFieldsFragment }) {
       <Stack gap="4">
         {order.notes.length === 0 ? <EmptyText>{t('empty')}</EmptyText> : null}
         {order.notes.map((n) => (
-          <Box key={n.id} borderLeftWidth="3px" ps="3">
+          <Box key={n.id} bg="bg.subtle" rounded="xl" borderStartStartRadius="sm" px="4" py="3">
             <Text whiteSpace="pre-wrap">{n.text}</Text>
             <Text fontSize="xs" color="fg.muted">
               {dateTime(n.at)}
@@ -510,18 +722,31 @@ function HistorySection({ order }: { order: OrderFieldsFragment }) {
   const dateTime = useDateTime();
   return (
     <Section title={t('history')}>
-      <Stack gap="2" as="ol">
-        {order.statusHistory.map((h, i) => (
-          <Box as="li" key={i} listStyleType="none">
-            <Text fontSize="sm">
-              {h.from ? `${ts(h.from)} → ` : ''}
-              <strong>{ts(h.to)}</strong>
-            </Text>
-            <Text fontSize="xs" color="fg.muted">
-              {dateTime(h.at)} ·{' '}
-              {h.by === 'SYSTEM' || h.by === 'BUYER' ? t(`by.${h.by}`) : t('by.STAFF')}
-            </Text>
-          </Box>
+      <Stack gap="0" as="ol">
+        {[...order.statusHistory].reverse().map((h, i, all) => (
+          <Flex as="li" key={i} listStyleType="none" gap="3">
+            <Stack align="center" gap="0" aria-hidden="true">
+              <Box
+                boxSize="3"
+                mt="1"
+                rounded="full"
+                bg={i === 0 ? ACCENT : 'bg'}
+                borderWidth="2px"
+                borderColor={i === 0 ? ACCENT : 'border.emphasized'}
+              />
+              {i < all.length - 1 ? <Box w="2px" flex="1" bg="border.muted" my="1" /> : null}
+            </Stack>
+            <Box pb="4">
+              <Text fontSize="sm">
+                {h.from ? `${ts(h.from)} → ` : ''}
+                <strong>{ts(h.to)}</strong>
+              </Text>
+              <Text fontSize="xs" color="fg.muted">
+                {dateTime(h.at)} ·{' '}
+                {h.by === 'SYSTEM' || h.by === 'BUYER' ? t(`by.${h.by}`) : t('by.STAFF')}
+              </Text>
+            </Box>
+          </Flex>
         ))}
         {order.cancelReason ? (
           <Text fontSize="sm">{t('cancelReason', { reason: order.cancelReason })}</Text>
@@ -560,5 +785,25 @@ function NotificationsSection({ order }: { order: OrderFieldsFragment }) {
         </Table.Root>
       </Table.ScrollArea>
     </Section>
+  );
+}
+
+function MoneyLine({
+  label,
+  amount,
+  minus,
+}: {
+  label: ReactNode;
+  amount: number;
+  minus?: boolean;
+}) {
+  return (
+    <HStack justify="space-between" gap="3">
+      <Text color="fg.muted">{label}</Text>
+      <Text>
+        {minus ? '− ' : ''}
+        <Money amount={amount} />
+      </Text>
+    </HStack>
   );
 }

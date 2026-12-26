@@ -72,7 +72,13 @@ export function BannersTab() {
       ) : list.length === 0 ? (
         <EmptyText>{t('empty')}</EmptyText>
       ) : (
-        <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+        <Table.ScrollArea
+          borderWidth="1px"
+          borderColor="border.muted"
+          rounded="2xl"
+          bg="bg"
+          shadow="xs"
+        >
           <Table.Root size="sm">
             <Table.Header>
               <Table.Row>
@@ -147,13 +153,7 @@ export function BannersTab() {
   );
 }
 
-export function BannerDialog({
-  banner,
-  onClose,
-}: {
-  banner?: BannerFieldsFragment;
-  onClose: () => void;
-}) {
+function BannerDialog({ banner, onClose }: { banner?: BannerFieldsFragment; onClose: () => void }) {
   const t = useTranslations('content.banners');
   const texts = useFormTexts();
   const client = useApolloClient();

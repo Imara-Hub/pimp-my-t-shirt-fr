@@ -79,7 +79,13 @@ export function SectionsTab() {
       ) : list.length === 0 ? (
         <EmptyText>{t('empty')}</EmptyText>
       ) : (
-        <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+        <Table.ScrollArea
+          borderWidth="1px"
+          borderColor="border.muted"
+          rounded="2xl"
+          bg="bg"
+          shadow="xs"
+        >
           <Table.Root size="sm">
             <Table.Header>
               <Table.Row>

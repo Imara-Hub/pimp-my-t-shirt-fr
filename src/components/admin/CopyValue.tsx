@@ -9,10 +9,13 @@ export function CopyValue({
   copyLabel,
   copiedLabel,
   children,
+  onDark = false,
 }: {
   value: string;
   copyLabel: string;
   copiedLabel: string;
+  /** On a dark card: the button is the brand yellow. */
+  onDark?: boolean;
   /** How the value is shown (a code block, a read-only input). */
   children: ReactNode;
 }) {
@@ -21,7 +24,15 @@ export function CopyValue({
       <HStack gap="2" maxW="xl">
         {children}
         <Clipboard.Trigger asChild>
-          <Button size="sm" variant="outline" flexShrink={0}>
+          <Button
+            size="sm"
+            variant={onDark ? 'solid' : 'outline'}
+            rounded={onDark ? 'full' : undefined}
+            bg={onDark ? '#ffc53d' : undefined}
+            color={onDark ? 'gray.900' : undefined}
+            _hover={onDark ? { bg: '#f5b71f' } : undefined}
+            flexShrink={0}
+          >
             <Clipboard.Indicator copied={copiedLabel}>{copyLabel}</Clipboard.Indicator>
           </Button>
         </Clipboard.Trigger>

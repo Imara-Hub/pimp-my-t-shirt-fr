@@ -112,7 +112,7 @@ describe('featured sections and info pages', () => {
     expect(moved(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
   });
 
-  it('a page section needs its text in both languages; the heading is optional', () => {
+  it('a page section needs its text (typed once, sent for both languages); the heading is optional', () => {
     const page = {
       title: both('Kuhusu', 'About'),
       intro: both(),
@@ -122,15 +122,15 @@ describe('featured sections and info pages', () => {
     expect(
       infoPageSchema(t).parse({ ...page, sections: [{ heading: both(), body: both('a', 'b') }] })
         .sections,
-    ).toEqual([{ heading: null, body: { sw: 'a', en: 'b' } }]);
+    ).toEqual([{ heading: null, body: { sw: 'a', en: 'a' } }]);
     expect(
       issues(
         infoPageSchema(t).safeParse({
           ...page,
-          sections: [{ heading: both(), body: both('a', '') }],
+          sections: [{ heading: both(), body: both('', 'b') }],
         }),
       ),
-    ).toEqual(['sections.0.body.en: required']);
+    ).toEqual(['sections.0.body.sw: required']);
   });
 
   it('review fix: a new page starts empty in both languages (no dashboard-language text in Swahili)', () => {

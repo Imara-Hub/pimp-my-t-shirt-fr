@@ -2,18 +2,12 @@
 
 import { useLocale } from 'next-intl';
 import { useCallback } from 'react';
-import { isLocale } from '@/i18n/locales';
+import { pickText, type Localized } from './pick-text';
 
-export interface Localized {
-  sw: string;
-  en: string;
-}
+export type { Localized };
 
 /** Customer-facing API text is `{ sw, en }`: this picks the current language. */
 export function useLocalized(): (text: Localized | null | undefined) => string {
   const locale = useLocale();
-  return useCallback(
-    (text) => (text ? text[isLocale(locale) ? locale : 'sw'] || text.sw || text.en : ''),
-    [locale],
-  );
+  return useCallback((text) => pickText(text, locale), [locale]);
 }

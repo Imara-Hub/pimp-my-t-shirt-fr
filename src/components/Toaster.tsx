@@ -2,11 +2,16 @@
 
 import { createToaster, Portal, Stack, Toast, Toaster } from '@chakra-ui/react';
 
-export const toaster = createToaster({ placement: 'bottom-end', pauseOnPageIdle: true });
+const toaster = createToaster({ placement: 'bottom-end', pauseOnPageIdle: true });
 
 /** Short "saved" style messages. Errors stay next to the form instead. */
 export function notifySuccess(title: string): void {
   toaster.create({ type: 'success', title, duration: 3000 });
+}
+
+/** A failure after the main step already succeeded (the form has closed or moved on). */
+export function notifyError(title: string, description?: string): void {
+  toaster.create({ type: 'error', title, description, duration: 8000 });
 }
 
 export function AppToaster() {

@@ -1,32 +1,28 @@
 import { z } from 'zod';
 
 /**
- * The secret dashboard path: `/` and then 8 to 64 lower-case letters, digits or dashes. Never
- * `/admin` (the real route folder, which answers 404 when opened directly).
+ * The dashboard access key, in the link `/admin?key=<key>`: 32 to 128 letters, digits, `-` or
+ * `_` (safe in a link without encoding), e.g. `openssl rand -base64 48 | tr '+/' '-_' | tr -d =`.
  */
-export const zAdminPath = z
+const zAdminAccessKey = z
   .string()
-  .regex(/^\/[a-z0-9-]{8,64}$/, 'must be "/" followed by 8-64 of a-z, 0-9 or "-"')
-  .refine((p) => !p.startsWith('/admin'), 'must not start with /admin')
-  .refine(
-    (p) => !['/sw', '/en'].some((l) => p === l || p.startsWith(`${l}-`)),
-    'clashes with a language path',
-  );
+  .regex(/^[A-Za-z0-9_-]{32,128}$/, 'must be 32-128 of A-Z, a-z, 0-9, "-" or "_"');
 
 const zEnv = z.object({
   NEXT_PUBLIC_GRAPHQL_URL: z.url({ protocol: /^https?$/ }).optional(),
-  ADMIN_PATH: zAdminPath,
+  SITE_URL: z.url({ protocol: /^https?$/ }).optional(),
+  ADMIN_ACCESS_KEY: zAdminAccessKey,
 });
 
 /**
- * Throws with every problem listed. Used by next.config.ts. `ADMIN_PATH` is read only while the app
- * runs (src/proxy.ts), so a build (Docker, CI) does not need it.
+ * Throws with every problem listed. Used by next.config.ts. `ADMIN_ACCESS_KEY` is read only while
+ * the app runs (src/proxy.ts), so a build (Docker, CI) does not need it.
  */
 export function checkEnv(
   env: Record<string, string | undefined>,
   { building = false }: { building?: boolean } = {},
 ): void {
-  const parsed = (building ? zEnv.partial({ ADMIN_PATH: true }) : zEnv).safeParse(env);
+  const parsed = (building ? zEnv.partial({ ADMIN_ACCESS_KEY: true }) : zEnv).safeParse(env);
   if (!parsed.success) {
     const problems = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid environment (see .env.example):\n${problems.join('\n')}`);

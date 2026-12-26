@@ -1,16 +1,18 @@
 'use client';
 
 import { useMutation, useQuery } from '@apollo/client/react';
+import { initials } from '@/lib/initials';
 import {
   Badge,
+  Box,
   Button,
   Code,
   Dialog,
   HStack,
   NativeSelect,
   Portal,
+  SimpleGrid,
   Stack,
-  Table,
   Text,
 } from '@chakra-ui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,7 +25,8 @@ import { FormField } from '@/components/FormField';
 import { CopyValue } from '@/components/admin/CopyValue';
 import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { FilterSelect, SelectField } from '@/components/form/fields';
+import { PillFilter } from '@/components/admin/PillFilter';
+import { SelectField } from '@/components/form/fields';
 import { FormDialog } from '@/components/form/FormDialog';
 import { ALL_ROLES } from '@/features/admin-shell/screens';
 import { useStaff } from '@/features/admin-shell/use-staff';
@@ -67,32 +70,43 @@ export function StaffPage() {
   });
   const list = data?.staffMembers;
   return (
-    <Stack gap="4">
+    <Stack gap="5">
       <PageHeader
         title={t('title')}
         intro={t('intro')}
         actions={
-          <Button size="sm" onClick={() => setCreating(true)}>
-            {t('add')}
+          <Button
+            size="sm"
+            rounded="full"
+            bg="#ffc53d"
+            color="gray.900"
+            _hover={{ bg: '#f5b71f' }}
+            onClick={() => setCreating(true)}
+          >
+            + {t('add')}
           </Button>
         }
       />
-      <HStack gap="3" wrap="wrap">
-        <FilterSelect
+      <Stack gap="3">
+        <PillFilter
           label={t('role')}
-          allLabel={t('allRoles')}
           value={role}
           onChange={setRole}
-          options={ALL_ROLES.map((r) => ({ value: r, label: tr(r) }))}
+          options={[
+            { value: '', label: t('allRoles') },
+            ...ALL_ROLES.map((r) => ({ value: r as string, label: tr(r) })),
+          ]}
         />
-        <FilterSelect
+        <PillFilter
           label={t('status')}
-          allLabel={t('allStatuses')}
           value={status}
           onChange={setStatus}
-          options={(['ACTIVE', 'DISABLED'] as const).map((s) => ({ value: s, label: t(s) }))}
+          options={[
+            { value: '', label: t('allStatuses') },
+            ...(['ACTIVE', 'DISABLED'] as const).map((v) => ({ value: v as string, label: t(v) })),
+          ]}
         />
-      </HStack>
+      </Stack>
       <PagedList
         connection={list}
         error={error}
@@ -101,30 +115,15 @@ export function StaffPage() {
         onMore={(after) => fetchMore({ variables: { after } })}
       >
         {(nodes) => (
-          <>
-            <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-              <Table.Root size="sm">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>{t('name')}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('role')}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('status')}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('lastLogin')}</Table.ColumnHeader>
-                    <Table.ColumnHeader />
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {nodes.map((node) => (
-                    <StaffRow
-                      key={node.id}
-                      member={node}
-                      onPassword={(p) => setPassword({ name: node.name, password: p })}
-                    />
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            </Table.ScrollArea>
-          </>
+          <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap="4">
+            {nodes.map((node) => (
+              <StaffCard
+                key={node.id}
+                member={node}
+                onPassword={(p) => setPassword({ name: node.name, password: p })}
+              />
+            ))}
+          </SimpleGrid>
         )}
       </PagedList>
       {creating ? (
@@ -144,7 +143,14 @@ export function StaffPage() {
   );
 }
 
-function StaffRow({
+const ROLE_PALETTE: Record<StaffRole, string> = {
+  OWNER: 'yellow',
+  MANAGER: 'blue',
+  ORDER_STAFF: 'green',
+  PRINT_OPERATOR: 'purple',
+};
+
+function StaffCard({
   member,
   onPassword,
 }: {
@@ -164,20 +170,75 @@ function StaffRow({
   const self = member.id === me.id;
   const active = member.status === 'ACTIVE';
   return (
-    <Table.Row>
-      <Table.Cell>
+    <Stack
+      as="article"
+      aria-label={member.name}
+      gap="4"
+      p="5"
+      rounded="2xl"
+      borderWidth="1px"
+      borderColor={self ? '#ffc53d' : 'border.muted'}
+      bg="bg"
+      shadow="xs"
+      opacity={active ? 1 : 0.75}
+    >
+      <HStack gap="3" align="start">
+        <Box
+          display="grid"
+          placeItems="center"
+          boxSize="12"
+          flexShrink={0}
+          rounded="full"
+          bg={active ? 'gray.900' : 'bg.muted'}
+          color={active ? '#ffc53d' : 'fg.muted'}
+          fontWeight="black"
+          aria-hidden="true"
+        >
+          {initials(member.name)}
+        </Box>
+        <Stack gap="0.5" minW="0" flex="1">
+          <HStack gap="2" wrap="wrap">
+            <Text fontWeight="bold" truncate>
+              {member.name}
+            </Text>
+            {self ? (
+              <Badge size="sm" rounded="full" bg="#ffc53d" color="gray.900">
+                {t('you')}
+              </Badge>
+            ) : null}
+          </HStack>
+          <Text fontSize="sm" color="fg.muted" truncate>
+            {member.email}
+          </Text>
+        </Stack>
+      </HStack>
+      <HStack gap="2" wrap="wrap">
+        <Badge colorPalette={ROLE_PALETTE[member.role]} variant="subtle" rounded="full" px="2.5">
+          {tr(member.role)}
+        </Badge>
+        <Badge
+          colorPalette={active ? 'green' : 'gray'}
+          variant={active ? 'solid' : 'surface'}
+          rounded="full"
+          px="2.5"
+        >
+          {t(member.status)}
+        </Badge>
+        {member.mustChangePassword ? (
+          <Badge colorPalette="orange" variant="subtle" rounded="full" px="2.5">
+            {t('mustChangePassword')}
+          </Badge>
+        ) : null}
+      </HStack>
+      <HStack justify="space-between" fontSize="sm" p="3" rounded="xl" bg="bg.subtle">
+        <Text color="fg.muted">{t('lastLogin')}</Text>
         <Text fontWeight="medium">
-          {member.name} {self ? <Badge size="sm">{t('you')}</Badge> : null}
+          {member.lastLoginAt ? dateTime(member.lastLoginAt) : t('never')}
         </Text>
-        <Text fontSize="xs" color="fg.muted">
-          {member.email}
-        </Text>
-      </Table.Cell>
-      <Table.Cell>
-        {self ? (
-          tr(member.role)
-        ) : (
-          <NativeSelect.Root size="xs" width="auto" disabled={action.pending}>
+      </HStack>
+      {self ? null : (
+        <Stack gap="2" mt="auto">
+          <NativeSelect.Root size="sm" disabled={action.pending}>
             <NativeSelect.Field
               aria-label={t('roleOf', { name: member.name })}
               value={member.role}
@@ -197,59 +258,47 @@ function StaffRow({
             </NativeSelect.Field>
             <NativeSelect.Indicator />
           </NativeSelect.Root>
-        )}
-      </Table.Cell>
-      <Table.Cell>
-        <HStack gap="2" wrap="wrap">
-          <Badge colorPalette={active ? 'green' : 'gray'}>{t(member.status)}</Badge>
-          {member.mustChangePassword ? (
-            <Badge colorPalette="yellow">{t('mustChangePassword')}</Badge>
-          ) : null}
-        </HStack>
-      </Table.Cell>
-      <Table.Cell whiteSpace="nowrap">
-        {member.lastLoginAt ? dateTime(member.lastLoginAt) : t('never')}
-      </Table.Cell>
-      <Table.Cell>
-        {self ? null : (
-          <Stack gap="1" align="end">
-            <HStack gap="2" justify="end">
-              <Button
-                size="xs"
-                variant="outline"
-                loading={action.pending}
-                onClick={() =>
-                  void action.run(async () => {
-                    const { data } = await reset({ variables: { id: member.id } });
-                    if (data) onPassword(data.resetStaffPassword.temporaryPassword);
-                  })
-                }
-              >
-                {t('resetPassword')}
-              </Button>
-              <Button
-                size="xs"
-                variant="outline"
-                colorPalette={active ? 'red' : undefined}
-                loading={action.pending}
-                onClick={() =>
-                  void action.run(
-                    () =>
-                      active
-                        ? disable({ variables: { id: member.id } })
-                        : enable({ variables: { id: member.id } }),
-                    t(active ? 'disabled' : 'enabled', { name: member.name }),
-                  )
-                }
-              >
-                {t(active ? 'disable' : 'enable')}
-              </Button>
-            </HStack>
-            {action.failure ? <FormAlert>{action.failure}</FormAlert> : null}
-          </Stack>
-        )}
-      </Table.Cell>
-    </Table.Row>
+          <HStack gap="2">
+            <Button
+              size="sm"
+              flex="1"
+              rounded="full"
+              variant="outline"
+              loading={action.pending}
+              onClick={() =>
+                void action.run(async () => {
+                  const { data } = await reset({ variables: { id: member.id } });
+                  if (data) onPassword(data.resetStaffPassword.temporaryPassword);
+                })
+              }
+            >
+              {t('resetPassword')}
+            </Button>
+            <Button
+              size="sm"
+              flex="1"
+              rounded="full"
+              variant={active ? 'outline' : 'solid'}
+              colorPalette={active ? 'red' : undefined}
+              bg={active ? undefined : 'gray.900'}
+              loading={action.pending}
+              onClick={() =>
+                void action.run(
+                  () =>
+                    active
+                      ? disable({ variables: { id: member.id } })
+                      : enable({ variables: { id: member.id } }),
+                  t(active ? 'disabled' : 'enabled', { name: member.name }),
+                )
+              }
+            >
+              {t(active ? 'disable' : 'enable')}
+            </Button>
+          </HStack>
+          {action.failure ? <FormAlert>{action.failure}</FormAlert> : null}
+        </Stack>
+      )}
+    </Stack>
   );
 }
 
@@ -326,11 +375,16 @@ function TemporaryPasswordDialog({
   const t = useTranslations('staff.password');
   const tu = useTranslations('ui');
   return (
-    <Dialog.Root open onOpenChange={(e) => (e.open ? undefined : onClose())} role="alertdialog">
+    <Dialog.Root
+      open
+      onOpenChange={(e) => (e.open ? undefined : onClose())}
+      role="alertdialog"
+      placement="center"
+    >
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content>
+          <Dialog.Content rounded="2xl">
             <Dialog.Header>
               <Dialog.Title>{t('title', { name })}</Dialog.Title>
             </Dialog.Header>
@@ -346,7 +400,9 @@ function TemporaryPasswordDialog({
               </Stack>
             </Dialog.Body>
             <Dialog.Footer>
-              <Button onClick={onClose}>{tu('close')}</Button>
+              <Button rounded="full" onClick={onClose}>
+                {tu('close')}
+              </Button>
             </Dialog.Footer>
           </Dialog.Content>
         </Dialog.Positioner>

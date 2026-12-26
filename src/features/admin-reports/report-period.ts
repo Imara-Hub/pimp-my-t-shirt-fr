@@ -1,7 +1,7 @@
 import { addDays, shopToday } from '@/lib/shop-dates';
 
 /** The most days in one report (the API's limit). */
-export const MAX_REPORT_DAYS = 366;
+const MAX_REPORT_DAYS = 366;
 
 /** What the screen shows: the first and the last day, both included. */
 export interface PickedPeriod {

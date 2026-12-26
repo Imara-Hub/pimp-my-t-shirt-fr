@@ -1,0 +1,28 @@
+fragment PosSyncStatusFields on PosSyncStatus {
+  connected
+  lastSyncedAt
+  lastAttemptAt
+  lastError
+  linkedProducts
+  pendingCalls
+  failedCalls
+}
+
+query PosSyncStatus {
+  posSyncStatus {
+    ...PosSyncStatusFields
+  }
+}
+
+mutation SyncFromPos {
+  syncFromPos {
+    result {
+      products
+      created
+      failed
+    }
+    status {
+      ...PosSyncStatusFields
+    }
+  }
+}

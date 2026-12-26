@@ -1,7 +1,19 @@
 'use client';
 
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
-import { Box, Button, FileUpload, HStack, Image, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  FileUpload,
+  Flex,
+  Grid,
+  HStack,
+  Image,
+  Link,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -37,55 +49,117 @@ export function SettingsPage() {
       {!settings ? (
         <QueryState error={error} onRetry={() => void refetch()} />
       ) : (
-        <>
-          <LogoSection settings={settings} />
-          <SettingsForm settings={settings} />
-        </>
+        <Grid templateColumns={{ base: '1fr', lg: '220px 1fr' }} gap="6" alignItems="start">
+          <SettingsNav />
+          <Stack gap="6" minW="0">
+            <LogoSection settings={settings} />
+            <SettingsForm settings={settings} />
+          </Stack>
+        </Grid>
       )}
     </Stack>
   );
 }
 
-function LogoSection({ settings }: { settings: ShopSettingsFieldsFragment }) {
+const PARTS = ['logo', 'shop', 'pickup', 'orders', 'pod', 'delivery'] as const;
+
+/** Links to each settings card (sticky beside them on wide screens). */
+function SettingsNav() {
+  const t = useTranslations('settings');
+  return (
+    <Box
+      as="nav"
+      aria-label={t('parts')}
+      position={{ lg: 'sticky' }}
+      top={{ lg: '24' }}
+      p="2"
+      rounded="2xl"
+      borderWidth="1px"
+      borderColor="border.muted"
+      bg="bg"
+      shadow="xs"
+      overflowX={{ base: 'auto', lg: 'visible' }}
+    >
+      <Flex direction={{ base: 'row', lg: 'column' }} gap="1">
+        {PARTS.map((part) => (
+          <Link
+            key={part}
+            href={`#settings-${part}`}
+            px="3"
+            py="2"
+            rounded="xl"
+            fontSize="sm"
+            fontWeight="medium"
+            color="fg.muted"
+            whiteSpace="nowrap"
+            textDecoration="none"
+            _hover={{ bg: 'bg.muted', color: 'fg' }}
+          >
+            {t(`part.${part}`)}
+          </Link>
+        ))}
+      </Flex>
+    </Box>
+  );
+}
+
+export function LogoSection({ settings }: { settings: ShopSettingsFieldsFragment }) {
   const t = useTranslations('settings.logo');
   const client = useApolloClient();
   const [update] = useMutation(UpdateShopSettingsDocument);
   const action = useApiAction();
+  // The upload box keeps the file it was given and refuses the same file again (e.g. after a failed
+  // upload or removing the logo): a fresh box per pick.
+  const [picker, setPicker] = useState(0);
   const setLogo = (file: File) =>
     void action.run(async () => {
       const upload = await uploadImage(client, file, 'SHOP_LOGO');
       await update({ variables: { input: { logoUploadId: upload.id } } });
     }, t('saved'));
   return (
-    <Section title={t('title')}>
+    <Section id="settings-logo" title={t('title')}>
       <Stack gap="3">
-        <HStack gap="4" align="center">
+        <HStack gap="5" align="center">
           {settings.logoThumbnailUrl ? (
             <Image
               src={settings.logoThumbnailUrl}
               alt={t('alt')}
-              boxSize="20"
+              boxSize="24"
               objectFit="contain"
               borderWidth="1px"
-              rounded="md"
-              bg="bg"
+              borderColor="border.muted"
+              rounded="2xl"
+              bg="bg.subtle"
+              p="2"
             />
           ) : (
-            <Box boxSize="20" rounded="md" bg="bg.muted" />
+            <Box
+              boxSize="24"
+              rounded="2xl"
+              borderWidth="2px"
+              borderStyle="dashed"
+              borderColor="border"
+              bg="bg.subtle"
+            />
           )}
           <Stack gap="2">
             <FileUpload.Root
               accept={[...IMAGE_TYPES]}
               maxFiles={1}
               disabled={action.pending}
-              onFileAccept={(e) => e.files[0] && setLogo(e.files[0])}
-              onFileReject={() =>
-                void action.run(() => Promise.reject(new ApiError('INVALID_FILE_TYPE')))
-              }
+              key={picker}
+              onFileAccept={(e) => {
+                setPicker((n) => n + 1);
+                if (e.files[0]) setLogo(e.files[0]);
+              }}
+              onFileReject={() => {
+                setPicker((n) => n + 1);
+                void action.run(() => Promise.reject(new ApiError('INVALID_FILE_TYPE')));
+              }}
             >
               <FileUpload.HiddenInput aria-label={t('upload')} />
               <FileUpload.Trigger asChild>
-                <Button size="sm" variant="outline" loading={action.pending}>
+                <Button size="sm" rounded="full" variant="outline" loading={action.pending}>
                   {t(settings.logoUploadId ? 'replace' : 'upload')}
                 </Button>
               </FileUpload.Trigger>
@@ -94,6 +168,7 @@ function LogoSection({ settings }: { settings: ShopSettingsFieldsFragment }) {
               <Button
                 size="sm"
                 variant="ghost"
+                rounded="full"
                 colorPalette="red"
                 disabled={action.pending}
                 onClick={() =>
@@ -138,13 +213,13 @@ function SettingsForm({ settings }: { settings: ShopSettingsFieldsFragment }) {
       setSavedAt(data.updateShopSettings.updatedAt);
     }
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const { register, control } = form;
   return (
     <form onSubmit={submit} noValidate>
       <Stack gap="6">
         {failure ? <FormAlert>{failure}</FormAlert> : null}
-        <Section title={t('shop')}>
+        <Section id="settings-shop" title={t('shop')}>
           <Stack gap="4">
             <LocalizedFields
               name="name"
@@ -188,9 +263,11 @@ function SettingsForm({ settings }: { settings: ShopSettingsFieldsFragment }) {
             </SimpleGrid>
           </Stack>
         </Section>
-        <Section title={t('pickup')}>
+        <Section id="settings-pickup" title={t('pickup')}>
           <Stack gap="4">
-            <FormSwitch control={control} name="pickupEnabled" label={t('pickupEnabled')} />
+            <Box p="4" rounded="xl" bg="bg.subtle">
+              <FormSwitch control={control} name="pickupEnabled" label={t('pickupEnabled')} />
+            </Box>
             <LocalizedFields
               name="pickupAddress"
               label={t('pickupAddress')}
@@ -200,7 +277,7 @@ function SettingsForm({ settings }: { settings: ShopSettingsFieldsFragment }) {
             />
           </Stack>
         </Section>
-        <Section title={t('ordersTitle')}>
+        <Section id="settings-orders" title={t('ordersTitle')}>
           <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
             <FormField
               {...register('holdMinutes')}
@@ -228,13 +305,15 @@ function SettingsForm({ settings }: { settings: ShopSettingsFieldsFragment }) {
             />
           </SimpleGrid>
         </Section>
-        <Section title={t('payOnDelivery')}>
+        <Section id="settings-pod" title={t('payOnDelivery')}>
           <Stack gap="4">
-            <FormSwitch
-              control={control}
-              name="payOnDeliveryEnabled"
-              label={t('payOnDeliveryEnabled')}
-            />
+            <Box p="4" rounded="xl" bg="bg.subtle">
+              <FormSwitch
+                control={control}
+                name="payOnDeliveryEnabled"
+                label={t('payOnDeliveryEnabled')}
+              />
+            </Box>
             <FormField
               {...register('payOnDeliveryMaxAmount')}
               label={t('payOnDeliveryMaxAmount')}
@@ -244,7 +323,7 @@ function SettingsForm({ settings }: { settings: ShopSettingsFieldsFragment }) {
             />
           </Stack>
         </Section>
-        <Section title={t('delivery')}>
+        <Section id="settings-delivery" title={t('delivery')}>
           <FormField
             {...register('freeDeliveryMinAmount')}
             label={t('freeDeliveryMinAmount')}
@@ -253,13 +332,43 @@ function SettingsForm({ settings }: { settings: ShopSettingsFieldsFragment }) {
             error={errors.freeDeliveryMinAmount?.message}
           />
         </Section>
-        <HStack gap="4">
-          <Button type="submit" loading={isSubmitting}>
+        {/* Stays in view at the bottom while scrolling, and says when there is something to save. */}
+        <HStack
+          position="sticky"
+          bottom="4"
+          zIndex="docked"
+          gap="4"
+          justify="space-between"
+          wrap="wrap"
+          ps="5"
+          pe="2"
+          py="2"
+          rounded="full"
+          bg="gray.900"
+          color="white"
+          shadow="lg"
+        >
+          <HStack gap="2.5">
+            <Box
+              boxSize="2.5"
+              rounded="full"
+              bg={isDirty ? '#ffc53d' : 'green.400'}
+              aria-hidden="true"
+            />
+            <Text fontSize="sm" fontWeight="medium">
+              {isDirty ? t('unsaved') : t('updatedAt', { at: dateTime(savedAt) })}
+            </Text>
+          </HStack>
+          <Button
+            type="submit"
+            rounded="full"
+            bg="#ffc53d"
+            color="gray.900"
+            _hover={{ bg: '#f5b71f' }}
+            loading={isSubmitting}
+          >
             {t('save')}
           </Button>
-          <Text fontSize="sm" color="fg.muted">
-            {t('updatedAt', { at: dateTime(savedAt) })}
-          </Text>
         </HStack>
       </Stack>
     </form>

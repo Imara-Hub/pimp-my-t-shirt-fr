@@ -52,6 +52,9 @@ export function ColourPhotos({
   const [setPhotos] = useMutation(SetColourPhotosDocument);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // The upload box keeps every file picked and reports them all on each pick: a fresh box per pick
+  // sends only the new files (otherwise the second pick uploads the first photo again).
+  const [picker, setPicker] = useState(0);
   const ids = colour.photos.map((p) => p.uploadId);
 
   const save = async (uploadIds: string[], done?: string, keepFailure = false) => {
@@ -161,11 +164,18 @@ export function ColourPhotos({
       </Wrap>
       {editable && ids.length < MAX_PHOTOS ? (
         <FileUpload.Root
+          key={picker}
           accept={[...IMAGE_TYPES]}
           maxFiles={MAX_PHOTOS - ids.length}
           disabled={busy}
-          onFileAccept={(e) => void add(e.files)}
-          onFileReject={() => setFailure(errorText(new ApiError('INVALID_FILE_TYPE')))}
+          onFileAccept={(e) => {
+            setPicker((n) => n + 1);
+            void add(e.files);
+          }}
+          onFileReject={() => {
+            setPicker((n) => n + 1);
+            setFailure(errorText(new ApiError('INVALID_FILE_TYPE')));
+          }}
         >
           <FileUpload.HiddenInput aria-label={t('upload')} />
           <FileUpload.Trigger asChild>

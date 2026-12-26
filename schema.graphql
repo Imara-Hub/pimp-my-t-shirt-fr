@@ -147,6 +147,11 @@ enum CartIssueCode {
   DELIVERY_UNAVAILABLE
 
   """
+  The cart's discount code can no longer be used: see discountRefusal. Remove it to check out.
+  """
+  DISCOUNT_UNAVAILABLE
+
+  """
   Fewer left at the live price than asked for: see quantityLeft (0 = sold out).
   """
   LIVE_SOLD_OUT
@@ -238,7 +243,15 @@ type CartQuote {
 
 """A product as staff see it, in any status."""
 type CatalogueProduct {
-  category: Category!
+  """
+  Null for a product the POS sync made that is not placed in a category yet (it cannot be published).
+  """
+  category: Category
+
+  """
+  A POS product: its category is the online one of its POS category (POS_MANAGED here).
+  """
+  categoryFromPos: Boolean!
 
   """Every colour, including those with nothing on sale."""
   colours: [ProductColour!]!
@@ -250,6 +263,16 @@ type CatalogueProduct {
   name: LocalizedText!
 
   """
+  Set when it comes from the POS: name, price, cost, sizes, colours and stock are changed there (POS_MANAGED here).
+  """
+  pos: PosProductLink
+
+  """
+  True while the POS has it off sale (or its plain shirt): the storefront shows it as not available.
+  """
+  posOffSale: Boolean!
+
+  """
   Earlier slugs, newest first. They still open the product and are never given to another one.
   """
   previousSlugs: [String!]!
@@ -259,6 +282,14 @@ type CatalogueProduct {
 
   """Lowest and highest price of the active variants; null without any."""
   priceRange: PriceRange
+
+  """
+  A printed-on-demand design: the plain POS shirt it is printed on (its sizes, colours and stock).
+  """
+  printBase: CatalogueProduct
+
+  """A printed design's price is its plain shirt's POS price + this (TZS)."""
+  printFee: Int
   publishedAt: DateTime
   sizes: [ShirtSize!]!
   slug: String!
@@ -301,8 +332,13 @@ type CatalogueVariant {
   """This variant's own low-stock threshold; null uses the shop setting."""
   lowStockThresholdOverride: Int
 
-  """On the shelf for online sales."""
+  """On the shelf: the POS's stock when it comes from the POS."""
   onHand: Int!
+
+  """
+  The POS SKU it sells (for a printed design, the plain shirt's). Null when not from the POS.
+  """
+  posSku: String
 
   """The price buyers pay: the override, or the product's price."""
   price: Int!
@@ -328,6 +364,11 @@ type Category {
 
   """A short line for the category tile and page header."""
   description: LocalizedText
+
+  """
+  A POS category: its name and on/off come from the POS (POS_MANAGED here); picture, description, slug and order are set here.
+  """
+  fromPos: Boolean!
   id: ID!
 
   """WebP, up to 400 px."""
@@ -462,6 +503,27 @@ input CreateLiveSessionInput {
   products: [LiveSessionProductInput!]!
   startsAt: DateTime
   title: LocalizedTextInput!
+}
+
+"""
+A printed-on-demand design, printed on a plain POS shirt when ordered: it has the shirt's sizes, colours
+and stock, and costs the shirt's POS price + printFee.
+"""
+input CreatePrintedProductInput {
+  """The plain POS shirt (a product with `pos`)."""
+  baseProductId: ID!
+  categoryId: ID
+
+  """Must be more than the price."""
+  compareAtPrice: Int
+  description: LocalizedTextInput
+  name: LocalizedTextInput!
+
+  """TZS added to the shirt's price."""
+  printFee: Int!
+
+  """Made from the English name when left out."""
+  slug: String
 }
 
 input CreateProductInput {
@@ -1294,6 +1356,8 @@ type Mutation {
   confirmOrderPhone(code: String!, publicCode: String!): PublicOrder!
   createBanner(input: CreateBannerInput!): Banner!
   createCart: NewCart!
+
+  """POS_MANAGED while the POS is connected: categories come from it."""
   createCategory(input: CreateCategoryInput!): Category!
 
   """Audited as delivery_zone.create."""
@@ -1302,7 +1366,12 @@ type Mutation {
   createHomeSection(input: CreateHomeSectionInput!): HomeSection!
   createLiveSession(input: CreateLiveSessionInput!): LiveSession!
 
-  """Starts as DRAFT."""
+  """A printed-on-demand design on a plain POS shirt. Starts as DRAFT."""
+  createPrintedProduct(input: CreatePrintedProductInput!): CatalogueProduct!
+
+  """
+  Starts as DRAFT. POS_MANAGED when the POS is connected: products come from it.
+  """
   createProduct(input: CreateProductInput!): CatalogueProduct!
   createStaff(input: CreateStaffInput!): StaffWithTemporaryPassword!
   deleteBanner(id: ID!): Boolean!
@@ -1335,6 +1404,11 @@ type Mutation {
   Checkout. Reserves the stock for the shop's hold time (10 minutes by default).
   """
   placeOrder(input: PlaceOrderInput!): PlacedOrder!
+
+  """
+  Publishes every draft that is complete (as setProductStatus checks), each audited; lists the drafts left.
+  """
+  publishReadyProducts: PublishReadyResult!
 
   """
   Price, design fee and preview; a new quote cancels an earlier approval. QUOTE_LOCKED once paid.
@@ -1437,7 +1511,16 @@ type Mutation {
 
   """Send a design to be quoted. Limited to 20 per 10 minutes per IP."""
   submitCustomOrder(input: SubmitCustomOrderInput!): PublicCustomOrder!
+
+  """
+  Reads the POS now instead of waiting for the next sync. POS_UNAVAILABLE (details.reason) if it cannot.
+  """
+  syncFromPos: PosSyncNow!
   updateBanner(id: ID!, input: UpdateBannerInput!): Banner!
+
+  """
+  For a POS category (fromPos), name and active are POS_MANAGED when changed.
+  """
   updateCategory(id: ID!, input: UpdateCategoryInput!): Category!
 
   """
@@ -1913,6 +1996,81 @@ type PlacedOrder {
   paymentStarted: Boolean!
 }
 
+"""
+Where a product comes from in the POS. Name, price, cost, sizes, colours and stock are changed there.
+"""
+type PosProductLink {
+  """e.g. RN1"""
+  code: String!
+
+  """The POS name (the product's name in both languages)."""
+  name: String!
+
+  """False: switched off (or unpriced) in the POS, so off sale here too."""
+  onSale: Boolean!
+
+  """The last time the sync read it."""
+  syncedAt: DateTime!
+
+  """e.g. ROUND_NECK, OVERSIZED"""
+  type: String!
+}
+
+type PosSyncNow {
+  """Null when another server was syncing at that moment."""
+  result: PosSyncResult
+  status: PosSyncStatus!
+}
+
+type PosSyncResult {
+  """New POS products made here, as drafts."""
+  created: Int!
+
+  """Products that could not be updated; they are read again next time."""
+  failed: Int!
+
+  """
+  POS products and variants read (changed ones only, except on the first read).
+  """
+  products: Int!
+
+  """POS products not made yet because they have no price in the POS."""
+  skipped: Int!
+  variants: Int!
+}
+
+"""
+How the link to the shop's POS is doing. Products, prices and stock come from the POS every 30 seconds.
+"""
+type PosSyncStatus {
+  """
+  False: POS_API_URL is not set, so the catalogue is managed here by hand.
+  """
+  connected: Boolean!
+
+  """
+  Steps the POS refused (e.g. a hold that ran out after the till sold its shirts): check the stock in the POS.
+  """
+  failedCalls: Int!
+  lastAttemptAt: DateTime
+
+  """
+  Why the last read failed; null after a good one. The shop keeps its last copy meanwhile.
+  """
+  lastError: String
+
+  """The last good read of the POS."""
+  lastSyncedAt: DateTime
+
+  """Online products that come from the POS."""
+  linkedProducts: Int!
+
+  """
+  Steps of online orders (confirm, sell, release, return) waiting to reach the POS.
+  """
+  pendingCalls: Int!
+}
+
 type PriceRange {
   max: Int!
   min: Int!
@@ -1947,9 +2105,14 @@ type Product {
   description: LocalizedText
   id: ID!
 
-  """At least one size in stock."""
+  """At least one size in stock. False when not on sale."""
   inStock: Boolean!
   name: LocalizedText!
+
+  """
+  False: not available now (off sale in the shop). Shown, but it cannot be bought.
+  """
+  onSale: Boolean!
 
   """The lowest price of its variants ("from" price)."""
   price: Int!
@@ -2148,6 +2311,19 @@ type PublicOrderLine {
   unitPrice: Int!
 }
 
+type PublishReadyResult {
+  published: Int!
+
+  """Drafts that cannot be published yet."""
+  skipped: [PublishReadySkip!]!
+}
+
+type PublishReadySkip {
+  """What it lacks: activeCategory, activeVariant, photo, posOnSale."""
+  missing: [String!]!
+  product: CatalogueProduct!
+}
+
 type Query {
   """Newest first. `from` is inclusive, `to` exclusive."""
   auditLog(action: String, actorId: ID, after: String, entityId: String, entityType: String, first: Int = 20, from: DateTime, to: DateTime): AuditEntryConnection!
@@ -2253,6 +2429,7 @@ type Query {
   Payments whose money must go back (paid twice, paid a closed order, wrong amount, currency or reference).
   """
   paymentIssues(after: String, first: Int = 20): PaymentConnection!
+  posSyncStatus: PosSyncStatus!
 
   """
   A published product by its current or an old slug. Null if there is none.
@@ -2719,6 +2896,11 @@ enum StockMovementType {
   Left the shelf: shipped, picked up or printing started (on hand and reserved go down).
   """
   COMMIT
+
+  """
+  What changed in the POS (a till sale, a delivery, a print order), applied here by the sync.
+  """
+  POS_SYNC
   RECEIVE
 
   """A hold given back, e.g. expired or cancelled (reserved goes down)."""
@@ -2883,7 +3065,8 @@ input UpdateProductColourInput {
 }
 
 """
-Leave a field out to keep it. Null clears description, compareAtPrice or cost.
+Leave a field out to keep it. Null clears description, compareAtPrice or cost. For a product from the POS,
+name, price and cost are POS_MANAGED; for a printed design, price and cost are (change printFee).
 """
 input UpdateProductInput {
   categoryId: ID
@@ -2892,6 +3075,9 @@ input UpdateProductInput {
   description: LocalizedTextInput
   name: LocalizedTextInput
   price: Int
+
+  """Printed designs only: TZS added to the plain shirt's price."""
+  printFee: Int
 
   """The old slug keeps opening the product."""
   slug: String

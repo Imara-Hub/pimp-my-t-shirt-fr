@@ -21,13 +21,25 @@ export function PageHeader({
   return (
     <Stack gap="2" mb="6">
       {back ? (
-        <Link asChild fontSize="sm" color="fg.muted" alignSelf="start">
+        <Link
+          asChild
+          fontSize="sm"
+          fontWeight="medium"
+          color="fg.muted"
+          alignSelf="start"
+          _hover={{ color: 'fg', textDecoration: 'none' }}
+        >
           <NextLink href={back.href}>← {back.label}</NextLink>
         </Link>
       ) : null}
       <Flex gap="4" align="center" wrap="wrap">
         <HStack gap="3" wrap="wrap">
-          <Heading as="h1" size="xl">
+          <Heading
+            as="h1"
+            fontSize={{ base: '2xl', md: '3xl' }}
+            fontWeight="black"
+            letterSpacing="-0.02em"
+          >
             {title}
           </Heading>
           {badge}

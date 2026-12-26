@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
-import { Button, HStack, Stack } from '@chakra-ui/react';
+import { Button, HStack, Stack, Text } from '@chakra-ui/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormAlert } from '@/components/FormAlert';
@@ -49,30 +49,48 @@ export function OrderActions({ order }: { order: OrderFieldsFragment }) {
   };
 
   return (
-    <Stack gap="2" align="end">
-      <HStack gap="2" wrap="wrap" justify="end">
+    <Stack gap="3">
+      <HStack gap="2" wrap="wrap">
+        {moves.length > 0 || canCollect(order) ? (
+          <Text fontSize="sm" fontWeight="semibold" color="fg.muted" me="1">
+            {t('next')}
+          </Text>
+        ) : null}
         {moves.map((to) => (
-          <Button key={to} size="sm" loading={action.pending} onClick={() => go(to)}>
+          <Button
+            key={to}
+            size="sm"
+            rounded="full"
+            px="4"
+            loading={action.pending}
+            onClick={() => go(to)}
+          >
             {t(`to.${to}`)}
           </Button>
         ))}
         {canCollect(order) ? (
-          <Button size="sm" variant="outline" onClick={() => setOpen('collect')}>
+          <Button size="sm" rounded="full" variant="outline" onClick={() => setOpen('collect')}>
             {t('collect')}
           </Button>
         ) : null}
         {order.paymentStatus === 'REFUND_DUE' && can('orders.refund') ? (
-          <Button size="sm" variant="outline" onClick={() => setOpen('refund')}>
+          <Button size="sm" rounded="full" variant="outline" onClick={() => setOpen('refund')}>
             {t('refund')}
           </Button>
         ) : null}
         {restock ? (
-          <Button size="sm" variant="outline" onClick={() => setOpen('restock')}>
+          <Button size="sm" rounded="full" variant="outline" onClick={() => setOpen('restock')}>
             {t('restock')}
           </Button>
         ) : null}
         {canCancel(order.status) && can('orders.manage') ? (
-          <Button size="sm" variant="outline" colorPalette="red" onClick={() => setOpen('cancel')}>
+          <Button
+            size="sm"
+            rounded="full"
+            variant="outline"
+            colorPalette="red"
+            onClick={() => setOpen('cancel')}
+          >
             {t('cancel')}
           </Button>
         ) : null}

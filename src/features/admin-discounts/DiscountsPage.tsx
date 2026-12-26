@@ -1,10 +1,10 @@
 'use client';
 
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Badge, Button, HStack, SimpleGrid, Stack, Table, Text } from '@chakra-ui/react';
+import { Badge, Box, Button, HStack, Progress, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 import { FormAlert } from '@/components/FormAlert';
@@ -12,7 +12,9 @@ import { FormField } from '@/components/FormField';
 import { Money } from '@/components/admin/Money';
 import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { FilterSelect, FormSwitch, SelectField } from '@/components/form/fields';
+import { PillFilter } from '@/components/admin/PillFilter';
+import { FormSwitch, SelectField } from '@/components/form/fields';
+import { notifySuccess } from '@/components/Toaster';
 import { FormDialog } from '@/components/form/FormDialog';
 import {
   CreateDiscountCodeDocument,
@@ -31,34 +33,42 @@ import {
   type DiscountValues,
 } from './discount-form';
 
+const FILTERS = ['', 'yes', 'no'] as const;
+
 /** Discount codes, newest first (MANAGER). Codes are never deleted: switch them off. */
 export function DiscountsPage() {
   const t = useTranslations('discounts');
-  const [active, setActive] = useState('');
+  const [active, setActive] = useState<(typeof FILTERS)[number]>('');
   const [editing, setEditing] = useState<DiscountFieldsFragment | 'new' | null>(null);
   const { data, error, refetch, fetchMore } = useQuery(DiscountCodesDocument, {
     variables: { first: 20, active: active === '' ? undefined : active === 'yes' },
   });
   return (
-    <Stack gap="4">
+    <Stack gap="5">
       <PageHeader
         title={t('title')}
         intro={t('intro')}
         actions={
-          <Button size="sm" onClick={() => setEditing('new')}>
-            {t('add')}
+          <Button
+            size="sm"
+            rounded="full"
+            bg="#ffc53d"
+            color="gray.900"
+            _hover={{ bg: '#f5b71f' }}
+            onClick={() => setEditing('new')}
+          >
+            + {t('add')}
           </Button>
         }
       />
-      <FilterSelect
+      <PillFilter
         label={t('status')}
-        allLabel={t('allStatuses')}
         value={active}
         onChange={setActive}
-        options={[
-          { value: 'yes', label: t('on') },
-          { value: 'no', label: t('off') },
-        ]}
+        options={FILTERS.map((f) => ({
+          value: f,
+          label: t(f === '' ? 'allStatuses' : f === 'yes' ? 'on' : 'off'),
+        }))}
       />
       <PagedList
         connection={data?.discountCodes}
@@ -68,26 +78,11 @@ export function DiscountsPage() {
         onMore={(after) => fetchMore({ variables: { after } })}
       >
         {(codes) => (
-          <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-            <Table.Root size="sm">
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>{t('code')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('discount')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('dates')}</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">{t('minOrder')}</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">{t('uses')}</Table.ColumnHeader>
-                  <Table.ColumnHeader>{t('status')}</Table.ColumnHeader>
-                  <Table.ColumnHeader />
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {codes.map((d) => (
-                  <DiscountRow key={d.id} discount={d} onEdit={() => setEditing(d)} />
-                ))}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
+          <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap="4">
+            {codes.map((d) => (
+              <DiscountCard key={d.id} discount={d} onEdit={() => setEditing(d)} />
+            ))}
+          </SimpleGrid>
         )}
       </PagedList>
       {editing ? (
@@ -105,7 +100,26 @@ function DiscountValue({ discount }: { discount: Pick<DiscountFieldsFragment, 't
   return discount.type === 'PERCENT' ? <>{discount.value} %</> : <Money amount={discount.value} />;
 }
 
-function DiscountRow({
+type CodeState = 'live' | 'scheduled' | 'expired' | 'usedUp' | 'off';
+
+const STATE_PALETTE: Record<CodeState, string> = {
+  live: 'green',
+  scheduled: 'blue',
+  expired: 'orange',
+  usedUp: 'purple',
+  off: 'gray',
+};
+
+/** What a buyer would meet right now, from the switch, the dates and the uses the API gives. */
+function codeState(d: DiscountFieldsFragment, now: number): CodeState {
+  if (!d.active) return 'off';
+  if (d.startsAt && Date.parse(d.startsAt) > now) return 'scheduled';
+  if (d.endsAt && Date.parse(d.endsAt) <= now) return 'expired';
+  if (d.maxUses !== null && d.uses >= d.maxUses) return 'usedUp';
+  return 'live';
+}
+
+function DiscountCard({
   discount: d,
   onEdit,
 }: {
@@ -116,71 +130,180 @@ function DiscountRow({
   const dateTime = useDateTime();
   const [update] = useMutation(UpdateDiscountCodeDocument);
   const action = useApiAction();
+  const [now] = useState(() => Date.now());
+  const state = codeState(d, now);
+  const dim = state !== 'live';
+  const copy = () => {
+    void navigator.clipboard
+      ?.writeText(d.code)
+      .then(() => notifySuccess(t('copied', { code: d.code })));
+  };
   return (
-    <Table.Row verticalAlign="top">
-      <Table.Cell>
-        <Text fontFamily="mono" fontWeight="medium">
-          {d.code}
-        </Text>
+    <Stack
+      as="article"
+      aria-label={d.code}
+      gap="0"
+      rounded="2xl"
+      borderWidth="1px"
+      borderColor="border.muted"
+      bg="bg"
+      shadow="xs"
+      overflow="hidden"
+      transition="box-shadow 0.2s, transform 0.2s"
+      _hover={{ shadow: 'md', transform: 'translateY(-2px)' }}
+    >
+      <Box
+        position="relative"
+        px="5"
+        pt="5"
+        pb="6"
+        bg={dim ? 'gray.700' : 'gray.900'}
+        color="white"
+      >
+        <HStack justify="space-between" align="start" gap="3">
+          <Stack gap="0">
+            <Text
+              fontSize="3xl"
+              fontWeight="black"
+              letterSpacing="-0.03em"
+              lineHeight="1"
+              color={dim ? 'gray.200' : '#ffc53d'}
+            >
+              <DiscountValue discount={d} />
+            </Text>
+            <Text fontSize="xs" color="gray.300" mt="1">
+              {t('offItems')}
+            </Text>
+          </Stack>
+          <Badge
+            colorPalette={STATE_PALETTE[state]}
+            variant={state === 'off' ? 'surface' : 'solid'}
+            rounded="full"
+            px="2.5"
+          >
+            {t(`state.${state}`)}
+          </Badge>
+        </HStack>
+        {/* Ticket notches and the tear line. */}
+        <Box
+          aria-hidden="true"
+          position="absolute"
+          insetX="4"
+          bottom="0"
+          borderBottomWidth="2px"
+          borderStyle="dashed"
+          borderColor="whiteAlpha.300"
+        />
+        {(['-10px', 'auto'] as const).map((l, i) => (
+          <Box
+            key={i}
+            aria-hidden="true"
+            position="absolute"
+            bottom="-10px"
+            left={i === 0 ? '-10px' : undefined}
+            right={i === 1 ? '-10px' : undefined}
+            boxSize="20px"
+            rounded="full"
+            bg="bg.subtle"
+            borderWidth="1px"
+            borderColor="border.muted"
+          />
+        ))}
+      </Box>
+      <Stack gap="3" p="5" pt="4" flex="1">
+        <HStack justify="space-between" gap="2">
+          <Text fontFamily="mono" fontWeight="bold" fontSize="lg" letterSpacing="0.06em" truncate>
+            {d.code}
+          </Text>
+          <Button size="xs" variant="ghost" rounded="full" onClick={copy}>
+            {t('copy')}
+          </Button>
+        </HStack>
         {d.description ? (
-          <Text fontSize="xs" color="fg.muted">
+          <Text fontSize="sm" color="fg.muted" lineClamp={2}>
             {d.description}
           </Text>
         ) : null}
-      </Table.Cell>
-      <Table.Cell>
-        <DiscountValue discount={d} />
-      </Table.Cell>
-      <Table.Cell fontSize="xs">
-        {d.startsAt || d.endsAt ? (
-          <>
-            {d.startsAt ? dateTime(d.startsAt) : t('anyTime')} –{' '}
-            {d.endsAt ? dateTime(d.endsAt) : t('anyTime')}
-          </>
-        ) : (
-          t('anyTime')
-        )}
-      </Table.Cell>
-      <Table.Cell textAlign="end">
-        {d.minOrderAmount ? <Money amount={d.minOrderAmount} /> : t('noMinimum')}
-      </Table.Cell>
-      <Table.Cell textAlign="end">
-        {formatCount(d.uses)}
-        {d.maxUses === null ? '' : ` / ${formatCount(d.maxUses)}`}
-        {d.maxUsesPerPhone === null ? null : (
-          <Text fontSize="xs" color="fg.muted">
-            {t('perPhone', { count: d.maxUsesPerPhone })}
-          </Text>
-        )}
-      </Table.Cell>
-      <Table.Cell>
-        <Badge colorPalette={d.active ? 'green' : 'gray'}>{t(d.active ? 'on' : 'off')}</Badge>
-      </Table.Cell>
-      <Table.Cell textAlign="end">
-        <Stack gap="1" align="end">
-          <HStack gap="2">
-            <Button size="xs" variant="outline" onClick={onEdit}>
-              {t('edit')}
-            </Button>
-            <Button
-              size="xs"
-              variant="outline"
-              colorPalette={d.active ? 'red' : undefined}
-              loading={action.pending}
-              onClick={() =>
-                void action.run(
-                  () => update({ variables: { id: d.id, input: { active: !d.active } } }),
-                  t(d.active ? 'switchedOff' : 'switchedOn', { code: d.code }),
-                )
-              }
-            >
-              {t(d.active ? 'switchOff' : 'switchOn')}
-            </Button>
-          </HStack>
-          {action.failure ? <FormAlert>{action.failure}</FormAlert> : null}
+        <Stack gap="1.5" fontSize="sm">
+          <Fact label={t('dates')}>
+            {d.startsAt || d.endsAt ? (
+              <>
+                {d.startsAt ? dateTime(d.startsAt) : t('anyTime')} –{' '}
+                {d.endsAt ? dateTime(d.endsAt) : t('anyTime')}
+              </>
+            ) : (
+              t('anyTime')
+            )}
+          </Fact>
+          <Fact label={t('minOrder')}>
+            {d.minOrderAmount ? <Money amount={d.minOrderAmount} /> : t('noMinimum')}
+          </Fact>
+          {d.maxUsesPerPhone === null ? null : (
+            <Fact label={t('maxUsesPerPhone')}>{formatCount(d.maxUsesPerPhone)}</Fact>
+          )}
         </Stack>
-      </Table.Cell>
-    </Table.Row>
+        <Stack gap="1.5" mt="auto">
+          <HStack justify="space-between" fontSize="sm">
+            <Text color="fg.muted">{t('uses')}</Text>
+            <Text fontWeight="semibold">
+              {d.maxUses === null
+                ? t('usesNoLimit', { uses: formatCount(d.uses) })
+                : t('usesOf', { uses: formatCount(d.uses), max: formatCount(d.maxUses) })}
+            </Text>
+          </HStack>
+          {d.maxUses === null ? null : (
+            <Progress.Root
+              size="sm"
+              value={Math.min(100, d.maxUses > 0 ? (d.uses / d.maxUses) * 100 : 100)}
+              colorPalette={state === 'usedUp' ? 'purple' : 'yellow'}
+              aria-label={t('uses')}
+            >
+              <Progress.Track rounded="full" bg="bg.muted">
+                <Progress.Range rounded="full" />
+              </Progress.Track>
+            </Progress.Root>
+          )}
+        </Stack>
+      </Stack>
+      <Stack gap="2" px="5" pb="5">
+        <HStack gap="2">
+          <Button size="sm" variant="outline" rounded="full" flex="1" onClick={onEdit}>
+            {t('edit')}
+          </Button>
+          <Button
+            size="sm"
+            rounded="full"
+            flex="1"
+            variant={d.active ? 'outline' : 'solid'}
+            colorPalette={d.active ? 'red' : undefined}
+            bg={d.active ? undefined : 'gray.900'}
+            loading={action.pending}
+            onClick={() =>
+              void action.run(
+                () => update({ variables: { id: d.id, input: { active: !d.active } } }),
+                t(d.active ? 'switchedOff' : 'switchedOn', { code: d.code }),
+              )
+            }
+          >
+            {t(d.active ? 'switchOff' : 'switchOn')}
+          </Button>
+        </HStack>
+        {action.failure ? <FormAlert>{action.failure}</FormAlert> : null}
+      </Stack>
+    </Stack>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <HStack justify="space-between" gap="3" align="start">
+      <Text color="fg.muted" flexShrink={0}>
+        {label}
+      </Text>
+      <Text textAlign="end" fontWeight="medium">
+        {children}
+      </Text>
+    </HStack>
   );
 }
 

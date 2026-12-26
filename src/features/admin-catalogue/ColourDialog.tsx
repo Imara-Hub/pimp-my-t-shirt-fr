@@ -17,28 +17,11 @@ import {
   type ColourFamily,
   type ProductFieldsFragment,
 } from '@/graphql/generated/graphql';
+import { COLOUR_FAMILIES } from '@/lib/colour-families';
 import { useApiForm } from '@/lib/form/use-api-form';
 import { useFormTexts, type FormTexts } from '@/lib/form/texts';
 import { asLocalizedInput, zLocalized } from '@/lib/form/zod';
 import { useWithCost } from '@/features/admin-shell/use-with-cost';
-
-export const COLOUR_FAMILIES: readonly ColourFamily[] = [
-  'BLACK',
-  'WHITE',
-  'GREY',
-  'NAVY',
-  'BLUE',
-  'RED',
-  'MAROON',
-  'GREEN',
-  'YELLOW',
-  'ORANGE',
-  'PINK',
-  'PURPLE',
-  'BROWN',
-  'BEIGE',
-  'MULTI',
-];
 
 export const colourSchema = (t: FormTexts) =>
   z.object({
@@ -82,8 +65,9 @@ export function ColourDialog({
   });
   const { failure, onSubmit } = useApiForm(form, { success: colour ? t('saved') : t('added') });
   const submit = onSubmit(async (input) => {
-    if (colour) await update({ variables: { productId, colourId: colour.id, input, withCost } });
-    else await add({ variables: { productId, input, withCost } });
+    if (colour) {
+      await update({ variables: { productId, colourId: colour.id, input, withCost } });
+    } else await add({ variables: { productId, input, withCost } });
     onClose();
   });
   const { errors, isSubmitting } = form.formState;

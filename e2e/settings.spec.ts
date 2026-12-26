@@ -43,10 +43,13 @@ test('done when: a settings change appears in the audit log screen', async ({ pa
   await page
     .getByRole('combobox', { name: 'Badiliko' })
     .selectOption({ label: 'Mipangilio imebadilishwa' });
-  const row = page.getByRole('row').filter({ hasText: `${before} → ${after}` });
-  await expect(row.first()).toBeVisible();
-  await expect(row.first()).toContainText('holdMinutes');
-  await expect(row.first()).toContainText(OWNER.name);
+  const entry = page
+    .getByRole('article', { name: 'Mipangilio imebadilishwa' })
+    .filter({ hasText: 'holdMinutes' })
+    .first();
+  await expect(entry).toBeVisible();
+  await expect(entry).toContainText(`holdMinutes${before}${after}`);
+  await expect(entry).toContainText(OWNER.name);
 });
 
 test('the owner adds a staff member: the temporary password is shown once', async ({ page }) => {
@@ -66,7 +69,7 @@ test('the owner adds a staff member: the temporary password is shown once', asyn
   await shown.getByRole('button', { name: 'Funga' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
-  const row = page.getByRole('row').filter({ hasText: 'Rehema Manager' }).first();
+  const row = page.getByRole('article', { name: 'Rehema Manager' }).first();
   await row.getByRole('button', { name: 'Zima' }).click();
   await expect(row.getByText('Imezimwa')).toBeVisible();
   await row.getByRole('button', { name: 'Washa' }).click();
@@ -83,8 +86,7 @@ test('managers manage delivery zones; order staff only read them', async ({ page
   await page.getByRole('button', { name: 'Ongeza eneo' }).click();
   const dialog = page.getByRole('dialog');
   const zone = `Sinza ${Date.now() % 100000}`;
-  await field(dialog, 'Eneo (Kiswahili)').fill(zone);
-  await field(dialog, 'Eneo (Kiingereza)').fill(zone);
+  await field(dialog, 'Eneo').fill(zone);
   await field(dialog, 'Ada (TSh)').fill('5,000');
   await field(dialog, 'Kuanzia (siku)').fill('3');
   await field(dialog, 'Hadi (siku)').fill('1');
@@ -93,7 +95,7 @@ test('managers manage delivery zones; order staff only read them', async ({ page
   await field(dialog, 'Hadi (siku)').fill('4');
   await dialog.getByRole('button', { name: 'Hifadhi' }).click();
   await expect(dialog).toHaveCount(0);
-  const row = page.getByRole('row').filter({ hasText: zone });
+  const row = page.getByRole('article', { name: zone, exact: true });
   await expect(row).toContainText('5,000');
   await expect(row).toContainText('Siku 3-4');
 
@@ -103,7 +105,7 @@ test('managers manage delivery zones; order staff only read them', async ({ page
   await logIn(page, 'clerk@e2e.local', 'Clerk-New-Pass-1');
   await expect(page.getByRole('navigation', { name: 'Menyu kuu' })).toBeVisible();
   await page.goto(admin('/delivery'));
-  await expect(page.getByRole('row').filter({ hasText: zone })).toBeVisible();
+  await expect(page.getByRole('article', { name: zone, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ongeza eneo' })).toHaveCount(0);
   await page.goto(admin('/audit'));
   await expect(page.getByText('Huna ruhusa ya kufungua ukurasa huu.')).toBeVisible();

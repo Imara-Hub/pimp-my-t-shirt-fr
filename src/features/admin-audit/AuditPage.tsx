@@ -1,27 +1,33 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
+import { initials } from '@/lib/initials';
 import {
   Badge,
-  Code,
-  Collapsible,
+  Box,
+  Button,
   Field,
+  Grid,
+  Heading,
   HStack,
   Input,
+  Link,
   Stack,
-  Table,
   Text,
+  type TextProps,
 } from '@chakra-ui/react';
-import { useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
+import NextLink from 'next/link';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Fragment, useCallback, useState } from 'react';
 import { PagedList } from '@/components/admin/PagedList';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { FilterSelect } from '@/components/form/fields';
+import { useAdminHref } from '@/features/admin-shell/AdminBase';
+import { NAV_ICONS } from '@/features/admin-shell/NavIcons';
 import { AuditLogDocument, type AuditLogQuery } from '@/graphql/generated/graphql';
-import { useDateTime } from '@/lib/format';
 import { knownText } from '@/lib/known-text';
-import { shopDayEnd, shopDayStart } from '@/lib/shop-dates';
-import { auditChanges } from './audit-changes';
+import { shopDayEnd, shopDayStart, shopToday } from '@/lib/shop-dates';
+import { auditArea, auditChanges } from './audit-changes';
 
 type Entry = AuditLogQuery['auditLog']['edges'][number]['node'];
 
@@ -64,7 +70,25 @@ export const AUDIT_ACTIONS = [
   'custom_order.cancel',
 ] as const;
 
-/** Every recorded change, newest first (OWNER and MANAGER). Entries are never edited or deleted. */
+/** Longer values (photo lists, JSON) are cut here; the whole value is in the tooltip. */
+const LONG_VALUE = 120;
+
+function Value({ text, ...props }: { text: string } & TextProps) {
+  const long = text.length > LONG_VALUE;
+  return (
+    <Text wordBreak="break-word" title={long ? text : undefined} {...props}>
+      {long ? `${text.slice(0, LONG_VALUE)}…` : text}
+    </Text>
+  );
+}
+
+/** How many changed fields show before "show all". */
+const SHOWN_FIELDS = 4;
+
+/**
+ * Every recorded change, newest first, grouped by shop day (OWNER and MANAGER). Entries are never
+ * edited or deleted.
+ */
 export function AuditPage() {
   const t = useTranslations('audit');
   const actionName = useAuditAction();
@@ -79,11 +103,21 @@ export function AuditPage() {
       to: to ? shopDayEnd(to) : undefined,
     },
   });
-  const list = data?.auditLog;
+  const filtered = Boolean(action || from || to);
   return (
-    <Stack gap="4">
+    <Stack gap="5">
       <PageHeader title={t('title')} intro={t('intro')} />
-      <HStack gap="3" wrap="wrap" align="end">
+      <HStack
+        gap="3"
+        wrap="wrap"
+        align="end"
+        p="4"
+        bg="bg"
+        rounded="2xl"
+        borderWidth="1px"
+        borderColor="border.muted"
+        shadow="xs"
+      >
         <FilterSelect
           label={t('action')}
           allLabel={t('allActions')}
@@ -93,41 +127,47 @@ export function AuditPage() {
         />
         <Field.Root w="auto">
           <Field.Label fontSize="xs">{t('from')}</Field.Label>
-          <Input size="sm" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <Input
+            size="sm"
+            type="date"
+            rounded="lg"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
         </Field.Root>
         <Field.Root w="auto">
           <Field.Label fontSize="xs">{t('to')}</Field.Label>
-          <Input size="sm" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input
+            size="sm"
+            type="date"
+            rounded="lg"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
         </Field.Root>
+        {filtered ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            rounded="full"
+            onClick={() => {
+              setAction('');
+              setFrom('');
+              setTo('');
+            }}
+          >
+            {t('clear')}
+          </Button>
+        ) : null}
       </HStack>
       <PagedList
-        connection={list}
+        connection={data?.auditLog}
         error={error}
         onRetry={() => void refetch()}
         empty={t('empty')}
         onMore={(after) => fetchMore({ variables: { after } })}
       >
-        {(nodes) => (
-          <>
-            <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
-              <Table.Root size="sm">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>{t('at')}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('who')}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('action')}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('changes')}</Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {nodes.map((node) => (
-                    <AuditRow key={node.id} entry={node} />
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            </Table.ScrollArea>
-          </>
-        )}
+        {(nodes) => <Timeline entries={nodes} />}
       </PagedList>
     </Stack>
   );
@@ -138,49 +178,178 @@ function useAuditAction(): (action: string) => string {
   return useCallback((action) => knownText(t, action), [t]);
 }
 
-function AuditRow({ entry }: { entry: Entry }) {
+/** The entries under a heading for each shop day (today says so). */
+function Timeline({ entries }: { entries: Entry[] }) {
+  const t = useTranslations('audit');
+  const format = useFormatter();
+  const today = shopToday();
+  const days: { day: string; entries: Entry[] }[] = [];
+  for (const entry of entries) {
+    const day = shopToday(new Date(entry.at));
+    const last = days.at(-1);
+    if (last?.day === day) last.entries.push(entry);
+    else days.push({ day, entries: [entry] });
+  }
+  return (
+    <Stack gap="6">
+      {days.map(({ day, entries: list }) => (
+        <Stack as="section" key={day} gap="3" aria-label={day}>
+          <HStack gap="3">
+            <Heading as="h2" fontSize="sm" fontWeight="bold" whiteSpace="nowrap">
+              {day === today
+                ? t('today')
+                : format.dateTime(new Date(list[0]!.at), {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+            </Heading>
+            <Box flex="1" h="1px" bg="border.muted" />
+            <Text fontSize="xs" color="fg.muted" whiteSpace="nowrap">
+              {t('entryCount', { count: list.length })}
+            </Text>
+          </HStack>
+          <Stack
+            gap="2.5"
+            ps={{ md: '4' }}
+            borderStartWidth={{ md: '2px' }}
+            borderColor="border.muted"
+          >
+            {list.map((entry) => (
+              <AuditCard key={entry.id} entry={entry} />
+            ))}
+          </Stack>
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
+function AuditCard({ entry }: { entry: Entry }) {
   const t = useTranslations('audit');
   const tr = useTranslations('admin.roles');
   const actionName = useAuditAction();
-  const dateTime = useDateTime();
+  const format = useFormatter();
+  const href = useAdminHref();
+  const [all, setAll] = useState(false);
+  const area = auditArea(entry.action, entry.entityId);
   const changes = auditChanges(entry.before, entry.after);
   const created = !entry.before;
+  const shown = all ? changes : changes.slice(0, SHOWN_FIELDS);
+  const name = actionName(entry.action);
+  const who = entry.actor?.name ?? t('system');
+
   return (
-    <Table.Row verticalAlign="top">
-      <Table.Cell whiteSpace="nowrap">{dateTime(entry.at)}</Table.Cell>
-      <Table.Cell>
-        <Text>{entry.actor?.name ?? t('system')}</Text>
-        {entry.actorRole ? (
-          <Text fontSize="xs" color="fg.muted">
-            {tr(entry.actorRole)}
-          </Text>
-        ) : null}
-      </Table.Cell>
-      <Table.Cell>
-        <Badge>{actionName(entry.action)}</Badge>
-        <Text fontSize="xs" color="fg.muted">
-          {entry.entityType} · {entry.entityId}
-        </Text>
-      </Table.Cell>
-      <Table.Cell>
-        <Collapsible.Root defaultOpen={changes.length <= 3}>
-          <Collapsible.Trigger asChild>
-            <Text as="button" fontSize="xs" color="fg.muted" textDecoration="underline">
-              {t('fieldCount', { count: changes.length })}
+    <Box
+      as="article"
+      aria-label={name}
+      p={{ base: '4', md: '5' }}
+      bg="bg"
+      rounded="2xl"
+      borderWidth="1px"
+      borderColor="border.muted"
+      shadow="xs"
+    >
+      <HStack gap="3" align="start">
+        <Box
+          display="grid"
+          placeItems="center"
+          boxSize="10"
+          flexShrink={0}
+          rounded="xl"
+          colorPalette={area.palette}
+          bg="colorPalette.subtle"
+          color="colorPalette.fg"
+          aria-hidden="true"
+        >
+          {NAV_ICONS[area.screen]}
+        </Box>
+        <Stack gap="1" flex="1" minW="0">
+          <HStack justify="space-between" gap="3" align="start" wrap="wrap">
+            <Text fontWeight="bold">{name}</Text>
+            <Text fontSize="xs" color="fg.muted" whiteSpace="nowrap">
+              {format.dateTime(new Date(entry.at), { timeStyle: 'short' })}
             </Text>
-          </Collapsible.Trigger>
-          <Collapsible.Content>
-            <Stack gap="1" mt="1">
-              {changes.map((c) => (
-                <Text key={c.field} fontSize="xs">
-                  <Code fontSize="xs">{c.field}</Code>{' '}
-                  {created ? c.after : `${c.before} → ${c.after}`}
+          </HStack>
+          <HStack gap="2" fontSize="sm" wrap="wrap">
+            <Box
+              display="grid"
+              placeItems="center"
+              boxSize="6"
+              rounded="full"
+              bg="gray.900"
+              color="white"
+              fontSize="2xs"
+              fontWeight="bold"
+              aria-hidden="true"
+            >
+              {initials(who)}
+            </Box>
+            <Text fontWeight="medium">{who}</Text>
+            {entry.actorRole ? (
+              <Badge size="sm" rounded="full" variant="surface">
+                {tr(entry.actorRole)}
+              </Badge>
+            ) : null}
+            {area.path ? (
+              <Link asChild fontSize="sm" fontWeight="semibold" color="fg" ms="auto">
+                <NextLink href={href(area.path)}>{t('open')} →</NextLink>
+              </Link>
+            ) : null}
+          </HStack>
+        </Stack>
+      </HStack>
+
+      {changes.length > 0 ? (
+        <Box mt="4" rounded="xl" bg="bg.subtle" p="3" overflowX="auto">
+          <Grid
+            templateColumns={created ? 'minmax(8rem, auto) 1fr' : 'minmax(8rem, auto) 1fr 1fr'}
+            columnGap="4"
+            rowGap="2"
+            fontSize="xs"
+            minW={created ? undefined : '28rem'}
+          >
+            <Text color="fg.muted" fontWeight="semibold">
+              {t('field')}
+            </Text>
+            {created ? null : (
+              <Text color="fg.muted" fontWeight="semibold">
+                {t('before')}
+              </Text>
+            )}
+            <Text color="fg.muted" fontWeight="semibold">
+              {created ? t('value') : t('after')}
+            </Text>
+            {shown.map((c) => (
+              <Fragment key={c.field}>
+                <Text fontFamily="mono" color="fg.muted" wordBreak="break-word">
+                  {c.field}
                 </Text>
-              ))}
-            </Stack>
-          </Collapsible.Content>
-        </Collapsible.Root>
-      </Table.Cell>
-    </Table.Row>
+                {created ? null : (
+                  <Value text={c.before} color="red.700" textDecoration="line-through" />
+                )}
+                <Value text={c.after} color="green.700" fontWeight="medium" />
+              </Fragment>
+            ))}
+          </Grid>
+          {changes.length > SHOWN_FIELDS ? (
+            <Button
+              size="xs"
+              variant="plain"
+              textDecoration="underline"
+              mt="2"
+              px="0"
+              onClick={() => setAll((a) => !a)}
+            >
+              {all ? t('showLess') : t('showAll', { count: changes.length })}
+            </Button>
+          ) : null}
+        </Box>
+      ) : null}
+      <Text fontSize="2xs" color="fg.subtle" fontFamily="mono" mt="3" title={entry.entityId}>
+        {entry.entityType} · {entry.entityId}
+      </Text>
+    </Box>
   );
 }

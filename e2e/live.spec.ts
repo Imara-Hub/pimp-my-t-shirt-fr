@@ -8,8 +8,7 @@ test.beforeAll(async () => {
 
 async function newSession(page: Page, title: string, product: string, livePrice: string) {
   await page.goto(admin('/live/new'));
-  await field(page, 'Kichwa (Kiswahili)').fill(title);
-  await field(page, 'Kichwa (Kiingereza)').fill(title);
+  await field(page, 'Kichwa').fill(title);
   await field(page, 'Tafuta bidhaa').fill(product);
   await page.getByRole('combobox', { name: 'Bidhaa 1' }).selectOption({ label: product });
   await field(page, 'Bei ya live (TSh)').fill(livePrice);
@@ -71,7 +70,7 @@ test('done when: only one session can be live, and the screen shows the API refu
   await expect(
     page.getByText('Imehifadhiwa. Bei mpya zinatumika kwa malipo yanayofuata.'),
   ).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: shirt })).toContainText('17,500');
+  await expect(page.getByRole('article', { name: shirt })).toContainText('17,500');
 
   // Leave nothing live for other tests.
   await page.getByRole('button', { name: 'Maliza live' }).click();

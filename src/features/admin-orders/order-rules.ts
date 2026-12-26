@@ -85,6 +85,16 @@ export function canCollect(order: {
   );
 }
 
+/** Orders that are over without a sale: nothing is collected for them any more. */
+const CLOSED_UNSOLD: readonly OrderStatus[] = ['CANCELLED', 'EXPIRED', 'RETURNED'];
+
+export const isClosedUnsold = (status: OrderStatus): boolean => CLOSED_UNSOLD.includes(status);
+
+/** The API's amount due is shown as owed only while the order can still be handed over. */
+export function stillOwed(order: { status: OrderStatus; amountDue: number }): boolean {
+  return order.amountDue > 0 && !isClosedUnsold(order.status);
+}
+
 /** Shirts of a returned order not yet back on the shelf, per variant (counts, not money). */
 export function restockLeft(order: {
   status: OrderStatus;

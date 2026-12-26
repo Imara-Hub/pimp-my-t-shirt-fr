@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { EmptyText } from '@/components/admin/EmptyText';
 import { LoadMore } from '@/components/admin/LoadMore';
 import { PageHeader } from '@/components/admin/PageHeader';
+import { PILL_TAB, PILL_TAB_LIST } from '@/components/admin/PillTabs';
 import { QueryState } from '@/components/admin/QueryState';
 import { useAdminHref } from '@/features/admin-shell/AdminBase';
 import { LowStockDocument, type LowStockQuery } from '@/graphql/generated/graphql';
@@ -17,12 +18,15 @@ import { useLocalized } from '@/lib/localized';
 import { sizeLabel } from '@/lib/sizes';
 import { MovementsTable } from './MovementsTable';
 import { StockDialog } from './StockDialog';
+import { PosStatusBar } from '@/features/admin-pos/PosStatusBar';
+import { stockFromPos } from '@/features/admin-pos/pos-rules';
 
 type LowRow = LowStockQuery['lowStock']['edges'][number]['node'];
 
 /** The low-stock list (least available first) and the movement history. */
 export function StockPage() {
   const t = useTranslations('stock');
+  const tp = useTranslations('pos');
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -32,20 +36,30 @@ export function StockPage() {
   return (
     <>
       <PageHeader title={t('title')} intro={t('intro')} />
-      <Tabs.Root defaultValue={filtered ? 'history' : 'low'} lazyMount>
-        <Tabs.List>
-          <Tabs.Trigger value="low">{t('lowTab')}</Tabs.Trigger>
-          <Tabs.Trigger value="history">{t('historyTab')}</Tabs.Trigger>
+      <PosStatusBar note={tp('stockNote')} />
+      <Tabs.Root defaultValue={filtered ? 'history' : 'low'} variant="plain" lazyMount>
+        <Tabs.List {...PILL_TAB_LIST}>
+          <Tabs.Trigger value="low" {...PILL_TAB}>
+            {t('lowTab')}
+          </Tabs.Trigger>
+          <Tabs.Trigger value="history" {...PILL_TAB}>
+            {t('historyTab')}
+          </Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="low">
+        <Tabs.Content value="low" pt="5">
           <LowStockList />
         </Tabs.Content>
-        <Tabs.Content value="history">
+        <Tabs.Content value="history" pt="5">
           <Stack gap="3">
             {filtered ? (
               <HStack gap="3">
                 <Text fontSize="sm">{variantId ? t('filteredVariant') : t('filteredProduct')}</Text>
-                <Button size="xs" variant="outline" onClick={() => router.replace(pathname)}>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  rounded="full"
+                  onClick={() => router.replace(pathname)}
+                >
                   {t('showAll')}
                 </Button>
               </HStack>
@@ -64,6 +78,7 @@ export function StockPage() {
 
 function LowStockList() {
   const t = useTranslations('stock');
+  const tp = useTranslations('pos');
   const text = useLocalized();
   const href = useAdminHref();
   const [stocking, setStocking] = useState<LowRow | null>(null);
@@ -75,7 +90,13 @@ function LowStockList() {
   if (list.edges.length === 0) return <EmptyText>{t('noLowStock')}</EmptyText>;
   return (
     <Box>
-      <Table.ScrollArea borderWidth="1px" rounded="md" bg="bg">
+      <Table.ScrollArea
+        borderWidth="1px"
+        borderColor="border.muted"
+        rounded="2xl"
+        bg="bg"
+        shadow="xs"
+      >
         <Table.Root size="sm">
           <Table.Header>
             <Table.Row>
@@ -94,14 +115,29 @@ function LowStockList() {
               return (
                 <Table.Row key={v.id}>
                   <Table.Cell>
-                    <Link asChild fontWeight="medium">
+                    <Link asChild fontWeight="bold">
                       <NextLink href={href(`/catalogue/${v.product.id}`)}>
                         {text(v.product.name)}
                       </NextLink>
                     </Link>
                   </Table.Cell>
                   <Table.Cell>
-                    {text(colour?.name)} · {sizeLabel(v.size)}
+                    <HStack gap="2">
+                      <Box
+                        as="span"
+                        px="2"
+                        py="0.5"
+                        rounded="md"
+                        bg="bg.muted"
+                        fontSize="xs"
+                        fontWeight="bold"
+                      >
+                        {sizeLabel(v.size)}
+                      </Box>
+                      <Text as="span" fontSize="sm">
+                        {text(colour?.name)}
+                      </Text>
+                    </HStack>
                   </Table.Cell>
                   <Table.Cell fontFamily="mono" fontSize="xs">
                     {v.sku}
@@ -109,14 +145,26 @@ function LowStockList() {
                   <Table.Cell textAlign="end">{formatCount(v.onHand)}</Table.Cell>
                   <Table.Cell textAlign="end">{formatCount(v.reserved)}</Table.Cell>
                   <Table.Cell textAlign="end">
-                    <Badge colorPalette={v.available === 0 ? 'red' : 'orange'}>
-                      {formatCount(v.available)}
+                    <Badge
+                      colorPalette={v.available === 0 ? 'red' : 'orange'}
+                      variant="solid"
+                      rounded="full"
+                      px="2.5"
+                      fontSize="sm"
+                    >
+                      {v.available === 0 ? t('soldOut') : formatCount(v.available)}
                     </Badge>
                   </Table.Cell>
                   <Table.Cell textAlign="end">
-                    <Button size="xs" variant="outline" onClick={() => setStocking(v)}>
-                      {t('changeStock')}
-                    </Button>
+                    {stockFromPos(v) ? (
+                      <Text as="span" fontSize="xs" color="fg.muted">
+                        {tp('stockInPos')}
+                      </Text>
+                    ) : (
+                      <Button size="xs" rounded="full" onClick={() => setStocking(v)}>
+                        {t('changeStock')}
+                      </Button>
+                    )}
                   </Table.Cell>
                 </Table.Row>
               );

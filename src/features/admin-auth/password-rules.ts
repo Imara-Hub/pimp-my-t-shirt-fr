@@ -1,6 +1,6 @@
 /** The API's password rules (backend src/lib/password.ts), checked here only to help early. */
 export const PASSWORD_MIN_LENGTH = 10;
-export const PASSWORD_MAX_BYTES = 72;
+const PASSWORD_MAX_BYTES = 72;
 
 export type PasswordProblem = 'tooShort' | 'tooLong' | 'repeated';
 

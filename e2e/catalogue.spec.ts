@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { admin, api, ensureOwner, field, logIn, OWNER, PNG_1PX } from './helpers';
+import { admin, api, ensureOwner, field, logIn, OWNER, PNG_1PX, greeting } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
 test.beforeAll(ensureOwner);
@@ -8,24 +8,22 @@ test('done when: a product is created, photographed, stocked and published from 
   page,
 }) => {
   await logIn(page, OWNER.email, OWNER.password);
-  await expect(page.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Menyu kuu' });
 
-  // A category first.
-  await menu.getByRole('link', { name: 'Makundi' }).click();
-  await page.getByRole('button', { name: 'Ongeza kundi' }).click();
-  let dialog = page.getByRole('dialog');
-  await field(dialog, 'Jina (Kiswahili)').fill('Fulana za E2E');
-  await field(dialog, 'Jina (Kiingereza)').fill('E2E Tees');
-  await dialog.getByRole('button', { name: 'Hifadhi' }).click();
-  await expect(page.getByRole('cell', { name: 'Fulana za E2E' })).toBeVisible();
-
-  // The product starts as a draft.
+  // The product starts as a draft; its category is made from the product window and chosen.
   await menu.getByRole('link', { name: 'Bidhaa' }).click();
-  await page.getByRole('link', { name: 'Bidhaa mpya' }).click();
-  await field(page, 'Jina (Kiswahili)').fill('Fulana ya Simba');
-  await field(page, 'Jina (Kiingereza)').fill('Lion Tee');
-  await field(page, 'Kundi').selectOption({ label: 'Fulana za E2E' });
+  await page.getByRole('button', { name: '+ Bidhaa mpya' }).click();
+  const productDialog = page
+    .getByRole('dialog')
+    .filter({ has: page.getByRole('button', { name: 'Unda bidhaa' }) });
+  await field(productDialog, 'Jina').fill('Fulana ya Simba');
+  await productDialog.getByRole('button', { name: '+ Kundi jipya' }).click();
+  let dialog = page.getByRole('dialog', { name: 'Ongeza kundi' });
+  await field(dialog, 'Jina').fill('Fulana za E2E');
+  await dialog.getByRole('button', { name: 'Hifadhi' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(field(productDialog, 'Kundi').locator('option:checked')).toHaveText('Fulana za E2E');
   await field(page, 'Bei (TZS)').fill('25,000');
   await page.getByRole('button', { name: 'Unda bidhaa' }).click();
   await expect(page.getByRole('heading', { name: 'Fulana ya Simba' })).toBeVisible();
@@ -38,8 +36,7 @@ test('done when: a product is created, photographed, stocked and published from 
   // A colour, its photo, and two sizes.
   await page.getByRole('button', { name: 'Ongeza rangi' }).click();
   dialog = page.getByRole('dialog');
-  await field(dialog, 'Jina la rangi (Kiswahili)').fill('Nyeusi');
-  await field(dialog, 'Jina la rangi (Kiingereza)').fill('Black');
+  await field(dialog, 'Jina la rangi').fill('Nyeusi');
   await field(dialog, 'Kundi la rangi').selectOption('BLACK');
   await field(dialog, 'Msimbo wa rangi').fill('#111111');
   await dialog.getByRole('button', { name: 'Hifadhi' }).click();
@@ -87,7 +84,7 @@ test('done when: a product is created, photographed, stocked and published from 
     products: { edges: { node: { name: { en: string }; inStock: boolean } }[] };
   }>('{ products(first: 50) { edges { node { name { en } inStock } } } }');
   expect(products.edges.map((e) => e.node)).toContainEqual({
-    name: { en: 'Lion Tee' },
+    name: { en: 'Fulana ya Simba' },
     inStock: true,
   });
 
@@ -112,7 +109,7 @@ test('staff without the catalogue role see products read only; stock is closed t
   await expect(menu.getByRole('link', { name: 'Bidhaa' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Stoku' })).toHaveCount(0);
   await menu.getByRole('link', { name: 'Bidhaa' }).click();
-  await expect(page.getByRole('link', { name: 'Bidhaa mpya' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '+ Bidhaa mpya' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Fulana ya Simba' }).click();
   await expect(page.getByRole('button', { name: 'Chapisha' })).toHaveCount(0);
   await expect(page.getByRole('columnheader', { name: 'Gharama' })).toHaveCount(0);

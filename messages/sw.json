@@ -4,9 +4,6 @@
     "loading": "Inapakia…",
     "language": "Lugha"
   },
-  "home": {
-    "comingSoon": "Duka linakuja hivi karibuni."
-  },
   "form": {
     "required": "Jaza sehemu hii.",
     "invalidEmail": "Weka barua pepe sahihi.",
@@ -17,7 +14,6 @@
     "checkField": "Angalia sehemu hii.",
     "wholeNumber": "Weka namba kamili (bila desimali).",
     "tooLong": "Hii ni ndefu mno.",
-    "bothLanguages": "Jaza lugha zote mbili, au uache zote.",
     "hexColour": "Tumia msimbo wa rangi kama #1a1a1a.",
     "compareAbovePrice": "Lazima iwe zaidi ya bei.",
     "pickOne": "Chagua angalau kimoja.",
@@ -98,7 +94,7 @@
     },
     "home": {
       "welcome": "Karibu, {name}",
-      "intro": "Umeingia kama {role}. Sehemu za dashibodi zitaongezwa hatua kwa hatua.",
+      "intro": "Umeingia kama {role}. Hiki ndicho kinachoendelea dukani leo.",
       "today": "Leo",
       "todaySales": "Mauzo",
       "todayReceived": "Iliyopokelewa baada ya marejesho",
@@ -121,13 +117,50 @@
       "addProduct": "Ongeza bidhaa",
       "categories": "Makundi na picha",
       "storefront": "Mabango na kurasa za duka",
-      "newLive": "Kipindi kipya cha live"
+      "newLive": "Kipindi kipya cha live",
+      "greeting": {
+        "morning": "Habari za asubuhi, {name}",
+        "afternoon": "Habari za mchana, {name}",
+        "evening": "Habari za jioni, {name}"
+      },
+      "allOrders": "Oda zote",
+      "todayUnits": "Vipande {n} leo",
+      "todayPod": "Kulipwa ukipokea:",
+      "toDoText": "Bonyeza kadi kufungua orodha yake.",
+      "salesChart": "Mauzo ya siku 14",
+      "salesChartText": "Mauzo kwa kila siku ya duka, siku {days} zilizopita.",
+      "openReports": "Ripoti kamili",
+      "periodSales": "Mauzo",
+      "periodReceived": "Iliyopokelewa",
+      "chartHint": "Weka kipanya juu ya siku kuona mauzo yake.",
+      "chartOrders": "oda {n}",
+      "chartDay": "Siku",
+      "bestSellers": "Zinazouzwa zaidi",
+      "bestSellersText": "Siku 30 zilizopita, kwa vipande.",
+      "units": "vipande {n}",
+      "noSales": "Bado hakuna mauzo kwa kipindi hiki.",
+      "recentOrders": "Oda za karibuni",
+      "noOrders": "Bado hakuna oda."
     },
     "roles": {
       "OWNER": "Mmiliki",
       "MANAGER": "Meneja",
       "ORDER_STAFF": "Mhudumu wa oda",
       "PRINT_OPERATOR": "Mchapishaji"
+    },
+    "closeMenu": "Funga menyu",
+    "openShop": "Fungua duka",
+    "account": "Akaunti yako",
+    "navGroups": {
+      "overview": "Muhtasari",
+      "sales": "Mauzo",
+      "products": "Bidhaa",
+      "shop": "Duka"
+    },
+    "pwa": {
+      "name": "Pimp My T-shirt: Usimamizi",
+      "shortName": "PMT Usimamizi",
+      "description": "Simamia oda, bidhaa na duka la Pimp My T-shirt."
     }
   },
   "errors": {
@@ -208,7 +241,10 @@
     "DISCOUNT_CODE_TAKEN": "Namba hii tayari inatumika.",
     "LIVE_NOT_READY_NO_PRODUCTS": "Ongeza angalau bidhaa moja kwanza.",
     "LIVE_NOT_READY_PRODUCT_NOT_PUBLISHED": "Kila bidhaa lazima iwe imechapishwa (kwenye kundi lililo hai) kabla ya kuanza live.",
-    "CONTENT_LIMIT_REACHED": "Idadi ya juu tayari imefikiwa. Futa kimoja kwanza."
+    "CONTENT_LIMIT_REACHED": "Idadi ya juu tayari imefikiwa. Futa kimoja kwanza.",
+    "POS_MANAGED": "Hii inatoka kwenye POS: ibadilishe huko.",
+    "POS_UNAVAILABLE": "Hatuwezi kupokea oda kwa sasa. Tafadhali jaribu tena baada ya dakika moja.",
+    "CHECKOUT_IN_PROGRESS": "Oda yako bado inatumwa. Subiri kidogo, kisha bonyeza kitufe tena: hutatozwa mara mbili."
   },
   "ui": {
     "save": "Hifadhi",
@@ -275,7 +311,8 @@
       "WRITE_OFF": "Imeondolewa",
       "RESERVE": "Imeshikiliwa",
       "RELEASE": "Imeachiliwa",
-      "COMMIT": "Imetoka rafuni"
+      "COMMIT": "Imetoka rafuni",
+      "POS_SYNC": "Kutoka POS"
     },
     "orderStatus": {
       "PENDING": "Inasubiri",
@@ -392,7 +429,7 @@
     "name": "Jina",
     "description": "Maelezo",
     "slug": "Anwani ya wavuti (slug)",
-    "slugHintNew": "Acha tupu ili itengenezwe kutoka jina la Kiingereza.",
+    "slugHintNew": "Acha tupu ili itengenezwe kutoka kwenye jina.",
     "slugHintEdit": "Anwani ya zamani inaendelea kufanya kazi.",
     "priceTzs": "Bei (TZS)",
     "compareAtPriceTzs": "Bei ya zamani (TZS)",
@@ -443,7 +480,9 @@
       "remove": "Ondoa picha {n}",
       "removed": "Picha imeondolewa.",
       "added": "{count, plural, one {Picha imeongezwa.} other {Picha # zimeongezwa.}}",
-      "tooMany": "Si zaidi ya picha {max} kwa rangi."
+      "tooMany": "Si zaidi ya picha {max} kwa rangi.",
+      "title": "Picha",
+      "dialogHint": "Picha zinahifadhiwa mara zinapoongezwa, kuhamishwa au kuondolewa."
     },
     "variants": {
       "title": "Saizi, bei na stoku",
@@ -486,7 +525,7 @@
       "edit": "Badilisha kundi",
       "name": "Jina",
       "slug": "Anwani ya wavuti (slug)",
-      "slugHint": "Acha tupu ili itengenezwe kutoka jina la Kiingereza.",
+      "slugHint": "Acha tupu ili itengenezwe kutoka kwenye jina.",
       "sortOrder": "Mpangilio",
       "sortOrderHint": "Namba ndogo zinaanza.",
       "status": "Hali",
@@ -498,7 +537,47 @@
       "added": "Kundi limeongezwa.",
       "description": "Maelezo mafupi",
       "image": "Picha ya kundi",
-      "imageHint": "Inaonekana kwenye kisanduku na ukurasa wa kundi. JPEG, PNG au WebP, hadi MB 10."
+      "imageHint": "Inaonekana kwenye kisanduku na ukurasa wa kundi. JPEG, PNG au WebP, hadi MB 10.",
+      "noImage": "Hakuna picha"
+    },
+    "eyebrow": "Bidhaa",
+    "noPhoto": "Hakuna picha",
+    "inStockUnits": "{n} stokuni",
+    "view": "Mwonekano",
+    "overviewPrice": "Bei",
+    "overviewColours": "Rangi",
+    "overviewSizes": "Saizi zinazouzwa",
+    "overviewStock": "Stokuni",
+    "checklist": "Kabla ya kuchapisha",
+    "checkPhoto": "Angalau picha moja",
+    "checkSize": "Angalau saizi moja inayouzwa",
+    "checkCategory": "Kundi liko wazi",
+    "viewInShop": "Tazama dukani",
+    "viewAs": {
+      "grid": "Onyesha kama kadi",
+      "table": "Onyesha kama jedwali"
+    },
+    "firstColour": {
+      "title": "Rangi ya kwanza na picha",
+      "hint": "Si lazima. Picha zinakaa kwenye rangi: weka rangi na picha zake hapa, rangi nyingine na saizi baadaye kwenye ukurasa wa bidhaa.",
+      "swatchHint": "Chagua rangi ya kibandiko.",
+      "photos": "Picha za rangi hii",
+      "failed": "Bidhaa imeundwa, lakini rangi au picha hazikuhifadhiwa. Ziongeze hapa chini."
+    },
+    "newCategory": "Kundi jipya",
+    "editDetails": "Hariri maelezo",
+    "editTitle": "Hariri {name}",
+    "publishReady": {
+      "button": "Chapisha zote zilizo tayari",
+      "title": "Chapisha zote zilizo tayari",
+      "published": "{count, plural, =0 {Hakuna bidhaa iliyokuwa tayari kuchapishwa.} one {Bidhaa 1 imechapishwa.} other {Bidhaa # zimechapishwa.}}",
+      "skipped": "{count, plural, one {Rasimu 1 bado haiko tayari:} other {Rasimu # bado haziko tayari:}}",
+      "missing": {
+        "activeCategory": "inahitaji kundi",
+        "activeVariant": "inahitaji saizi iliyopo stoo",
+        "photo": "inahitaji picha",
+        "posOnSale": "imezimwa POS"
+      }
     }
   },
   "stock": {
@@ -543,7 +622,9 @@
     "writeOffSubmit": "Ondoa",
     "receiveDone": "Stoku imeongezwa.",
     "adjustDone": "Hesabu imehifadhiwa.",
-    "writeOffDone": "Stoku imeondolewa."
+    "writeOffDone": "Stoku imeondolewa.",
+    "soldOut": "Imeisha",
+    "openOrder": "Fungua oda"
   },
   "orders": {
     "title": "Oda",
@@ -650,7 +731,8 @@
       "collect": "Rekodi malipo",
       "refund": "Rekodi marejesho",
       "restock": "Rudisha stoku",
-      "cancel": "Ghairi oda"
+      "cancel": "Ghairi oda",
+      "next": "Hatua inayofuata:"
     },
     "collect": {
       "title": "Malipo ya {number}",
@@ -692,7 +774,16 @@
       "nothing": "Weka angalau fulana moja.",
       "submit": "Rudisha kwenye stoku",
       "done": "Zimerudishwa kwenye stoku."
-    }
+    },
+    "eyebrow": "Mauzo",
+    "refresh": "Onyesha upya",
+    "moreFilters": "Vichujio zaidi",
+    "clearFilters": "Futa vichujio",
+    "placedAt": "Imewekwa {when}",
+    "fullyPaid": "Imelipwa yote",
+    "offPath": "Oda hii imetoka kwenye njia ya kawaida.",
+    "progress": "Hatua za oda",
+    "itemCount": "Vipande {n}"
   },
   "customers": {
     "title": "Wateja",
@@ -709,7 +800,9 @@
     "firstOrder": "Oda ya kwanza",
     "details": "Maelezo",
     "orderHistory": "Oda zake (50 za karibuni)",
-    "noOrders": "Hakuna oda."
+    "noOrders": "Hakuna oda.",
+    "returning": "Mteja wa kurudi",
+    "ordersCount": "{count, plural, one {oda #} other {oda #}}"
   },
   "refunds": {
     "title": "Marejesho",
@@ -719,7 +812,15 @@
     "noOrders": "Hakuna oda inayosubiri marejesho.",
     "noPayments": "Hakuna malipo yenye tatizo.",
     "paymentsIntro": "Malipo yaliyofanywa mara mbili, kwa oda iliyofungwa, au kwa kiasi, sarafu au namba isiyo sahihi.",
-    "openOrder": "Fungua oda"
+    "openOrder": "Fungua oda",
+    "dueCount": "Oda zinazosubiri marejesho",
+    "dueHelp": "Mmiliki arekodi kila marejesho kwenye oda yake.",
+    "allDone": "Hakuna kinachodaiwa sasa.",
+    "paid": "Imelipwa",
+    "refunded": "Imesharudishwa",
+    "dueSince": "Inadaiwa tangu {at}",
+    "openToRefund": "Fungua oda kurekodi marejesho",
+    "issueOf": "{count, plural, one {Malipo # yenye tatizo} other {Malipo # yenye tatizo}}"
   },
   "settings": {
     "title": "Mipangilio ya duka",
@@ -762,6 +863,16 @@
       "hint": "JPEG, PNG au WebP, hadi MB 10. Inahifadhiwa mara moja.",
       "saved": "Nembo imehifadhiwa.",
       "removed": "Nembo imeondolewa."
+    },
+    "parts": "Sehemu za mipangilio",
+    "unsaved": "Una mabadiliko ambayo hayajahifadhiwa.",
+    "part": {
+      "logo": "Nembo",
+      "shop": "Duka na mawasiliano",
+      "pickup": "Kuchukua dukani",
+      "orders": "Oda na stoku",
+      "pod": "Lipa unapopokea",
+      "delivery": "Usafirishaji"
     }
   },
   "delivery": {
@@ -780,17 +891,27 @@
     "minDays": "Kuanzia (siku)",
     "maxDays": "Hadi (siku)",
     "sortOrder": "Nafasi kwenye orodha",
-    "payOnDelivery": "Lipa unapopokea",
-    "on": "Imewashwa",
-    "off": "Imezimwa",
-    "shopSwitchOff": "imezimwa kwa duka lote",
     "status": "Hali",
     "active": "Hai",
     "inactive": "Imezimwa",
     "activeLabel": "Inaonekana kwa wanunuzi",
     "payOnDeliveryLabel": "Lipa unapopokea katika eneo hili",
     "created": "Eneo limeongezwa.",
-    "saved": "Eneo limehifadhiwa."
+    "saved": "Eneo limehifadhiwa.",
+    "activeZones": "Maeneo hai",
+    "ofTotal": "{n} kati ya {total}",
+    "podZones": "Lipa unapopokea",
+    "podZonesHelp": "Maeneo hai ambayo wanunuzi wanaweza kulipa wakipokea.",
+    "fastest": "Ya haraka zaidi",
+    "noneHere": "Hakuna eneo hapa.",
+    "podOn": "Lipa unapopokea",
+    "podOff": "Kulipa sasa tu",
+    "podShopOff": "Lipa unapopokea: imezimwa kwa duka lote",
+    "filter": {
+      "all": "Yote",
+      "active": "Hai",
+      "inactive": "Yamezimwa"
+    }
   },
   "staff": {
     "title": "Wafanyakazi",
@@ -836,11 +957,7 @@
     "from": "Kuanzia",
     "to": "Hadi",
     "empty": "Hakuna kilichorekodiwa kwa vichujio hivi.",
-    "at": "Lini",
-    "who": "Nani",
-    "changes": "Kilichobadilika",
     "system": "Mfumo",
-    "fieldCount": "{count, plural, one {sehemu #} other {sehemu #}}",
     "actions": {
       "settings": {
         "update": "Mipangilio imebadilishwa"
@@ -901,7 +1018,17 @@
         "reject": "Oda maalum imekataliwa",
         "cancel": "Oda maalum imeghairiwa"
       }
-    }
+    },
+    "clear": "Ondoa vichujio",
+    "today": "Leo",
+    "entryCount": "{count, plural, one {badiliko #} other {mabadiliko #}}",
+    "open": "Fungua",
+    "field": "Sehemu",
+    "before": "Kabla",
+    "after": "Sasa",
+    "value": "Thamani",
+    "showAll": "Onyesha sehemu zote ({count})",
+    "showLess": "Onyesha chache"
   },
   "outbox": {
     "title": "SMS na barua pepe",
@@ -909,12 +1036,11 @@
     "status": "Hali",
     "allStatuses": "Hali zote",
     "empty": "Hakuna ujumbe.",
-    "message": "Ujumbe",
-    "to": "Kwa",
-    "at": "Lini",
     "attempts": "{count, plural, one {jaribio #} other {majaribio #}}",
     "retry": "Jaribu tena",
-    "retried": "Umewekwa kutumwa tena."
+    "retried": "Umewekwa kutumwa tena.",
+    "bySms": "SMS",
+    "byEmail": "Barua pepe"
   },
   "live": {
     "title": "Vipindi vya live vya TikTok",
@@ -1042,7 +1168,19 @@
     "switchedOff": "{code} imezimwa.",
     "switchedOn": "{code} imewashwa.",
     "created": "Namba ya punguzo imeundwa.",
-    "saved": "Namba ya punguzo imehifadhiwa."
+    "saved": "Namba ya punguzo imehifadhiwa.",
+    "offItems": "kwenye bidhaa",
+    "copy": "Nakili",
+    "copied": "{code} imenakiliwa.",
+    "usesOf": "{uses} kati ya {max}",
+    "usesNoLimit": "{uses}, bila kikomo",
+    "state": {
+      "live": "Inatumika",
+      "scheduled": "Bado haijaanza",
+      "expired": "Imeisha muda",
+      "usedUp": "Imetumika yote",
+      "off": "Imezimwa"
+    }
   },
   "custom": {
     "title": "Oda maalum",
@@ -1052,12 +1190,10 @@
     "status": "Hali",
     "allStatuses": "Hali zote",
     "empty": "Hakuna oda maalum inayolingana.",
-    "number": "Namba",
     "buyer": "Mnunuzi",
     "shirt": "Fulana",
     "units": "Fulana",
     "quoteTotal": "Bei",
-    "createdAt": "Ilitumwa",
     "order": "Oda maalum",
     "orderTitle": "Oda maalum {number}",
     "request": "Alichoomba mnunuzi",
@@ -1146,6 +1282,25 @@
         "submit": "Ghairi oda",
         "done": "Oda maalum imeghairiwa."
       }
+    },
+    "noQuote": "Bado hakuna bei",
+    "sentAt": "Ilitumwa {at}",
+    "quoteUntil": "Bei hadi {at}",
+    "next": {
+      "quote": "Kazi: tuma bei",
+      "buyerApproval": "Inasubiri mnunuzi akubali bei",
+      "requote": "Kazi: mnunuzi ameomba mabadiliko",
+      "deposit": "Inasubiri malipo ya awali",
+      "print": "Kazi: anza kuchapisha",
+      "finishPrint": "Inachapishwa",
+      "pack": "Kazi: fungasha na tuma"
+    },
+    "work": {
+      "toQuote": "Za kutolea bei",
+      "waitingForBuyer": "Zinasubiri mnunuzi",
+      "waitingForDeposit": "Zinasubiri malipo ya awali",
+      "toPrint": "Tayari kuchapishwa",
+      "printing": "Zinachapishwa"
     }
   },
   "reports": {
@@ -1190,7 +1345,8 @@
       "deliveryFees": "Usafirishaji",
       "unpaid": "Haijalipwa",
       "total": "Jumla",
-      "empty": "Hakuna mauzo katika kipindi hiki."
+      "empty": "Hakuna mauzo katika kipindi hiki.",
+      "hideQuiet": "Ficha siku zisizo na mauzo"
     },
     "items": {
       "groupBy": "Panga kwa",
@@ -1231,6 +1387,14 @@
       "retailValue": "Kwa bei ya kuuza",
       "unitsWithoutCost": "Vipande bila gharama",
       "total": "Jumla"
+    },
+    "quickPeriod": "Kipindi",
+    "quick": {
+      "today": "Leo",
+      "d7": "Siku 7",
+      "d30": "Siku 30",
+      "month": "Mwezi huu",
+      "d90": "Siku 90"
     }
   },
   "content": {
@@ -1352,7 +1516,342 @@
       "addSection": "Ongeza sehemu",
       "publishedLabel": "Imechapishwa dukani",
       "save": "Hifadhi ukurasa",
-      "saved": "Ukurasa umehifadhiwa."
+      "saved": "Ukurasa umehifadhiwa.",
+      "edit": "Hariri"
     }
+  },
+  "shop": {
+    "freeDelivery": "Usafirishaji bure kwa oda kuanzia {amount}",
+    "meta": {
+      "description": "Fulana za kawaida na fulana zilizochapishwa kwa DTF, Tanzania. Agiza mtandaoni, chagua kuletewa au kuchukua dukani."
+    },
+    "nav": {
+      "menu": "Menyu",
+      "closeMenu": "Funga menyu",
+      "mainNav": "Menyu ya duka",
+      "home": "Nyumbani",
+      "homeOf": "{name}: ukurasa wa mwanzo",
+      "allProducts": "Bidhaa zote",
+      "shop": "Duka",
+      "help": "Msaada",
+      "contact": "Wasiliana nasi",
+      "breadcrumb": "Ulipo",
+      "more": "Zaidi"
+    },
+    "search": {
+      "label": "Tafuta dukani",
+      "placeholder": "Tafuta fulana…",
+      "submit": "Tafuta",
+      "open": "Fungua utafutaji",
+      "close": "Funga utafutaji"
+    },
+    "footer": {
+      "pickup": "Chukua dukani",
+      "phone": "Simu",
+      "rights": "Haki zote zimehifadhiwa.",
+      "perkDelivery": "Usafirishaji bure",
+      "perkDeliveryText": "Kwa oda kuanzia {amount}.",
+      "perkPickup": "Chukua dukani bila malipo",
+      "perkPickupText": "Agiza mtandaoni, uchukue ukiwa tayari.",
+      "perkHelp": "Tuko hapa kukusaidia",
+      "perkHelpText": "Tuandikie WhatsApp, tunajibu haraka.",
+      "about": "Fulana za kawaida na fulana zilizochapishwa kwa ubora wa DTF: rangi zinazodumu, kitambaa laini, mtindo wako.",
+      "whatsappUs": "Tuandikie WhatsApp",
+      "madeIn": "Imetengenezwa kwa upendo Tanzania."
+    },
+    "home": {
+      "banners": "Matangazo",
+      "slide": "Tangazo {n} kati ya {total}",
+      "previous": "Tangazo lililotangulia",
+      "next": "Tangazo linalofuata",
+      "shopNow": "Nunua sasa",
+      "categories": "Nunua kwa kundi",
+      "viewAll": "Angalia zote",
+      "newArrivals": "Zimewasili hivi punde",
+      "chooseSlide": "Chagua tangazo",
+      "categoriesEyebrow": "Makundi",
+      "categoriesIntro": "Chagua mtindo unaokufaa.",
+      "newArrivalsEyebrow": "Mpya",
+      "newArrivalsIntro": "Miundo mipya kabisa: wahi kabla saizi yako haijaisha.",
+      "viewAllNew": "Ona mpya zote",
+      "sectionEyebrow": "Chaguo letu",
+      "pause": "Simamisha matangazo",
+      "play": "Endelea na matangazo",
+      "empty": "Bidhaa mpya zinakuja hivi karibuni",
+      "emptyHint": "Duka linaandaliwa. Rudi tena baadaye uone fulana zetu."
+    },
+    "card": {
+      "soldOut": "Zimeisha",
+      "sale": "Ofa",
+      "from": "Kuanzia {price}",
+      "wasPrice": "Bei ya awali {price}",
+      "colours": "{count, plural, one {rangi #} other {rangi #}}",
+      "moreColours": "+{count}",
+      "new": "Mpya",
+      "view": "Tazama bidhaa",
+      "notAvailable": "Haipatikani"
+    },
+    "catalogue": {
+      "title": "Bidhaa zote",
+      "searchTitle": "Matokeo ya “{q}”",
+      "filters": "Chuja",
+      "filtersCount": "Chuja ({count})",
+      "closeFilters": "Funga vichujio",
+      "showResults": "Onyesha matokeo",
+      "sort": "Panga kwa",
+      "sortOptions": {
+        "NEWEST": "Mpya kwanza",
+        "PRICE_LOW_HIGH": "Bei: ndogo hadi kubwa",
+        "PRICE_HIGH_LOW": "Bei: kubwa hadi ndogo",
+        "NAME": "Jina (A–Z)"
+      },
+      "size": "Saizi",
+      "colour": "Rangi",
+      "price": "Bei (TSh)",
+      "minPrice": "Kuanzia",
+      "maxPrice": "Hadi",
+      "apply": "Tumia",
+      "inStock": "Zilizopo tu",
+      "clear": "Ondoa vichujio",
+      "empty": "Hatukupata bidhaa zinazolingana.",
+      "emptyHint": "Jaribu kuondoa baadhi ya vichujio, au tafuta kwa neno jingine.",
+      "loadMore": "Onyesha zaidi",
+      "loadingMore": "Inapakia…",
+      "loadFailed": "Imeshindwa kupakia bidhaa zaidi. Jaribu tena.",
+      "eyebrow": "Duka",
+      "intro": "Fulana za kawaida na zilizochapishwa: chagua saizi, rangi na mtindo wako.",
+      "searchEyebrow": "Utafutaji",
+      "chooseCategory": "Chagua kundi",
+      "all": "Zote",
+      "chosen": "Vichujio ulivyochagua",
+      "remove": "Ondoa {label}",
+      "clearAll": "Ondoa vyote",
+      "sizeChip": "Saizi {size}",
+      "priceFrom": "Kuanzia {min}",
+      "priceTo": "Hadi {max}",
+      "priceRange": "{min} – {max}"
+    },
+    "product": {
+      "colour": "Rangi:",
+      "size": "Saizi",
+      "sizeGuide": "Mwongozo wa saizi",
+      "soldOutOption": "{option} (imeisha)",
+      "availability": {
+        "IN_STOCK": "Ipo",
+        "FEW_LEFT": "Zimebaki chache",
+        "SOLD_OUT": "Saizi hii imeisha",
+        "CHOOSE_SIZE": "Chagua saizi",
+        "COLOUR_SOLD_OUT": "Rangi hii imeisha"
+      },
+      "photosOf": "Picha za {name}",
+      "photo": "{name}, picha {n}",
+      "showPhoto": "Onyesha picha {n}",
+      "noPhoto": "Hakuna picha bado",
+      "description": "Maelezo",
+      "related": "Zaidi kutoka {category}",
+      "previousPhoto": "Picha iliyotangulia",
+      "nextPhoto": "Picha inayofuata",
+      "perkPay": "Malipo salama kwa simu",
+      "perkPayText": "M-Pesa, Tigo Pesa na Airtel Money.",
+      "relatedEyebrow": "Unaweza pia kupenda"
+    },
+    "page": {
+      "notFoundTitle": "Ukurasa haupatikani",
+      "notFoundText": "Huenda kiungo kimebadilika, au bidhaa haipo tena dukani.",
+      "browse": "Angalia bidhaa zote",
+      "backHome": "Rudi mwanzo",
+      "errorTitle": "Kuna tatizo",
+      "errorText": "Hatukuweza kupakia ukurasa huu. Tafadhali jaribu tena baada ya muda mfupi.",
+      "retry": "Jaribu tena"
+    },
+    "cart": {
+      "title": "Kikapu",
+      "items": "{count, plural, one {bidhaa #} other {bidhaa #}}",
+      "openCart": "{count, plural, =0 {Kikapu (kitupu)} one {Kikapu, bidhaa #} other {Kikapu, bidhaa #}}",
+      "quantity": "Idadi",
+      "quantityOf": "Idadi ya {name}",
+      "less": "Punguza moja",
+      "more": "Ongeza moja",
+      "add": "Ongeza kikapuni",
+      "adding": "Inaongeza…",
+      "chooseFirst": "Chagua saizi kwanza",
+      "soldOut": "Imeisha",
+      "onlyLeft": "{count, plural, one {Imebaki # tu} other {Zimebaki # tu}}",
+      "added": "Imeongezwa kikapuni",
+      "inCart": "Kikapuni: {count}",
+      "cartSubtotal": "Jumla ya bidhaa ({count})",
+      "goToCart": "Nenda kikapuni",
+      "keepShopping": "Endelea kununua",
+      "close": "Funga",
+      "empty": "Kikapu chako ni kitupu",
+      "emptyHint": "Fulana unazozipenda zitaonekana hapa.",
+      "startShopping": "Anza kununua",
+      "pricesChanged": "Bei zimebadilika",
+      "pricesChangedHint": "Baadhi ya bei zimebadilika tangu uziweke kikapuni. Kubali bei mpya ili uendelee.",
+      "acceptPrices": "Kubali bei mpya",
+      "size": "Saizi {size}",
+      "each": "{price} kila moja",
+      "remove": "Ondoa {name}",
+      "summary": "Muhtasari wa oda",
+      "subtotal": "Bidhaa",
+      "discount": "Punguzo",
+      "discountWithCode": "Punguzo ({code})",
+      "delivery": "Usafirishaji",
+      "deliveryNotChosen": "Chagua hapo kushoto",
+      "free": "Bure",
+      "total": "Jumla",
+      "checkout": "Endelea kulipa",
+      "needDelivery": "Chagua njia ya kupokea oda yako.",
+      "needFixes": "Rekebisha mabadiliko yaliyoonyeshwa kwanza.",
+      "secure": "Hulipi chochote hadi uthibitishe oda.",
+      "deliveryTitle": "Utapokeaje oda yako?",
+      "freeFrom": "Usafirishaji ni bure kwa oda kuanzia {amount}.",
+      "deliveryLoadFailed": "Imeshindwa kupakia njia za usafirishaji. Onyesha upya ukurasa.",
+      "pickup": "Chukua dukani",
+      "days": "{count, plural, one {Siku #} other {Siku #}}",
+      "daysRange": "Siku {min}–{max}",
+      "codeLabel": "Namba ya punguzo",
+      "codePlaceholder": "Una namba ya punguzo?",
+      "applyCode": "Tumia",
+      "removeCode": "Ondoa",
+      "codeUnavailable": "Namba hii haiwezi kutumika kwenye kikapu hiki.",
+      "issue": {
+        "PRICE_CHANGED": "Bei imebadilika",
+        "OUT_OF_STOCK": "Imeisha: iondoe ili uendelee",
+        "UNAVAILABLE": "Haipatikani tena: iondoe ili uendelee",
+        "NOT_ENOUGH_STOCK": "Stoku haitoshi",
+        "LIVE_SOLD_OUT": "Bei ya live imeisha",
+        "DELIVERY_UNAVAILABLE": "Njia hii ya kupokea haipatikani tena",
+        "DISCOUNT_UNAVAILABLE": "Punguzo haliwezi kutumika",
+        "onlyLeft": "{count, plural, one {Imebaki # tu: punguza idadi} other {Zimebaki # tu: punguza idadi}}"
+      },
+      "discountRefusal": {
+        "NOT_FOUND": "Hatukuipata namba hii.",
+        "INACTIVE": "Namba hii haitumiki kwa sasa.",
+        "NOT_STARTED": "Punguzo hili bado halijaanza.",
+        "ENDED": "Punguzo hili limeisha.",
+        "USED_UP": "Punguzo hili limetumika lote.",
+        "BELOW_MINIMUM": "Oda yako bado haijafikia kiwango cha chini cha punguzo hili.",
+        "NOT_FOR_LIVE": "Punguzo halitumiki kwa bei za live."
+      },
+      "notAvailable": "Haipatikani"
+    },
+    "checkout": {
+      "title": "Malipo",
+      "you": "Taarifa zako",
+      "name": "Jina kamili",
+      "phone": "Namba ya simu",
+      "phoneHint": "Tutakutumia SMS kuhusu oda yako.",
+      "email": "Barua pepe (si lazima)",
+      "emailHint": "Kwa risiti na taarifa za oda.",
+      "address": "Anwani ya kupokea",
+      "area": "Eneo",
+      "areaHint": "Mfano: Sinza, Kinondoni",
+      "street": "Mtaa (si lazima)",
+      "landmark": "Alama ya karibu (si lazima)",
+      "landmarkHint": "Mfano: karibu na kituo cha mafuta",
+      "notes": "Maelezo kwa msafirishaji (si lazima)",
+      "payment": "Njia ya malipo",
+      "payOnline": "Lipa sasa kwa simu",
+      "payOnlineHint": "M-Pesa, Tigo Pesa, Airtel Money: utapokea ombi la kulipa kwenye simu.",
+      "payOnDelivery": "Lipa unapopokea",
+      "payAtPickup": "Lipa unapochukua dukani",
+      "payOnDeliveryHint": "Tutakutumia namba ya SMS kuthibitisha oda yako.",
+      "podBlock": {
+        "OVER_MAXIMUM": "Haipatikani: oda ni kubwa kuliko kiwango cha kulipa unapopokea.",
+        "SHOP_DISABLED": "Haipatikani kwa sasa.",
+        "ZONE_DISABLED": "Haipatikani kwa eneo hili."
+      },
+      "otherPayer": "Lipa kwa namba nyingine ya simu",
+      "paymentPhone": "Namba ya kulipia",
+      "yourOrder": "Oda yako",
+      "edit": "Badilisha",
+      "place": "Weka oda",
+      "placeAndPay": "Lipa {amount}",
+      "placing": "Inaweka oda…",
+      "holdNote": "Tunakushikilia bidhaa kwa dakika 10 ukimaliza.",
+      "checkField": "Angalia taarifa hii.",
+      "cartEmpty": "Kikapu chako ni kitupu.",
+      "cartNotReady": "Kikapu chako kinahitaji kuangaliwa kwanza.",
+      "backToCart": "Rudi kikapuni",
+      "posUnavailable": "Hatuwezi kupokea oda kwa sasa. Tafadhali jaribu tena baada ya dakika moja: kikapu chako kimehifadhiwa."
+    },
+    "order": {
+      "title": {
+        "CODE": "Thibitisha namba yako",
+        "PAYING": "Kamilisha malipo kwenye simu",
+        "EXPIRED": "Muda wa oda umeisha",
+        "CANCELLED": "Oda imeghairiwa",
+        "DONE": "Asante! Oda imepokelewa"
+      },
+      "lead": {
+        "CODE": "Tumekutumia SMS yenye namba ya tarakimu 6. Iweke hapa chini ili kuthibitisha oda.",
+        "PAYING": "Tumetuma ombi la malipo kwenye simu yako. Weka PIN yako kukamilisha.",
+        "EXPIRED": "Oda haikuthibitishwa kwa wakati, kwa hiyo bidhaa zimerudishwa dukani. Unaweza kuagiza tena.",
+        "CANCELLED": "Oda hii imeghairiwa.",
+        "DONE": "{name}, tutakujulisha kwa SMS kila hatua ya oda yako."
+      },
+      "code": "Namba ya oda",
+      "keepCode": "Itunze: utaihitaji kufuatilia oda.",
+      "codeNotSent": "SMS haikutumwa. Bonyeza \"Tuma namba tena\".",
+      "paymentNotStarted": "Ombi la malipo halikutumwa. Bonyeza \"Jaribu kulipa tena\".",
+      "enterCode": "Weka namba uliyotumiwa kwa SMS",
+      "confirm": "Thibitisha oda",
+      "resend": "Tuma namba tena",
+      "resendIn": "Tuma tena baada ya sekunde {seconds}",
+      "waiting": "Tunasubiri malipo…",
+      "waitingHint": "Weka PIN kwenye simu yako kulipa {amount}. Ukurasa huu utabadilika mara malipo yakifika.",
+      "retryPayment": "Jaribu kulipa tena",
+      "backToShop": "Rudi dukani",
+      "keepShopping": "Endelea kununua",
+      "items": "Bidhaa",
+      "status": "Hali ya oda",
+      "payment": "Malipo",
+      "pickup": "Chukua dukani",
+      "deliveryTo": "Usafirishaji",
+      "arrives": "Inafika ndani ya siku {min}–{max}"
+    },
+    "track": {
+      "title": "Fuatilia oda",
+      "intro": "Weka namba ya oda na namba ya simu uliyotumia kuagiza.",
+      "code": "Namba ya oda",
+      "phone": "Namba ya simu",
+      "find": "Tafuta oda"
+    }
+  },
+  "pos": {
+    "bar": "Bidhaa, bei na stoku vinatoka kwenye POS.",
+    "lastSync": "Imesomwa mwisho {time}",
+    "never": "Bado haijasomwa",
+    "readFailed": "Usomaji wa mwisho umeshindwa: duka linatumia nakala ya mwisho hadi POS ijibu.",
+    "pending": "{count, plural, one {Hatua # ya oda inasubiri kufika POS} other {Hatua # za oda zinasubiri kufika POS}}",
+    "failed": "{count, plural, one {Hatua # ya oda imekataliwa na POS: angalia stoku hiyo kwenye POS} other {Hatua # za oda zimekataliwa na POS: angalia stoku hiyo kwenye POS}}",
+    "syncNow": "Sasisha sasa",
+    "synced": "Imesomwa kutoka POS",
+    "badge": "POS",
+    "editInPos": "Ibadilishe kwenye POS",
+    "fromPos": "Kutoka POS",
+    "code": "Namba ya POS {code}",
+    "lockedHint": "Jina, bei, gharama, kundi, rangi, saizi na stoku vinabadilishwa kwenye POS. Hapa unaongeza maelezo, picha na kuichapisha.",
+    "designHint": "Inachapishwa kwenye {name} inapoagizwa: saizi, rangi na stoku zake. Bei = bei ya POS ya fulana + gharama ya kuchapa.",
+    "offSale": "Haipatikani: imezimwa POS. Wanunuzi wanaiona kama haipatikani na hawawezi kuinunua.",
+    "stockNote": "Stoku inatoka kwenye POS: pokea, hesabu na ondoa fulana kwenye POS.",
+    "stockInPos": "Kwenye POS",
+    "noCategory": "Hakuna kundi",
+    "printedOn": "Inachapishwa kwenye",
+    "printFeeTzs": "Gharama ya kuchapa (TZS)",
+    "printFeeHint": "Inaongezwa kwenye bei ya POS ya fulana.",
+    "priceFromPos": "Bei ya POS ya fulana + gharama ya kuchapa",
+    "newDesign": "Dizaini mpya ya kuchapa",
+    "newDesignIntro": "Dizaini inayochapishwa kwenye fulana hii inapoagizwa. Inauza saizi, rangi na stoku za fulana, na inaanza kama rasimu.",
+    "designName": "Jina la dizaini",
+    "create": "Tengeneza dizaini",
+    "created": "Dizaini imetengenezwa: ongeza picha na uichapishe.",
+    "offSaleShort": "Haipatikani",
+    "coloursFromPos": "Rangi, majina yake na rangi halisi zinatoka POS. Ongeza picha za kila rangi hapa.",
+    "categoryFromPos": "Inawekwa POS: kundi la bidhaa huko.",
+    "categoriesFromPos": "Makundi yanatoka POS: yaongeze, yabadilishe jina au yazime huko. Hapa unaongeza picha na maelezo ya kila moja.",
+    "categoryNameFromPos": "Ibadilishe kwenye POS",
+    "notInPos": "Halipo POS: linabaki wazi tu wakati fulana zilizochapishwa zinazouzwa zimo ndani yake. Zihamishe kwenye kundi la POS nalo litajizima lenyewe."
   }
 }

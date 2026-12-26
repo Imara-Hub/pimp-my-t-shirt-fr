@@ -5,7 +5,7 @@ import type {
 } from '@/graphql/generated/graphql';
 
 /** A copy of the API's state machine (CUSTOM_ORDER_TRANSITIONS). The API decides. */
-export const CUSTOM_NEXT: Readonly<Record<CustomOrderStatus, readonly CustomOrderStatus[]>> = {
+const CUSTOM_NEXT: Readonly<Record<CustomOrderStatus, readonly CustomOrderStatus[]>> = {
   SUBMITTED: ['QUOTED', 'REJECTED', 'CANCELLED'],
   QUOTED: ['QUOTED', 'APPROVED', 'CHANGES_REQUESTED', 'REJECTED', 'CANCELLED'],
   CHANGES_REQUESTED: ['QUOTED', 'REJECTED', 'CANCELLED'],
@@ -57,3 +57,26 @@ export function nextPrintStep(o: Order): CustomPrintStatus | null {
 /** Approved, but the deposit (or the full price) has not arrived: printing must wait. */
 export const waitingForDeposit = (o: Order): boolean =>
   o.status === 'APPROVED' && o.paymentStatus === 'UNPAID';
+
+/** What the shop does next with a custom order (the list card's hint); null when it is closed. */
+export type CustomNextStep =
+  'quote' | 'buyerApproval' | 'requote' | 'deposit' | 'print' | 'finishPrint' | 'pack';
+
+export function customNextStep(o: Order): CustomNextStep | null {
+  switch (o.status) {
+    case 'SUBMITTED':
+      return 'quote';
+    case 'QUOTED':
+      return 'buyerApproval';
+    case 'CHANGES_REQUESTED':
+      return 'requote';
+    case 'APPROVED':
+      return o.paymentStatus === 'UNPAID' ? 'deposit' : 'print';
+    case 'IN_PRINTING':
+      return 'finishPrint';
+    case 'PRINTED':
+      return 'pack';
+    default:
+      return null;
+  }
+}

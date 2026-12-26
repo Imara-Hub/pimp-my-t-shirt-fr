@@ -17,6 +17,7 @@ fragment CategoryFields on Category {
   imageUrl
   imageThumbnailUrl
   imageUploadId
+  fromPos
 }
 
 fragment VariantFields on CatalogueVariant {
@@ -36,6 +37,15 @@ fragment VariantFields on CatalogueVariant {
   available
   lowStockThresholdOverride
   lowStock
+  posSku
+}
+
+fragment PosLinkFields on PosProductLink {
+  code
+  name
+  type
+  onSale
+  syncedAt
 }
 
 fragment ProductFields on CatalogueProduct {
@@ -77,6 +87,19 @@ fragment ProductFields on CatalogueProduct {
   }
   variants {
     ...VariantFields
+  }
+  pos {
+    ...PosLinkFields
+  }
+  posOffSale
+  categoryFromPos
+  printFee
+  printBase {
+    id
+    name {
+      ...LocalizedFields
+    }
+    price
   }
   publishedAt
   createdAt
@@ -124,6 +147,10 @@ query CatalogueProducts(
         }
         colours {
           id
+          hex
+          name {
+            ...LocalizedFields
+          }
           photos {
             thumbnailUrl
           }
@@ -132,7 +159,16 @@ query CatalogueProducts(
           id
           active
           lowStock
+          available
         }
+        pos {
+          code
+          onSale
+        }
+        printBase {
+          id
+        }
+        posOffSale
       }
     }
     pageInfo {
@@ -178,6 +214,21 @@ mutation SetProductStatus($id: ID!, $status: ProductStatus!, $withCost: Boolean!
   }
 }
 
+mutation PublishReadyProducts {
+  publishReadyProducts {
+    published
+    skipped {
+      product {
+        id
+        name {
+          ...LocalizedFields
+        }
+      }
+      missing
+    }
+  }
+}
+
 mutation AddProductColour($productId: ID!, $input: ProductColourInput!, $withCost: Boolean!) {
   addProductColour(productId: $productId, input: $input) {
     ...ProductFields
@@ -216,5 +267,11 @@ mutation UpdateVariant($id: ID!, $input: UpdateVariantInput!, $withCost: Boolean
 mutation SetVariantActive($id: ID!, $active: Boolean!, $withCost: Boolean!) {
   setVariantActive(id: $id, active: $active) {
     ...VariantFields
+  }
+}
+
+mutation CreatePrintedProduct($input: CreatePrintedProductInput!, $withCost: Boolean!) {
+  createPrintedProduct(input: $input) {
+    ...ProductFields
   }
 }

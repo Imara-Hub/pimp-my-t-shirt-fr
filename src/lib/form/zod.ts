@@ -41,31 +41,41 @@ export const zOptionalWhole = (t: FormTexts, { min = 0, max = 1_000_000_000 } = 
     .refine((n) => n === null || n >= min, t.minNumber(min))
     .refine((n) => n === null || n <= max, t.maxNumber(max));
 
-/** Customer-facing text in both languages. */
-export const zLocalized = (t: FormTexts, max = 200) =>
-  z.object({ sw: zText(t, max), en: zText(t, max) });
+/**
+ * Customer-facing text. The API keeps it in Swahili and English, but staff type it once, in
+ * either language (the `sw` field): a new or changed text is sent for both until translation comes.
+ * An old text left as it was keeps its saved English (`en`, with the shown text in `shown`).
+ */
+const bothLanguages = (v: { sw: string; en?: string; shown?: string }) => ({
+  sw: v.sw,
+  en: v.shown !== undefined && v.sw === v.shown.trim() && v.en ? v.en : v.sw,
+});
 
-/** Both languages, or neither (null). */
+export const zLocalized = (t: FormTexts, max = 200) =>
+  z
+    .object({ sw: zText(t, max), en: z.string().optional(), shown: z.string().optional() })
+    .transform(bothLanguages);
+
+/** Like zLocalized, but may be left empty: null. */
 export const zOptionalLocalized = (t: FormTexts, max = 2000) =>
   z
     .object({
       sw: z.string().trim().max(max, t.tooLong),
-      en: z.string().trim().max(max, t.tooLong),
+      en: z.string().optional(),
+      shown: z.string().optional(),
     })
-    .superRefine((v, ctx) => {
-      if (!v.sw !== !v.en) {
-        ctx.addIssue({ code: 'custom', path: [v.sw ? 'en' : 'sw'], message: t.bothLanguages });
-      }
-    })
-    .transform((v) => (v.sw ? v : null));
+    .transform((v) => (v.sw ? bothLanguages(v) : null));
 
-/** A saved two-language text as form fields (empty strings when there is none). */
+/**
+ * A saved two-language text as the one form field (Swahili, or English when that is all). The
+ * saved English rides along so an unchanged text keeps it.
+ */
 export const asLocalizedInput = (
   v?: { sw: string; en: string } | null,
-): { sw: string; en: string } => ({
-  sw: v?.sw ?? '',
-  en: v?.en ?? '',
-});
+): { sw: string; en: string; shown: string } => {
+  const text = v?.sw || v?.en || '';
+  return { sw: text, en: v?.en ?? '', shown: text };
+};
 
 /** A number field shown as text (for the form's default values). */
 export const asInput = (n: number | null | undefined): string =>

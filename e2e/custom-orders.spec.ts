@@ -21,7 +21,7 @@ test('done when: printing cannot start before the deposit, and the screen says w
     .getByRole('link', { name: 'Oda maalum' })
     .click();
   await page.getByRole('searchbox').fill(buyer.phone);
-  await page.getByRole('row').filter({ hasText: buyer.name }).getByRole('link').click();
+  await page.getByRole('article').filter({ hasText: buyer.name }).getByRole('link').click();
   await expect(page.getByText('Inasubiri bei').first()).toBeVisible();
 
   // Quote with a private preview.

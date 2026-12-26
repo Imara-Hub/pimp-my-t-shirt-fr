@@ -1,0 +1,101 @@
+/*
+ * Dropdowns. Where the browser lets the open list be styled (customizable select: Chrome, Edge,
+ * Safari 27), it gets the dashboard look: rounded card, soft shadow, roomy options, yellow for the
+ * chosen one. Other browsers (Firefox) keep their own list. The field keeps Chakra's arrow, so the
+ * built-in arrow is hidden.
+ */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* The field lays its text out like a button now: keep it centred in Chakra's height. */
+  select {
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  select::picker-icon {
+    display: none;
+  }
+
+  select::picker(select) {
+    /* A text colour with the background, so options stay readable in any colour scheme. */
+    background: var(--chakra-colors-bg, #fff);
+    color: var(--chakra-colors-fg, #0d0d0d);
+    border: 1px solid var(--chakra-colors-border-muted, #e4e4e7);
+    border-radius: 16px;
+    box-shadow:
+      0 18px 40px -12px rgb(0 0 0 / 0.25),
+      0 4px 10px -4px rgb(0 0 0 / 0.08);
+    padding: 6px;
+    margin-block: 6px;
+    min-width: anchor-size(width);
+    max-height: min(22rem, 60dvh);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      display 0.18s,
+      overlay 0.18s,
+      opacity 0.18s ease-out,
+      translate 0.18s ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  select:not(:open)::picker(select) {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: var(--chakra-colors-bg-muted, #f4f4f5);
+    outline: none;
+  }
+
+  /* The chosen option: tinted, bold and ticked (never colour alone). */
+  select option:checked {
+    background: #fff4d6;
+    color: #0d0d0d;
+    font-weight: 700;
+  }
+
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: #8a6200;
+  }
+
+  /* "Choose ..." placeholder options read as hints. */
+  select option[value=''] {
+    color: var(--chakra-colors-fg-muted, #71717a);
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    select::picker(select) {
+      transition: none;
+    }
+  }
+}

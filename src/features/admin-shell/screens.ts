@@ -34,7 +34,7 @@ export interface AdminScreen {
 }
 
 /** The dashboard menu, in order. Later features add their screens here. */
-export const ADMIN_SCREENS: readonly AdminScreen[] = [
+const ADMIN_SCREENS: readonly AdminScreen[] = [
   { key: 'home', path: '/', permission: null },
   { key: 'orders', path: '/orders', permission: 'orders.view' },
   { key: 'customers', path: '/customers', permission: 'customers.view' },

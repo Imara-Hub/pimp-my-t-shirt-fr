@@ -33,16 +33,20 @@ export function FormDialog({
       open={open}
       onOpenChange={(e) => (e.open ? undefined : onClose())}
       size={size}
+      scrollBehavior="inside"
+      placement="center"
       lazyMount
       unmountOnExit
     >
       <Portal>
-        <Dialog.Backdrop />
+        <Dialog.Backdrop backdropFilter="blur(4px)" />
         <Dialog.Positioner>
-          <Dialog.Content>
+          <Dialog.Content rounded={{ md: '2xl' }}>
             <form onSubmit={onSubmit} noValidate>
               <Dialog.Header>
-                <Dialog.Title>{title}</Dialog.Title>
+                <Dialog.Title fontSize="xl" fontWeight="black">
+                  {title}
+                </Dialog.Title>
               </Dialog.Header>
               <Dialog.Body>
                 <Stack gap="4">
@@ -51,10 +55,10 @@ export function FormDialog({
                 </Stack>
               </Dialog.Body>
               <Dialog.Footer>
-                <Button variant="outline" onClick={onClose} type="button">
+                <Button variant="outline" rounded="full" onClick={onClose} type="button">
                   {t('cancel')}
                 </Button>
-                <Button type="submit" loading={submitting}>
+                <Button type="submit" rounded="full" px="6" loading={submitting}>
                   {submitLabel ?? t('save')}
                 </Button>
               </Dialog.Footer>

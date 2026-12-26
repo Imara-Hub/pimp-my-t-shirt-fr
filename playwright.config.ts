@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -13,9 +14,31 @@ const WEB_PORT = 3100;
 export const E2E = {
   webOrigin: `http://localhost:${WEB_PORT}`,
   apiUrl: `http://localhost:${API_PORT}/graphql`,
-  adminPath: '/e2e-staff',
+  /** Test-only dashboard access key (the link `/admin?key=…`). */
+  adminAccessKey: 'e2e-only-admin-access-key-not-a-real-secret-0000',
   /** Test-only; the same default as the backend's e2e:server. */
   setupToken: 'e2e-only-setup-token-not-a-real-secret-0000',
+};
+/**
+ * Every test starts with the cookie the access link gives (src/lib/admin-path.ts makes the same
+ * HMAC), so tests open dashboard pages directly; admin-auth.spec.ts checks the link itself.
+ */
+const unlocked = {
+  cookies: [
+    {
+      name: 'pmt_admin_access',
+      value: createHmac('sha256', E2E.adminAccessKey)
+        .update('pmt-admin-access-v1')
+        .digest('base64url'),
+      domain: 'localhost',
+      path: '/admin',
+      expires: -1,
+      httpOnly: true,
+      secure: false,
+      sameSite: 'Lax' as const,
+    },
+  ],
+  origins: [],
 };
 const backendDir = resolve(process.env.BACKEND_DIR ?? '../pimp-my-t-shirt-be');
 
@@ -28,7 +51,12 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: E2E.webOrigin, trace: 'retain-on-failure', locale: 'sw-TZ' },
+  use: {
+    baseURL: E2E.webOrigin,
+    trace: 'retain-on-failure',
+    locale: 'sw-TZ',
+    storageState: unlocked,
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
@@ -52,7 +80,7 @@ export default defineConfig({
       env: {
         NEXT_DIST_DIR: '.next-e2e',
         NEXT_PUBLIC_GRAPHQL_URL: E2E.apiUrl,
-        ADMIN_PATH: E2E.adminPath,
+        ADMIN_ACCESS_KEY: E2E.adminAccessKey,
       },
     },
   ],

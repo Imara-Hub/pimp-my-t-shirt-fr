@@ -8,7 +8,7 @@ export const OWNER = {
   password: 'E2e-Owner-Pass-1',
 };
 
-export const admin = (path = '') => `${E2E.adminPath}${path}`;
+export const admin = (path = '') => `/admin${path}`;
 
 /** A GraphQL call from the test runner itself (not the browser): no cookie, so no CSRF check. */
 export async function api<T>(
@@ -113,4 +113,16 @@ export async function submitLogin(page: Page, email: string, password: string): 
 export async function logIn(page: Page, email: string, password: string): Promise<void> {
   await submitLogin(page, email, password);
   await page.waitForURL((url) => !url.pathname.endsWith('/login'));
+}
+
+/** The dashboard home's greeting (by time of day, first name only). */
+export const greeting = (name: string, language: 'sw' | 'en' = 'sw') =>
+  language === 'sw'
+    ? new RegExp(`^Habari za (asubuhi|mchana|jioni), ${name.split(' ')[0]}$`)
+    : new RegExp(`^Good (morning|afternoon|evening), ${name.split(' ')[0]}$`);
+
+/** Logout lives in the account menu at the top right. */
+export async function logOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Akaunti yako' }).click();
+  await page.getByRole('menuitem', { name: 'Toka' }).click();
 }

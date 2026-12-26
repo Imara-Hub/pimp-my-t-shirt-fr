@@ -1,0 +1,62 @@
+/* Category cards on the home page. Motion only for buyers who have not asked for less. */
+
+.card {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s;
+}
+.media {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.go {
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.25s;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px -24px rgb(17 17 17 / 0.45);
+  }
+  .card:hover .media {
+    transform: scale(1.06);
+  }
+  .card:hover .go {
+    background: #ffc53d;
+    color: #111;
+    transform: rotate(-45deg);
+  }
+}
+
+/* Phones: one row that swipes, the next card peeking in. */
+.row {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.row > * {
+  scroll-snap-align: start;
+}
+
+/* "View all" pill: its arrow moves on hover. */
+.more svg {
+  transition: transform 0.2s;
+}
+.more:hover svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .media,
+  .go,
+  .more svg {
+    transition: none;
+  }
+}

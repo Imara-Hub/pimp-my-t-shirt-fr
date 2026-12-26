@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // The browser tests use their own build folder, so they can run next to `yarn dev`.
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
   poweredByHeader: false,
+  // The dashboard access link carries its key in the address: never print it in the server log.
+  logging: { incomingRequests: { ignore: [/[?&]key=/] } },
 };
 
 const withNextIntl = createNextIntlPlugin();

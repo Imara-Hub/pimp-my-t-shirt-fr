@@ -1,26 +1,8 @@
 'use client';
 
-import { Card } from '@chakra-ui/react';
-import { useTranslations } from 'next-intl';
-import { PageHeader } from '@/components/admin/PageHeader';
-import { useAdminHref } from '@/features/admin-shell/AdminBase';
-import { ProductForm } from './ProductForm';
+import { RedirectTo } from '@/components/admin/RedirectTo';
 
+/** The old "new product" page: the form now opens as a dialog on the product list. */
 export function ProductCreate() {
-  const t = useTranslations('catalogue');
-  const href = useAdminHref();
-  return (
-    <>
-      <PageHeader
-        title={t('newProduct')}
-        intro={t('newProductIntro')}
-        back={{ href: href('/catalogue'), label: t('title') }}
-      />
-      <Card.Root variant="outline">
-        <Card.Body>
-          <ProductForm />
-        </Card.Body>
-      </Card.Root>
-    </>
-  );
+  return <RedirectTo path="/catalogue?new=1" />;
 }

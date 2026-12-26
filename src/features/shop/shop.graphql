@@ -1,0 +1,225 @@
+# The storefront's reads: all public, never staff fields (cost, stock numbers, upload ids).
+
+fragment ShopText on LocalizedText {
+  sw
+  en
+}
+
+fragment ShopPhoto on ProductPhoto {
+  url
+  thumbnailUrl
+  width
+  height
+}
+
+fragment ShopCategory on Category {
+  id
+  slug
+  name {
+    ...ShopText
+  }
+  description {
+    ...ShopText
+  }
+  imageUrl
+  imageThumbnailUrl
+}
+
+fragment ProductCard on Product {
+  id
+  slug
+  name {
+    ...ShopText
+  }
+  price
+  priceRange {
+    min
+    max
+  }
+  compareAtPrice
+  inStock
+  onSale
+  category {
+    id
+    name {
+      ...ShopText
+    }
+  }
+  colours {
+    id
+    hex
+    name {
+      ...ShopText
+    }
+    photos {
+      ...ShopPhoto
+    }
+  }
+}
+
+query ShopLayout {
+  shop {
+    name {
+      ...ShopText
+    }
+    logoUrl
+    logoThumbnailUrl
+    contacts {
+      phone
+      whatsapp
+      email
+      instagram
+      tiktok
+    }
+    pickupAddress {
+      ...ShopText
+    }
+  }
+  categories {
+    ...ShopCategory
+  }
+  infoPages {
+    key
+    title {
+      ...ShopText
+    }
+  }
+  deliveryOptions {
+    freeDeliveryMinAmount
+    pickup {
+      enabled
+    }
+  }
+}
+
+query ShopHome {
+  homeBanners {
+    id
+    title {
+      ...ShopText
+    }
+    text {
+      ...ShopText
+    }
+    buttonLabel {
+      ...ShopText
+    }
+    link
+    imageUrl
+    imageThumbnailUrl
+    mobileImageUrl
+    mobileImageThumbnailUrl
+  }
+  homeSections {
+    id
+    title {
+      ...ShopText
+    }
+    products {
+      ...ProductCard
+    }
+  }
+}
+
+query ShopProducts(
+  $first: Int!
+  $after: String
+  $filter: ProductFilter
+  $sort: ProductSort
+  $language: Language
+) {
+  products(first: $first, after: $after, filter: $filter, sort: $sort, language: $language) {
+    edges {
+      cursor
+      node {
+        ...ProductCard
+      }
+    }
+    pageInfo {
+      endCursor
+      hasNextPage
+    }
+  }
+}
+
+query ShopProduct($slug: String!) {
+  product(slug: $slug) {
+    id
+    slug
+    name {
+      ...ShopText
+    }
+    description {
+      ...ShopText
+    }
+    category {
+      ...ShopCategory
+    }
+    price
+    priceRange {
+      min
+      max
+    }
+    compareAtPrice
+    inStock
+    onSale
+    sizes
+    colours {
+      id
+      hex
+      family
+      name {
+        ...ShopText
+      }
+      photos {
+        ...ShopPhoto
+      }
+    }
+    variants {
+      id
+      size
+      colourId
+      price
+      compareAtPrice
+      inStock
+      fewLeft
+    }
+  }
+}
+
+query ShopInfoPage($key: InfoPageKey!) {
+  infoPage(key: $key) {
+    key
+    title {
+      ...ShopText
+    }
+    intro {
+      ...ShopText
+    }
+    sections {
+      heading {
+        ...ShopText
+      }
+      body {
+        ...ShopText
+      }
+    }
+    imageUrl
+    imageThumbnailUrl
+    updatedAt
+  }
+}
+
+query ShopSitemap($after: String) {
+  products(first: 100, after: $after) {
+    edges {
+      node {
+        slug
+      }
+    }
+    pageInfo {
+      endCursor
+      hasNextPage
+    }
+  }
+}

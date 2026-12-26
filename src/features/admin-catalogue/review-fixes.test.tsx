@@ -16,6 +16,7 @@ vi.mock('@/features/admin-uploads/upload-image', () => ({
   uploadImage: (...args: unknown[]) => uploadImage(...args),
 }));
 vi.mock('@/features/admin-shell/use-with-cost', () => ({ useWithCost: () => false }));
+vi.mock('@/features/admin-pos/use-pos-status', () => ({ usePosConnected: () => false }));
 vi.mock('./use-categories', () => ({
   useCategoryOptions: () => ({ options: [{ value: 'c1', label: 'Tees' }], loading: false }),
 }));
@@ -68,11 +69,11 @@ beforeEach(() => {
 describe('review fixes', () => {
   it('typing in the details form survives another change to the product (e.g. a new photo)', async () => {
     const { rerender } = renderUi(<ProductForm product={product()} />);
-    const name = screen.getByLabelText(/Name \(English\)/);
+    const name = screen.getByLabelText(/^Name/);
     await userEvent.clear(name);
     await userEvent.type(name, 'Lion Tee v2');
     rerender(<ProductForm product={product([photo('u1'), photo('u2')])} />);
-    expect(screen.getByLabelText(/Name \(English\)/)).toHaveValue('Lion Tee v2');
+    expect(screen.getByLabelText(/^Name/)).toHaveValue('Lion Tee v2');
   });
 
   it('when one of several photos fails, the others are saved and the error stays shown', async () => {
@@ -92,5 +93,48 @@ describe('review fixes', () => {
       }),
     );
     expect(await screen.findByText('This file type is not accepted.')).toBeInTheDocument();
+  });
+
+  it('saving the description leaves an unchanged "was" price alone (not checked again)', async () => {
+    setPhotos.mockResolvedValue({ data: {} });
+    const p = { ...product(), compareAtPrice: 20000 } as ProductFieldsFragment;
+    renderUi(<ProductForm product={p} />);
+    await userEvent.type(screen.getByLabelText(/^Description/), 'Pamba laini');
+    await userEvent.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(setPhotos).toHaveBeenCalled());
+    const input = (setPhotos.mock.calls[0]![0] as { variables: { input: Record<string, unknown> } })
+      .variables.input;
+    expect(input).not.toHaveProperty('compareAtPrice');
+    expect(input.description).toMatchObject({ sw: 'Pamba laini' });
+  });
+
+  it('a second photo picked later is uploaded alone, not with the first one again', async () => {
+    uploadImage.mockResolvedValueOnce({ id: 'u-a' }).mockResolvedValueOnce({ id: 'u-b' });
+    const p = product();
+    const { rerender } = renderUi(<ColourPhotos productId="p1" colour={p.colours[0]!} editable />);
+    const a = new File(['a'], 'a.png', { type: 'image/png' });
+    const b = new File(['b'], 'b.png', { type: 'image/png' });
+    await userEvent.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, a);
+    await waitFor(() => expect(setPhotos).toHaveBeenCalledTimes(1));
+    // The saved photo comes back on the product.
+    rerender(
+      <ColourPhotos
+        productId="p1"
+        colour={product([photo('u1'), photo('u-a')]).colours[0]!}
+        editable
+      />,
+    );
+    await userEvent.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, b);
+    await waitFor(() => expect(setPhotos).toHaveBeenCalledTimes(2));
+    expect(uploadImage).toHaveBeenCalledTimes(2);
+    expect(uploadImage.mock.calls[1]![1]).toBe(b);
+    expect(setPhotos).toHaveBeenLastCalledWith({
+      variables: {
+        productId: 'p1',
+        colourId: 'k1',
+        uploadIds: ['u1', 'u-a', 'u-b'],
+        withCost: false,
+      },
+    });
   });
 });

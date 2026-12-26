@@ -1,0 +1,122 @@
+/* The home hero: motion only for buyers who have not asked for less. */
+
+.slide {
+  position: relative;
+  height: 100%;
+}
+
+/* The active slide's picture drifts slowly towards the buyer. */
+@media (prefers-reduced-motion: no-preference) {
+  .slide[data-active] .media img {
+    animation: drift 9s ease-out both;
+  }
+  /* The title, text and buttons rise in, one after the other. */
+  .slide[data-active] .reveal {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--step, 0) * 110ms + 150ms);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The main button: glows, lifts, and its arrow points the way on hover. */
+.cta {
+  box-shadow: 0 12px 32px -12px rgb(255 197 61 / 0.75);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+.cta svg {
+  transition: transform 0.2s;
+}
+.cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px -12px rgb(255 197 61 / 0.9);
+}
+.cta:hover svg {
+  transform: translateX(4px);
+}
+
+/* Glass controls over the pictures. */
+.glass {
+  background: rgb(255 255 255 / 0.18);
+  border: 1px solid rgb(255 255 255 / 0.4);
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  transition:
+    background-color 0.2s,
+    opacity 0.25s,
+    transform 0.2s;
+}
+.glass:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: rgb(17 17 17 / 0.7);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Story-style markers: the current one fills up until the next slide. */
+.marker {
+  position: relative;
+  display: block;
+  height: 3px;
+  width: 100%;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.35);
+  overflow: hidden;
+  transition: height 0.2s;
+}
+[aria-current='true'] > .marker {
+  height: 5px;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.done {
+  transform: scaleX(1);
+}
+.timer {
+  animation: fill var(--hero-time, 7s) linear both;
+}
+.timer[data-paused] {
+  animation-play-state: paused;
+}
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.track {
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}

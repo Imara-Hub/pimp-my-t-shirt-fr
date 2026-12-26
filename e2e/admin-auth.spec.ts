@@ -1,13 +1,30 @@
 import { expect, test } from '@playwright/test';
 import { E2E } from '../playwright.config';
-import { admin, createStaff, field, logIn, OWNER, submitLogin } from './helpers';
+import { admin, createStaff, field, logIn, OWNER, submitLogin, greeting, logOut } from './helpers';
 
 // The tests build on each other (one throwaway backend, sign-up first): run in order.
 test.describe.configure({ mode: 'serial' });
 
-test('the real dashboard folder is hidden: /admin answers 404', async ({ page }) => {
-  const res = await page.goto('/admin/login');
-  expect(res?.status()).toBe(404);
+test.describe('a browser that never opened the access link', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('sees 404 at /admin, also with a wrong key', async ({ page }) => {
+    expect((await page.goto('/admin/login'))?.status()).toBe(404);
+    expect((await page.goto('/admin?key=not-the-key'))?.status()).toBe(404);
+  });
+
+  test('the access link opens the dashboard, drops the key from the address and is remembered', async ({
+    page,
+    context,
+  }) => {
+    await page.goto(`/admin/login?key=${E2E.adminAccessKey}`);
+    await expect(page).toHaveURL(admin('/setup'));
+    expect(page.url()).not.toContain('key=');
+    const cookie = (await context.cookies()).find((c) => c.name === 'pmt_admin_access');
+    expect(cookie?.httpOnly).toBe(true);
+    expect(cookie?.value).not.toContain(E2E.adminAccessKey);
+    expect((await page.goto(admin('/login')))?.status()).toBe(200);
+  });
 });
 
 test('before the owner signs up, login sends you to the one-time sign-up', async ({ page }) => {
@@ -33,7 +50,7 @@ test('owner sign-up: a wrong setup key is refused, the right one logs the owner 
   await key.fill(E2E.setupToken);
   await page.getByRole('button', { name: 'Fungua akaunti' }).click();
   await expect(page).toHaveURL(admin());
-  await expect(page.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
 });
 
 test('the sign-up is closed for good once the owner exists', async ({ page }) => {
@@ -46,12 +63,12 @@ test('login, a reload keeps it, logout ends it', async ({ page }) => {
   await expect(page.getByText('Barua pepe au nenosiri si sahihi.')).toBeVisible();
 
   await logIn(page, OWNER.email, OWNER.password);
-  await expect(page.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Toka' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(admin('/login'));
   await expect(page.getByText('Umetoka kwenye dashibodi.')).toBeVisible();
   await page.reload();
@@ -66,27 +83,27 @@ test('two tabs reloading at the same moment both stay logged in (refreshes never
 }) => {
   const first = await context.newPage();
   await logIn(first, OWNER.email, OWNER.password);
-  await expect(first.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(first.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
   const second = await context.newPage();
   await second.goto(admin());
-  await expect(second.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(second.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
 
   await Promise.all([first.reload(), second.reload()]);
   for (const page of [first, second]) {
-    await expect(page.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+    await expect(page.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
   }
   // And a later reload still works: the login was not ended as a reused token.
   await first.reload();
-  await expect(first.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(first.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
 });
 
 test('the language switch changes the dashboard to English and is remembered', async ({ page }) => {
   await logIn(page, OWNER.email, OWNER.password);
-  await expect(page.getByRole('heading', { name: `Karibu, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name) })).toBeVisible();
   await page.getByRole('banner').getByRole('button', { name: 'EN' }).click();
-  await expect(page.getByRole('heading', { name: `Welcome, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name, 'en') })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: `Welcome, ${OWNER.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting(OWNER.name, 'en') })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
@@ -114,6 +131,6 @@ test('a new staff member must replace the temporary password before anything els
   await field(page, 'Nenosiri la sasa').fill(temporary);
   await page.getByRole('button', { name: 'Hifadhi nenosiri' }).click();
   await expect(page).toHaveURL(admin());
-  await expect(page.getByRole('heading', { name: 'Karibu, Neema Order' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: greeting('Neema Order') })).toBeVisible();
   await expect(page.getByText('Mhudumu wa oda').first()).toBeVisible();
 });

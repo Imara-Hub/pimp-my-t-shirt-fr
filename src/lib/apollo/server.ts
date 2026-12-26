@@ -7,7 +7,7 @@ import {
 import { GRAPHQL_URL } from '@/lib/env';
 
 /** Apollo for server components: one client per request. */
-export const { getClient, query, PreloadQuery } = registerApolloClient(
+export const { getClient } = registerApolloClient(
   () =>
     new ApolloClient({
       cache: new InMemoryCache(),

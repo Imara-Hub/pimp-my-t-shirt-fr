@@ -1,0 +1,90 @@
+fragment PublicOrderFields on PublicOrder {
+  publicCode
+  status
+  paymentStatus
+  paymentMethod
+  phoneConfirmationRequired
+  canRetryPayment
+  holdExpiresAt
+  customerName
+  createdAt
+  subtotal
+  discount
+  discountCode
+  deliveryFee
+  total
+  amountPaid
+  delivery {
+    method
+    fee
+    freeDeliveryApplied
+    zoneName {
+      sw
+      en
+    }
+    pickupAddress {
+      sw
+      en
+    }
+    estimatedDays {
+      min
+      max
+    }
+    address {
+      area
+      street
+      landmark
+      notes
+    }
+  }
+  lines {
+    sku
+    productName {
+      sw
+      en
+    }
+    colourName {
+      sw
+      en
+    }
+    size
+    quantity
+    unitPrice
+    lineTotal
+  }
+}
+
+mutation PlaceOrder($input: PlaceOrderInput!) {
+  placeOrder(input: $input) {
+    created
+    codeSent
+    paymentStarted
+    order {
+      ...PublicOrderFields
+    }
+  }
+}
+
+mutation ConfirmOrderPhone($publicCode: String!, $code: String!) {
+  confirmOrderPhone(publicCode: $publicCode, code: $code) {
+    ...PublicOrderFields
+  }
+}
+
+mutation ResendOrderCode($publicCode: String!, $phone: String!) {
+  resendOrderCode(publicCode: $publicCode, phone: $phone) {
+    ...PublicOrderFields
+  }
+}
+
+mutation RetryOrderPayment($input: RetryOrderPaymentInput!) {
+  retryOrderPayment(input: $input) {
+    ...PublicOrderFields
+  }
+}
+
+query TrackOrder($publicCode: String!, $phone: String!) {
+  trackOrder(publicCode: $publicCode, phone: $phone) {
+    ...PublicOrderFields
+  }
+}

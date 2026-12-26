@@ -1,7 +1,7 @@
 import { CombinedGraphQLErrors, ServerError, ServerParseError } from '@apollo/client/errors';
 
 /** The app's own code for a request that never got an answer (offline, server down, CORS). */
-export const NETWORK_ERROR = 'NETWORK_ERROR';
+const NETWORK_ERROR = 'NETWORK_ERROR';
 /** Fallback when there is no code we know. */
 export const UNKNOWN_ERROR = 'UNKNOWN';
 

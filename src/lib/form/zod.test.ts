@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeFormTexts } from '@/test/form-texts';
-import { zOptionalLocalized, zOptionalWhole, zWhole } from './zod';
+import { asLocalizedInput, zLocalized, zOptionalLocalized, zOptionalWhole, zWhole } from './zod';
 
 const t = fakeFormTexts;
 
@@ -21,11 +21,33 @@ describe('form checks', () => {
     expect(v.safeParse('-1').success).toBe(false);
   });
 
-  it('customer text in both languages or neither', () => {
+  it('customer text is typed once and sent for both languages', () => {
     const d = zOptionalLocalized(t);
     expect(d.parse({ sw: '', en: '' })).toBeNull();
-    expect(d.parse({ sw: 'Habari', en: 'Hello' })).toEqual({ sw: 'Habari', en: 'Hello' });
-    const half = d.safeParse({ sw: 'Habari', en: '' });
-    expect(half.error?.issues[0]).toMatchObject({ path: ['en'], message: 'bothLanguages' });
+    expect(d.parse({ sw: ' Habari ', en: 'old' })).toEqual({ sw: 'Habari', en: 'Habari' });
+    const name = zLocalized(t);
+    expect(name.parse({ sw: 'Lion Tee', en: '' })).toEqual({ sw: 'Lion Tee', en: 'Lion Tee' });
+    expect(name.safeParse({ sw: ' ', en: 'Lion Tee' }).error?.issues[0]?.message).toBe('required');
+    expect(asLocalizedInput({ sw: '', en: 'Only English' })).toEqual({
+      sw: 'Only English',
+      en: 'Only English',
+      shown: 'Only English',
+    });
+  });
+
+  it('an old text saved again unchanged keeps its English; a changed one is sent for both', () => {
+    const name = zLocalized(t);
+    const saved = asLocalizedInput({ sw: 'Fulana ya Simba', en: 'Lion Tee' });
+    expect(name.parse(saved)).toEqual({ sw: 'Fulana ya Simba', en: 'Lion Tee' });
+    expect(name.parse({ ...saved, sw: 'Fulana ya Simba Mpya' })).toEqual({
+      sw: 'Fulana ya Simba Mpya',
+      en: 'Fulana ya Simba Mpya',
+    });
+    const d = zOptionalLocalized(t);
+    expect(d.parse(asLocalizedInput({ sw: 'Laini', en: 'Soft' }))).toEqual({
+      sw: 'Laini',
+      en: 'Soft',
+    });
+    expect(d.parse({ ...asLocalizedInput({ sw: 'Laini', en: 'Soft' }), sw: '' })).toBeNull();
   });
 });

@@ -27,7 +27,7 @@ test('discount codes: create, the API refusing a taken code, switch off', async 
   await field(dialog, 'Matumizi kwa kila namba ya simu').fill('1');
   await dialog.getByRole('button', { name: 'Hifadhi' }).click();
   await expect(page.getByText('Namba ya punguzo imeundwa.')).toBeVisible();
-  const row = page.getByRole('row').filter({ hasText: code });
+  const row = page.getByRole('article', { name: code, exact: true });
   await expect(row).toContainText('10 %');
 
   // The same code again: the API refuses it, and the refusal is shown under the code.

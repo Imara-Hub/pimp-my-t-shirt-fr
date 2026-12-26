@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../../../messages/en.json';
 import { knownText } from '@/lib/known-text';
 import { AUDIT_ACTIONS } from './AuditPage';
-import { auditChanges, auditValue } from './audit-changes';
+import { auditArea, auditChanges, auditValue } from './audit-changes';
 
 describe('audit action names', () => {
   // Review fix: action codes have a dot (settings.update), which next-intl reads as nesting.
@@ -34,5 +34,22 @@ describe('audit entries', () => {
       { field: 'name', before: '', after: '{"sw":"Fulana","en":"Tee"}' },
     ]);
     expect(auditValue('<b>x</b>')).toBe('<b>x</b>');
+  });
+});
+
+describe('audit area', () => {
+  it('links an entry to its item or list', () => {
+    expect(auditArea('order.cancel', 'o1')).toMatchObject({ screen: 'orders', path: '/orders/o1' });
+    expect(auditArea('product.update', 'p 1').path).toBe('/catalogue/p%201');
+    expect(auditArea('custom_order.quote', 'c1').path).toBe('/custom-orders/c1');
+    expect(auditArea('staff.disable', 's1').path).toBe('/staff');
+    expect(auditArea('variant.update', 'v1').path).toBeNull();
+  });
+  it('an action it does not know still shows, without a link', () => {
+    expect(auditArea('something.new', 'x')).toEqual({
+      screen: 'audit',
+      palette: 'gray',
+      path: null,
+    });
   });
 });

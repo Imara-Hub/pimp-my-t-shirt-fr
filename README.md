@@ -11,11 +11,11 @@ Storefront and admin dashboard for **Pimp My T-shirt Shop** (Next.js). The API i
 
 ```sh
 yarn install                 # also generates the GraphQL types
-cp .env.example .env.local   # set ADMIN_PATH; adjust the API URL if needed
+cp .env.example .env.local   # set ADMIN_ACCESS_KEY; adjust the API URL if needed
 yarn dev                     # http://localhost:3000
 ```
 
-The dashboard opens at `http://localhost:3000<ADMIN_PATH>` (for example `/staff-example-path`). The plain `/admin` path answers 404 on purpose. On a fresh backend the first visit shows the one-time owner sign-up.
+Open the dashboard once through `http://localhost:3000/admin?key=<ADMIN_ACCESS_KEY>`: the browser is then remembered for 180 days and the key is dropped from the address. Without it `/admin` answers 404 on purpose. The dashboard can be installed as an app (Chrome or Edge: the install icon in the address bar; iPhone: Share, Add to Home Screen). On a fresh backend the first visit shows the one-time owner sign-up.
 
 ## Scripts
 
@@ -32,10 +32,10 @@ The dashboard opens at `http://localhost:3000<ADMIN_PATH>` (for example `/staff-
 
 ## Environment
 
-| Variable                  | Default                         | Meaning                                                                                                                       |
-| ------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_GRAPHQL_URL` | `http://localhost:4000/graphql` | Backend GraphQL endpoint (public: never a secret)                                                                             |
-| `ADMIN_PATH`              | none (required to run)          | Secret dashboard path, `/` + 8-64 of `a-z`, `0-9`, `-`. Server-only: never in the browser bundle. Not needed by `yarn build`. |
+| Variable                  | Default                         | Meaning                                                                                                                                                               |
+| ------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GRAPHQL_URL` | `http://localhost:4000/graphql` | Backend GraphQL endpoint (public: never a secret)                                                                                                                     |
+| `ADMIN_ACCESS_KEY`        | none (required to run)          | Dashboard access key, 32-128 of `A-Z`, `a-z`, `0-9`, `-`, `_`. Used in the link `/admin?key=…`; server-only, never in the browser bundle. Not needed by `yarn build`. |
 
 ## Dashboard login
 
