@@ -11,6 +11,7 @@ import { ShopHeader } from '@/features/shop/ShopHeader';
 import { isLocale } from '@/i18n/locales';
 import { pickText } from '@/lib/pick-text';
 import { SITE_URL } from '@/lib/site-url';
+import { SHOP_COLOURS } from '@/theme/shop-colours';
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
@@ -20,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = pickText(shop.name, locale);
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: name, template: `%s · ${name}` },
+    // absolute: the app layout above would otherwise wrap the shop's name in its own template.
+    title: { absolute: name, template: `%s · ${name}` },
     description: t('description'),
     openGraph: { siteName: name, ...(shop.logoUrl ? { images: [shop.logoUrl] } : {}) },
     ...(shop.logoThumbnailUrl ? { icons: { icon: shop.logoThumbnailUrl } } : {}),
@@ -36,6 +38,8 @@ export default async function ShopLayout({ children, params }: Props) {
     // The shop keeps its light look whatever the phone's dark mode (the photos are made for it).
     <Box
       className="chakra-theme light"
+      css={SHOP_COLOURS}
+      colorPalette="brand"
       bg="bg"
       color="fg"
       minH="100dvh"

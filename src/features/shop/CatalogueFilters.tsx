@@ -88,7 +88,11 @@ export function CatalogueFilters({
                   fontWeight="semibold"
                   transition="background-color 0.15s, color 0.15s, border-color 0.15s"
                   _hover={{ borderColor: 'fg' }}
-                  _peerChecked={{ bg: 'fg', color: 'bg', borderColor: 'fg' }}
+                  _peerChecked={{
+                    bg: 'brand.solid',
+                    color: 'brand.contrast',
+                    borderColor: 'brand.solid',
+                  }}
                   _peerFocusVisible={{
                     outline: '2px solid',
                     outlineColor: 'colorPalette.focusRing',
@@ -202,7 +206,12 @@ export function CatalogueFilters({
           rounded="full"
           borderWidth="1px"
           borderColor="border.emphasized"
-          _hover={{ bg: 'fg', color: 'bg', borderColor: 'fg', textDecoration: 'none' }}
+          _hover={{
+            bg: 'brand.solid',
+            color: 'brand.contrast',
+            borderColor: 'brand.solid',
+            textDecoration: 'none',
+          }}
         >
           <NextLink href={clearFiltersHref(params, basePath)} onClick={onApplied}>
             {t('clear')}
@@ -232,7 +241,7 @@ function Tick({
         name={name}
         value={value}
         defaultChecked={checked}
-        style={{ width: '1rem', height: '1rem', accentColor: '#111111' }}
+        style={{ width: '1rem', height: '1rem', accentColor: '#1d4ed8' }}
       />
       {children}
     </HStack>

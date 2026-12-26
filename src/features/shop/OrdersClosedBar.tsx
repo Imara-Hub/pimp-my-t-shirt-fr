@@ -8,7 +8,7 @@ import { getTranslations } from 'next-intl/server';
 export async function OrdersClosedBar() {
   const t = await getTranslations('shop.cart');
   return (
-    <Box bg="gray.900" color="white" px="4" py="2" textAlign="center" role="status">
+    <Box bg="brand.solid" color="brand.contrast" px="4" py="2" textAlign="center" role="status">
       <Text fontSize="sm" fontWeight="medium">
         {t('ordersClosedBar')}
       </Text>
