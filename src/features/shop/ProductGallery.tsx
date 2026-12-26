@@ -121,7 +121,7 @@ export function ProductGallery({ photos, name }: { photos: ShopPhotoFragment[]; 
               rounded="xl"
               overflow="hidden"
               borderWidth="2px"
-              borderColor={i === index ? 'fg' : 'transparent'}
+              borderColor={i === index ? 'brand.solid' : 'transparent'}
               opacity={i === index ? 1 : 0.7}
               transition="opacity 0.2s, border-color 0.2s"
               _hover={{ opacity: 1 }}

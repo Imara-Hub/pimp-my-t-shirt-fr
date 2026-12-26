@@ -57,7 +57,7 @@ export async function ShopFooter({ locale }: { locale: string }) {
   ].filter((x) => x !== null);
 
   return (
-    <Box as="footer" bg="#0d0d0d" color="whiteAlpha.900" mt={{ base: '16', md: '24' }}>
+    <Box as="footer" bg="#0b2a6b" color="whiteAlpha.900" mt={{ base: '16', md: '24' }}>
       <Container maxW="7xl" px={{ base: '4', md: '6' }}>
         {perks.length > 0 ? (
           <SimpleGrid
@@ -141,7 +141,7 @@ export async function ShopFooter({ locale }: { locale: string }) {
                     transition="background-color 0.2s, color 0.2s, transform 0.2s"
                     _hover={{
                       bg: 'accent.solid',
-                      color: 'gray.900',
+                      color: 'accent.contrast',
                       transform: 'translateY(-2px)',
                     }}
                     focusVisibleRing="outside"

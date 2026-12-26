@@ -41,7 +41,7 @@ export function ChoiceCard({
         p="4"
         rounded="2xl"
         borderWidth="1.5px"
-        borderColor={checked ? 'fg' : 'border'}
+        borderColor={checked ? 'brand.solid' : 'border'}
         bg={checked ? 'bg.subtle' : 'bg'}
         transition="border-color 0.15s, background-color 0.15s"
         _hover={disabled ? undefined : { borderColor: 'fg' }}
@@ -57,7 +57,7 @@ export function ChoiceCard({
           flexShrink={0}
           rounded="full"
           borderWidth={checked ? '5px' : '1.5px'}
-          borderColor={checked ? 'fg' : 'border.emphasized'}
+          borderColor={checked ? 'brand.solid' : 'border.emphasized'}
           bg="bg"
         />
         <Box flex="1" minW="0">

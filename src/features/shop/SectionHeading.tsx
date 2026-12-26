@@ -62,7 +62,12 @@ export function SectionHeading({
           fontWeight="semibold"
           whiteSpace="nowrap"
           transition="background-color 0.2s, color 0.2s, border-color 0.2s"
-          _hover={{ bg: 'fg', color: 'bg', borderColor: 'fg', textDecoration: 'none' }}
+          _hover={{
+            bg: 'brand.solid',
+            color: 'brand.contrast',
+            borderColor: 'brand.solid',
+            textDecoration: 'none',
+          }}
           focusVisibleRing="outside"
         >
           <NextLink href={href}>
