@@ -110,11 +110,16 @@ export function CartView() {
 
   const priceChanged = quote.issues.some((i) => i.code === 'PRICE_CHANGED');
   const discountIssue = quote.issues.find((i) => i.code === 'DISCOUNT_UNAVAILABLE') ?? null;
+  const hasIssue = (code: string) => quote.issues.some((i) => i.code === code);
   const notReadyReason = quote.readyForCheckout
     ? null
-    : !quote.delivery
-      ? t('needDelivery')
-      : t('needFixes');
+    : hasIssue('ORDERS_CLOSED')
+      ? t('ordersClosed')
+      : hasIssue('NO_PAYMENT_METHOD')
+        ? t('noPaymentMethod')
+        : !quote.delivery
+          ? t('needDelivery')
+          : t('needFixes');
 
   return (
     <Shell count={quote.itemCount}>

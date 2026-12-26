@@ -1,14 +1,30 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderUi } from '@/test/render';
 import { AddToCart } from './AddToCart';
 
-vi.mock('./CartProvider', () => ({ useCart: () => ({ add: vi.fn() }) }));
+const cart = vi.hoisted(() => ({ ordersOpen: true }));
+vi.mock('./CartProvider', () => ({
+  useCart: () => ({ add: vi.fn(), ordersOpen: cart.ordersOpen }),
+}));
 
 const button = () =>
-  screen.getByRole('button', { name: /add to cart|sold out|not available|choose/i });
+  screen.getByRole('button', {
+    name: /add to cart|sold out|not available|choose|orders open soon/i,
+  });
 
 describe('AddToCart', () => {
+  beforeEach(() => {
+    cart.ordersOpen = true;
+  });
+
+  it('while the shop takes no orders yet: "Orders open soon" and nothing can be added', () => {
+    cart.ordersOpen = false;
+    renderUi(<AddToCart variant={{ id: 'v1', inStock: true }} />);
+    expect(button()).toBeDisabled();
+    expect(button()).toHaveTextContent('Orders open soon');
+  });
+
   it('can add a size in stock', () => {
     renderUi(<AddToCart variant={{ id: 'v1', inStock: true }} />);
     expect(button()).toBeEnabled();

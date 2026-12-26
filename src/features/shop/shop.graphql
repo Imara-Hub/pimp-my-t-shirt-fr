@@ -58,6 +58,9 @@ fragment ProductCard on Product {
 }
 
 query ShopLayout {
+  ordering {
+    ordersOpen
+  }
   shop {
     name {
       ...ShopText
