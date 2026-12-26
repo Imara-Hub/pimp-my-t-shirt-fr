@@ -29,6 +29,8 @@ import { readCartToken, saveCartToken } from './cart-token';
 export type CartQuote = CartQuoteFieldsFragment;
 
 interface CartApi {
+  /** False while the shop takes no orders yet (no SMS and no payment gateway): catalogue only. */
+  ordersOpen: boolean;
   /** The API's last quote (null: no cart yet, or not loaded). */
   quote: CartQuote | null;
   /** The first look at the saved cart is done. */
@@ -53,7 +55,14 @@ const CartContext = createContext<CartApi | null>(null);
  * in it is the API's quote; nothing is worked out here. Changes run one after another, so an older
  * answer never replaces a newer one.
  */
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({
+  children,
+  ordersOpen = true,
+}: {
+  children: ReactNode;
+  /** From the API's `ordering` query, read once per page by the shop layout. */
+  ordersOpen?: boolean;
+}) {
   const client = useApolloClient();
   const [quote, setQuote] = useState<CartQuote | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -137,6 +146,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       ).data!.addCartItem;
 
     return {
+      ordersOpen,
       quote,
       loaded,
       token: () => tokenRef.current,
@@ -198,7 +208,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       refresh,
       forget,
     };
-  }, [client, quote, loaded, run, change, refresh, forget]);
+  }, [ordersOpen, client, quote, loaded, run, change, refresh, forget]);
 
   return <CartContext.Provider value={api}>{children}</CartContext.Provider>;
 }

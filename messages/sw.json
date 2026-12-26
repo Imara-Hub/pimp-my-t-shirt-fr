@@ -244,7 +244,8 @@
     "CONTENT_LIMIT_REACHED": "Idadi ya juu tayari imefikiwa. Futa kimoja kwanza.",
     "POS_MANAGED": "Hii inatoka kwenye POS: ibadilishe huko.",
     "POS_UNAVAILABLE": "Hatuwezi kupokea oda kwa sasa. Tafadhali jaribu tena baada ya dakika moja.",
-    "CHECKOUT_IN_PROGRESS": "Oda yako bado inatumwa. Subiri kidogo, kisha bonyeza kitufe tena: hutatozwa mara mbili."
+    "CHECKOUT_IN_PROGRESS": "Oda yako bado inatumwa. Subiri kidogo, kisha bonyeza kitufe tena: hutatozwa mara mbili.",
+    "ORDERS_CLOSED": "Bado hatupokei oda. Oda zitaanza hivi karibuni."
   },
   "ui": {
     "save": "Hifadhi",
@@ -1723,7 +1724,9 @@
         "LIVE_SOLD_OUT": "Bei ya live imeisha",
         "DELIVERY_UNAVAILABLE": "Njia hii ya kupokea haipatikani tena",
         "DISCOUNT_UNAVAILABLE": "Punguzo haliwezi kutumika",
-        "onlyLeft": "{count, plural, one {Imebaki # tu: punguza idadi} other {Zimebaki # tu: punguza idadi}}"
+        "onlyLeft": "{count, plural, one {Imebaki # tu: punguza idadi} other {Zimebaki # tu: punguza idadi}}",
+        "ORDERS_CLOSED": "Oda zitaanza hivi karibuni",
+        "NO_PAYMENT_METHOD": "Bado hakuna njia ya kulipia kwa chaguo hili"
       },
       "discountRefusal": {
         "NOT_FOUND": "Hatukuipata namba hii.",
@@ -1734,7 +1737,11 @@
         "BELOW_MINIMUM": "Oda yako bado haijafikia kiwango cha chini cha punguzo hili.",
         "NOT_FOR_LIVE": "Punguzo halitumiki kwa bei za live."
       },
-      "notAvailable": "Haipatikani"
+      "notAvailable": "Haipatikani",
+      "ordersSoon": "Oda zitaanza hivi karibuni",
+      "ordersClosed": "Bado hatupokei oda. Oda zitaanza hivi karibuni.",
+      "ordersClosedBar": "Oda zitaanza hivi karibuni. Unaweza kuangalia bidhaa sasa.",
+      "noPaymentMethod": "Bado hakuna njia ya kulipia kwa chaguo hili la usafirishaji. Chagua njia nyingine."
     },
     "checkout": {
       "title": "Malipo",
@@ -1774,7 +1781,8 @@
       "cartEmpty": "Kikapu chako ni kitupu.",
       "cartNotReady": "Kikapu chako kinahitaji kuangaliwa kwanza.",
       "backToCart": "Rudi kikapuni",
-      "posUnavailable": "Hatuwezi kupokea oda kwa sasa. Tafadhali jaribu tena baada ya dakika moja: kikapu chako kimehifadhiwa."
+      "posUnavailable": "Hatuwezi kupokea oda kwa sasa. Tafadhali jaribu tena baada ya dakika moja: kikapu chako kimehifadhiwa.",
+      "ordersClosed": "Bado hatupokei oda. Oda zitaanza hivi karibuni."
     },
     "order": {
       "title": {

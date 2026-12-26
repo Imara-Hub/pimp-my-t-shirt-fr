@@ -141,7 +141,11 @@ export function CheckoutView() {
       <Page>
         <Stack align="center" textAlign="center" gap="3" py="16" rounded="3xl" bg="bg.subtle">
           <Text fontWeight="bold" fontSize="lg">
-            {quote && quote.lines.length > 0 ? t('cartNotReady') : t('cartEmpty')}
+            {quote && quote.issues.some((i) => i.code === 'ORDERS_CLOSED')
+              ? t('ordersClosed')
+              : quote && quote.lines.length > 0
+                ? t('cartNotReady')
+                : t('cartEmpty')}
           </Text>
           <Button asChild rounded="full" h="12" px="8" fontWeight="bold">
             <NextLink href={shopHref(locale, '/cart')}>{t('backToCart')}</NextLink>

@@ -158,6 +158,14 @@ enum CartIssueCode {
 
   """Fewer left than asked for: see quantityLeft."""
   NOT_ENOUGH_STOCK
+
+  """
+  No way to pay for this cart now: pay on delivery is off for this delivery choice (or live session) and online payment is not available yet.
+  """
+  NO_PAYMENT_METHOD
+
+  """Orders are not open yet (catalogue only). See the ordering query."""
+  ORDERS_CLOSED
   OUT_OF_STOCK
 
   """
@@ -1832,6 +1840,24 @@ type OrderStatusChange {
 }
 
 """
+Which ways to pay exist now. Comes from the server's gateways, not from shop settings: pay on delivery
+and at pickup need the SMS gateway (the phone code), online payment needs the payment gateway.
+"""
+type Ordering {
+  onlinePayment: Boolean!
+
+  """
+  False: catalogue only. Checkout answers ORDERS_CLOSED; show that orders open soon.
+  """
+  ordersOpen: Boolean!
+
+  """
+  Pay on delivery and at pickup (each still depends on the delivery zone, pickup and live settings).
+  """
+  payOnDelivery: Boolean!
+}
+
+"""
 Cursor pagination info shared by every list (pass endCursor as `after` for the next page).
 """
 type PageInfo {
@@ -2416,6 +2442,9 @@ type Query {
   notificationOutbox(after: String, first: Int = 20, status: NotificationStatus): NotificationConnection!
   order(id: ID!): Order!
   orderByNumber(number: String!): Order!
+
+  """Whether the shop takes orders now, and how buyers can pay."""
+  ordering: Ordering!
 
   """Staff order list, newest first."""
   orders(after: String, filter: OrderFilter, first: Int = 20): OrderConnection!
