@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { CartProvider } from '@/features/cart/CartProvider';
+import { OrdersClosedBar } from '@/features/shop/OrdersClosedBar';
 import { getShopLayout } from '@/features/shop/server';
 import { ShopFooter } from '@/features/shop/ShopFooter';
 import { ShopHeader } from '@/features/shop/ShopHeader';
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ShopLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const { ordering } = await getShopLayout();
   return (
     // The shop keeps its light look whatever the phone's dark mode (the photos are made for it).
     <Box
@@ -40,7 +42,8 @@ export default async function ShopLayout({ children, params }: Props) {
       display="flex"
       flexDirection="column"
     >
-      <CartProvider>
+      <CartProvider ordersOpen={ordering.ordersOpen}>
+        {ordering.ordersOpen ? null : <OrdersClosedBar />}
         <ShopHeader locale={locale} />
         <Box as="main" id="main" flex="1">
           {children}

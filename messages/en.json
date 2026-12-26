@@ -244,7 +244,8 @@
     "CONTENT_LIMIT_REACHED": "The most allowed already exist. Remove one first.",
     "POS_MANAGED": "This comes from the POS: change it there.",
     "POS_UNAVAILABLE": "We can't take orders right now. Please try again in a minute.",
-    "CHECKOUT_IN_PROGRESS": "Your order is still being sent. Wait a moment, then press the button again: you will not be charged twice."
+    "CHECKOUT_IN_PROGRESS": "Your order is still being sent. Wait a moment, then press the button again: you will not be charged twice.",
+    "ORDERS_CLOSED": "We are not taking orders yet. Orders open soon."
   },
   "ui": {
     "save": "Save",
@@ -1723,7 +1724,9 @@
         "LIVE_SOLD_OUT": "The live price is sold out",
         "DELIVERY_UNAVAILABLE": "This delivery option is no longer available",
         "DISCOUNT_UNAVAILABLE": "The discount cannot be used",
-        "onlyLeft": "{count, plural, one {Only # left: lower the quantity} other {Only # left: lower the quantity}}"
+        "onlyLeft": "{count, plural, one {Only # left: lower the quantity} other {Only # left: lower the quantity}}",
+        "ORDERS_CLOSED": "Orders open soon",
+        "NO_PAYMENT_METHOD": "No way to pay for this delivery choice yet"
       },
       "discountRefusal": {
         "NOT_FOUND": "We could not find this code.",
@@ -1734,7 +1737,11 @@
         "BELOW_MINIMUM": "Your order has not reached this discount’s minimum yet.",
         "NOT_FOR_LIVE": "Discounts do not apply to live prices."
       },
-      "notAvailable": "Not available"
+      "notAvailable": "Not available",
+      "ordersSoon": "Orders open soon",
+      "ordersClosed": "We are not taking orders yet. Orders open soon.",
+      "ordersClosedBar": "Orders open soon. You can already look around the shop.",
+      "noPaymentMethod": "There is no way to pay for this delivery choice yet. Choose another delivery option."
     },
     "checkout": {
       "title": "Checkout",
@@ -1774,7 +1781,8 @@
       "cartEmpty": "Your cart is empty.",
       "cartNotReady": "Your cart needs a look first.",
       "backToCart": "Back to cart",
-      "posUnavailable": "We can't take orders right now. Please try again in a minute: your cart is kept."
+      "posUnavailable": "We can't take orders right now. Please try again in a minute: your cart is kept.",
+      "ordersClosed": "We are not taking orders yet. Orders open soon."
     },
     "order": {
       "title": {

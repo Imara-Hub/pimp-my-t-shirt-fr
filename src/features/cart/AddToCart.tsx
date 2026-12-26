@@ -52,7 +52,8 @@ export function AddToCart({
 
   const line = added?.quote.lines.find((l) => l.variantId === added.variantId) ?? null;
   const soldOut = variant !== null && !variant.inStock;
-  const blocked = notAvailable || !variant || soldOut;
+  const closed = !cart.ordersOpen;
+  const blocked = closed || notAvailable || !variant || soldOut;
 
   return (
     <Stack gap="3">
@@ -74,13 +75,15 @@ export function AddToCart({
           disabled={blocked}
         >
           <CartIcon />
-          {notAvailable
-            ? t('notAvailable')
-            : soldOut
-              ? t('soldOut')
-              : variant
-                ? t('add')
-                : t('chooseFirst')}
+          {closed
+            ? t('ordersSoon')
+            : notAvailable
+              ? t('notAvailable')
+              : soldOut
+                ? t('soldOut')
+                : variant
+                  ? t('add')
+                  : t('chooseFirst')}
         </Button>
       </HStack>
       {error ? (
