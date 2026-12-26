@@ -154,7 +154,7 @@ export function ProductView({
                     p="1"
                     rounded="full"
                     borderWidth="2px"
-                    borderColor={checked ? 'fg' : 'transparent'}
+                    borderColor={checked ? 'brand.solid' : 'transparent'}
                     transition="border-color 0.15s"
                     _hover={checked ? undefined : { borderColor: 'border.emphasized' }}
                     cursor="pointer"
@@ -234,12 +234,12 @@ export function ProductView({
                   placeItems="center"
                   rounded="full"
                   borderWidth="1px"
-                  borderColor={checked ? 'fg' : 'border.emphasized'}
-                  bg={checked ? 'fg' : 'transparent'}
-                  color={checked ? 'bg' : unavailable ? 'fg.subtle' : 'fg'}
+                  borderColor={checked ? 'brand.solid' : 'border.emphasized'}
+                  bg={checked ? 'brand.solid' : 'transparent'}
+                  color={checked ? 'brand.contrast' : unavailable ? 'fg.subtle' : 'fg'}
                   fontWeight="semibold"
                   transition="background-color 0.15s, border-color 0.15s"
-                  _hover={unavailable || checked ? undefined : { borderColor: 'fg' }}
+                  _hover={unavailable || checked ? undefined : { borderColor: 'brand.solid' }}
                   cursor={unavailable ? 'not-allowed' : 'pointer'}
                   overflow="hidden"
                   _focusWithin={{

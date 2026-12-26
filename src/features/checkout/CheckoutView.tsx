@@ -352,7 +352,7 @@ export function CheckoutView() {
                     type="checkbox"
                     checked={otherPayer}
                     onChange={(e) => setOtherPayer(e.target.checked)}
-                    style={{ width: '1rem', height: '1rem', accentColor: '#111111' }}
+                    style={{ width: '1rem', height: '1rem', accentColor: '#1d4ed8' }}
                   />
                   {t('otherPayer')}
                 </HStack>
@@ -471,8 +471,8 @@ function Section({ title, step, children }: { title: string; step: number; child
           placeItems="center"
           boxSize="8"
           rounded="full"
-          bg="fg"
-          color="bg"
+          bg="brand.solid"
+          color="brand.contrast"
           fontSize="sm"
           fontWeight="bold"
           aria-hidden="true"

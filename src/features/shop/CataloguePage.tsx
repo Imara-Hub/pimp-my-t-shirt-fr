@@ -91,7 +91,7 @@ export async function CataloguePage({
           position="relative"
           rounded={{ base: '2xl', md: '3xl' }}
           overflow="hidden"
-          bg="#0d0d0d"
+          bg="#0b2a6b"
           color="white"
           minH={{ base: '40', md: '56' }}
           display="flex"
@@ -116,7 +116,7 @@ export async function CataloguePage({
             bgImage={
               category?.imageUrl
                 ? 'linear-gradient(to right, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.45) 55%, rgb(0 0 0 / 0.1))'
-                : 'radial-gradient(circle at 85% 20%, rgb(255 197 61 / 0.35), transparent 45%), radial-gradient(circle at 10% 110%, rgb(255 197 61 / 0.18), transparent 40%)'
+                : 'radial-gradient(circle at 85% 20%, rgb(56 189 248 / 0.35), transparent 45%), radial-gradient(circle at 10% 110%, rgb(56 189 248 / 0.18), transparent 40%)'
             }
           />
           <Stack position="relative" gap="2" p={{ base: '6', md: '10' }} maxW="2xl">
@@ -178,11 +178,11 @@ export async function CataloguePage({
               fontWeight="semibold"
               whiteSpace="nowrap"
               borderWidth="1px"
-              bg={c.current ? 'fg' : 'transparent'}
-              color={c.current ? 'bg' : 'fg'}
-              borderColor={c.current ? 'fg' : 'border.emphasized'}
+              bg={c.current ? 'brand.solid' : 'transparent'}
+              color={c.current ? 'brand.contrast' : 'fg'}
+              borderColor={c.current ? 'brand.solid' : 'border.emphasized'}
               transition="background-color 0.15s, border-color 0.15s"
-              _hover={{ borderColor: 'fg', textDecoration: 'none' }}
+              _hover={{ borderColor: 'brand.solid', textDecoration: 'none' }}
               focusVisibleRing="outside"
             >
               <NextLink href={c.href} aria-current={c.current ? 'page' : undefined}>
@@ -294,8 +294,8 @@ export async function CataloguePage({
                   display="inline-flex"
                   alignItems="center"
                   rounded="full"
-                  bg="fg"
-                  color="bg"
+                  bg="brand.solid"
+                  color="brand.contrast"
                   fontSize="sm"
                   fontWeight="bold"
                   _hover={{ opacity: 0.9, textDecoration: 'none' }}

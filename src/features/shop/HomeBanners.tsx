@@ -32,8 +32,8 @@ export async function HomeBanners({ banners, locale }: { banners: Banner[]; loca
         aspectRatio={{ base: phoneAspect, md: '16 / 7', xl: '8 / 3' }}
         rounded={{ base: '2xl', md: '3xl' }}
         overflow="hidden"
-        bg="gray.900"
-        shadow="0 30px 60px -30px rgb(17 17 17 / 0.45)"
+        bg="#0b2a6b"
+        shadow="0 30px 60px -30px rgb(11 42 107 / 0.45)"
       >
         <HeroCarousel label={t('banners')}>
           {banners.map((b, i) => {

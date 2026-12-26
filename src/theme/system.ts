@@ -102,7 +102,9 @@ const config = defineConfig({
             _hover: { borderColor: 'fg.muted' },
             _focusVisible: {
               borderColor: 'fg',
-              boxShadow: '0 0 0 3px rgb(255 197 61 / 0.45)',
+              // The accent colour: yellow in the dashboard, blue on the shop pages.
+              boxShadow:
+                '0 0 0 3px color-mix(in srgb, var(--chakra-colors-accent-400) 45%, transparent)',
               outline: 'none',
             },
             _disabled: { cursor: 'not-allowed' },
