@@ -34,7 +34,10 @@ jobs:
         with:
           path: ~/.yarn/berry/cache
           key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
-      - run: yarn install --immutable
+      # Install without build scripts: Yarn hides a failing postinstall's output in a temp file on the
+      # runner. The GraphQL types are generated in their own step instead, where any error is shown.
+      - run: yarn install --immutable --mode=skip-build
+      - run: yarn codegen
       - run: yarn format:check
       - run: yarn lint
       - run: yarn typecheck
